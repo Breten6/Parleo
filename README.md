@@ -2,13 +2,29 @@
 
 目标是每天能用自己的课本词汇练听力，在两周内做出一个可演示、可评估的 Agent 项目。首个演示场景是“用我学过的词写一段篮球故事，读给我听，听完用法语聊三轮”。
 
-这是开发交接包。已包含可运行的离线词汇覆盖率基线和测试。尚未创建 Flutter 工程、连接模型或上线服务。所有示例数据均为测试用途。
+第 1–2 天已实现离线 FastAPI + LangGraph 演示。使用测试词库和固定模拟生成器，无需密钥。尚未接入 Flutter、模型或音频。
 
-## 从这里开始
+## 本地运行
 
-1. 将本目录作为 Codex 项目根目录打开，在新会话中粘贴 START_HERE.md 中的指令。
-2. 在根目录运行 python3 -m unittest discover -s tests -v 和 python3 coverage_demo.py。需要 Python 3.10+，不用密钥。
-3. 每次开发结束看 STATUS.md，里面记录工作进度和下一步。可以直接说“继续 STATUS.md 中的下一步，按 AGENTS.md 执行”。
+在项目根目录执行，实测 Python 3.13。首次安装依赖需要联网。
+
+```bash
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python coverage_demo.py
+.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+另开终端运行以下命令，也可访问 http://127.0.0.1:8000/docs 。
+
+```bash
+curl -sS http://127.0.0.1:8000/v1/stories -H 'Content-Type: application/json' -d '{"lesson_ids":["demo"],"topic":"basket","target_lemmas":["jeudi","matin"],"word_count":[20,30],"min_coverage":0.95,"max_new_lemmas":1}'
+```
+
+查看 history 中的 retry → ready。将 max_new_lemmas 改成 0 可复现三次失败。模拟只支持 basket，固定短文无法满足产品默认的 60–100 词，因此演示显式使用 20–30 词。ready 仅表示已检查的约束通过。新词和目标词按标准化词形近似，语法和等级未验证。
+
+服务启动时加载 demo。POST /v1/vocabulary/import 接受 {"lesson_id":"extra","known_forms":["basket"]}，返回新增、重复和当前已知词形。可在请求中同时选择 demo 和 extra。仅限本机单用户单进程测试，重启清空导入。进度见 STATUS.md。
 
 | 文件 | 用处 |
 |---|---|

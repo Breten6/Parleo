@@ -9,9 +9,13 @@ def normalize(value: str) -> str:
     return unicodedata.normalize("NFC", value.casefold()).replace("’", "'")
 
 
+def tokenize(text: str) -> list[str]:
+    return re.findall(r"[^\W\d_]+(?:['-][^\W\d_]+)*", normalize(text))
+
+
 def measure(text: str, known_forms: list[str]) -> dict:
     known = {normalize(form) for form in known_forms}
-    tokens = re.findall(r"[^\W\d_]+(?:['-][^\W\d_]+)*", normalize(text))
+    tokens = tokenize(text)
     if not tokens:
         raise ValueError("No words to evaluate")
     unknown = [token for token in tokens if token not in known]
