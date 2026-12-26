@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {resolveScope,findEvidence}=require('../web/grounding.js');
+const lessons=[1,2].map(u=>({volume:'V',unit:String(u),number:'3',title:'Test',terms:['basket'],sources:[{id:'s'+u,text:'The secret color is '+(u===1?'green':'purple'),kind:'book'}]}));
+const [one,two]=lessons;
+assert.equal(resolveScope('第三课讲了什么？',lessons,null,two).unit,'2');
+assert.equal(resolveScope('第一单元第3课',lessons,two,two).unit,'1');
+assert.equal(resolveScope('用这课的词写文章',lessons,one,two).unit,'1');
+assert.equal(resolveScope('第三课',lessons,null,null),null);
+assert.equal(resolveScope('自由主题写文章',lessons,one,two),null);
+assert.equal(findEvidence(one,'color',[],false)[0].id,'s1');
+assert.equal(findEvidence(one,'PDF 第999页',[],false).length,0);
+assert.equal(resolveScope('语音第三课',[one,{...one,unit:'0'}],null,one).unit,'0');
+assert.deepEqual(findEvidence(one,'练习册第三课'),[]);
+assert.deepEqual(findEvidence(one,'第九页'),[]);

@@ -40,3 +40,19 @@ The baseline had 41 Git status entries including a collapsed web directory. The 
 Keep the study app on loopback, isolate browser storage and do not commit real course materials. Keep cloud use opt-in. Never infer mastery from playback. Re-run live model tests sequentially. The results above are local observations rather than general performance guarantees.
 
 Next priorities are grammatical accuracy, continuity across scenes, false positives when trimming dialogue, and better handling of simultaneous local-model requests. Validate real Google speech and costs only after approval. Test audio quality, background playback and screen locking on physical devices. Human recording audits, conversation, speech recognition, spaced review, cross-device persistence and continuous integration remain open.
+
+## Chat P0 baseline and checklist
+
+Branch codex/chat-p0 starts at 559378d. The worktree already contains uncommitted local course media support across ten files. Preserve these edits separately. Do not push. Local study origin is http://127.0.0.1:8765. Different ports, hosts or profiles isolate browser storage. Baseline verification passed 43 Python tests, book and slide Node tests and script syntax checks. Local Ollama serves qwen3:4b. No Chat routes or canonical result store existed.
+
+The private catalog links 40 entries to vocabulary and chapter starts. The student book, workbook and answer scans are present, without a usable student text layer. There are 188 indexed media files. Personal notes are browser-local and keyed by volume, unit and lesson. Keep OCR text, derived indexes, screenshots, prompts and learner state private.
+
+- [ ] P0-02. Index local evidence and verify scope, locators and unsupported queries.
+- [ ] P0-01. Build Chat and verify actions, OCR, generation, role-play and recovery.
+- [ ] P0-03. Link canonical results and histories, migrate existing playback and verify deletion.
+- [ ] Run A1–A12 and independent reviews, fix regressions and record local commits.
+
+### P0-02 retrieval checkpoint
+
+- Local Vision indexing covered 157 student pages and 92 workbook pages across 40 entries. No answer key or media transcript retrieval. OCR may contain errors. Run swiftc CourseOCR.swift -o .venv/bin/course-ocr and invoke the executable with the verified PDF and an empty private/p0/student or private/p0/workbook directory. The page mapping applies only to this local first edition.
+- The independent reviewer reproduced volume collisions, phonetics ambiguity, Chinese page parsing and workbook fallback. Added guards and regression tests. Passed 47 Python tests and node tests/grounding.test.cjs. The in-progress Chat client passed the two-unit Chrome fixture through article history and back. Next, finish Chat actions and verify real model outputs.
