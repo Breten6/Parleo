@@ -3,7 +3,9 @@ from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 
-from api import create_app
+from unittest.mock import patch
+with patch.dict("os.environ", PARLEO_PROVIDER="mock"):
+    from api import create_app
 from story import StoryRequest, build_graph, run_story
 
 DEMO = dict(lesson_ids=["demo"], topic="basket", word_count=[20, 30],
@@ -38,7 +40,8 @@ class GraphTests(unittest.TestCase):
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(create_app())
+        with patch.dict("os.environ", PARLEO_PROVIDER="mock"):
+            self.client = TestClient(create_app())
 
     def test_demo(self):
         response = self.client.post("/v1/stories", json=DEMO)

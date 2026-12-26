@@ -1,23 +1,25 @@
-# 语音与播放
+# Audio and playback
 
-## 单词
+## Human recordings
 
-先查询许可允许复用的本地录音，再查法语 Wiktionnaire 的法语词条和 Lingua Libre / Wikimedia Commons 文件，最后可选 Forvo。严格验证语言 fr、目标词、词义对应的读音及说话人地区信息。法语词典也可能收录其他语言，不能只看域名。词组录音不能冒充单词。未验证时不自动播放，返回 missing 或 needs_review。优先法国口音，地区未知时如实标示，不伪造标签。允许用户选择另一位说话者或报告错误。
+The reader builds links to [Forvo](https://forvo.com/word/vous_%C3%AAtes/) and opens them only on a click. Check language, word, region, sense and speaker on the destination page. No embedded Forvo API playback, scraping, downloading or concatenation is implemented. Missing evidence must never trigger synthetic speech. Review the [API conditions](https://api.forvo.com/documentation/general-information/) and [plans](https://api.forvo.com/plans-and-pricing/) before integrations.
 
-保存原始文件页、贡献者、许可证链接、修改说明及播放授权。Commons 用 MediaWiki imageinfo 查询 url 和 extmetadata，逐文件核对许可。Forvo 需密钥，文档注明音频链接有效两小时且不得缓存音频，过期后重新请求。避免将短期链接写进长期播放列表。先不启用付费服务。
+The developer pronunciation tool checks its local metadata and optionally searches French Wiktionary and Wikimedia Commons. Set PARLEO_WIKIMEDIA_USER_AGENT in the backend to a compliant identity with contact information only after accepting external lookup. See the [user-agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy), [French entry](https://fr.wiktionary.org/wiki/jeudi#Prononciation) and [file metadata API](https://www.mediawiki.org/wiki/API:Imageinfo).
 
-- https://fr.wiktionary.org/wiki/jeudi#Prononciation
-- https://commons.wikimedia.org/wiki/File:LL-Q150_(fra)-LoquaxFR-jeudi.wav
-- https://www.mediawiki.org/wiki/API:Imageinfo
-- https://api.forvo.com/documentation/general-information/
-- https://api.forvo.com/plans-and-pricing/
+Require a matching French form, usable license, provenance and any necessary sense review. Keep contributor, original page, license link, changes, region and playback permission. Prefer France where known and display uncertainty. The default catalog contains metadata rather than an audited collection of playable files. Only use candidates with playback_allowed. Treat needs_review, missing and unavailable separately. Preserve provider expiry and cache rules.
 
-## 整句
+## Local reader and player
 
-单词真人模式与句子合成分开。句子使用明确指定 fr-FR 的法语 TTS，首选候选 Google Cloud，后续可切 fr-CA。整句合成以保留节奏和连音，不拼单词，不读出中文释义、Markdown、IPA 或英文。标示“合成语音”。录音识别可用 Whisper 法语模式。首次外发个人语音前说明去向，默认不持久化原音。不要假设 ASR 永远正确。
+Thomas on macOS produces local WAV speech. Reader rates are 100, 120 and 145. The listening app requests 120 and supports browser playback rates of 0.75, 0.9 and 1. eSpeak NG runs in a subprocess for reference IPA. Ollama generates Chinese translations locally. Vision OCR accepts PNG or JPEG up to 12 MB and 32 megapixels. When OCR fails, type or paste text.
 
-- https://cloud.google.com/text-to-speech/docs/voices
+Saved stories and partial drafts expose a player. A click requests the current line. Thomas prefetches the next line. A failed line can be retried or skipped. Pause interrupts a gap, and generation counters discard stale callbacks. Changing articles releases temporary URLs. Translation is visual only. Test screen locking and background playback on real hardware before relying on them.
 
-## 播放器
+## Google Chirp 3 HD
 
-速度 0.75、0.9、1.0 倍起步；间隔 0.5–5 秒；重复 1–10 次；间隔从上一条播完开始计时。用完成事件驱动队列，取消、暂停、跳过都要清理旧计时器。测试锁屏、来电中断、耳机断连与恢复。默认不监听跟读。泛听、精听、跟读、辨音和盲听共用同一个队列。对话时播放和录音互斥。
+This optional path can incur charges. Review [pricing](https://cloud.google.com/text-to-speech/pricing), [terms](https://cloud.google.com/terms/service-terms) and [authentication](https://docs.cloud.google.com/text-to-speech/docs/authentication). With explicit authorization, enable Cloud Text-to-Speech and provide PARLEO_GOOGLE_PROJECT and PARLEO_GOOGLE_TOKEN in the backend environment. Restart after refreshing an expired OAuth token. Configuration detection checks presence only. Never paste tokens into the UI or Git.
+
+Choose fr-FR or fr-CA and Aoede, Charon, Kore or Puck. The browser asks before transmitting the selected text. The [synthesis endpoint](https://docs.cloud.google.com/text-to-speech/docs/reference/rest/v1/text/synthesize) receives the French text, locale, voice and audio format. Replays reuse in-memory audio for the active story. Reloading can incur new requests. Cancellation or failure does not silently switch voices. IPA remains France French. See the [voice list](https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types).
+
+## Simulated playback
+
+Run .venv/bin/python playback_demo.py for an offline virtual timeline. POST /v1/playlists takes a retained ready story ID, repeat from 1 to 10, gap_ms from 500 to 5000 and a supported speed. The in-memory API retains up to 100 accepted stories. Sentence indices start at zero and repetitions at one. Durations are simulated estimates. prepare_audio.py separately renders development fixtures into the ignored web/audio directory.

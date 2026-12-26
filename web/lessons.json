@@ -1,0 +1,176 @@
+[
+  {
+    "title": "Un match de basket",
+    "name": "篮球赛",
+    "lines": [
+      [
+        "Jeudi matin, je prends le train pour Paris.",
+        "周四早上，我乘火车去巴黎。"
+      ],
+      [
+        "À midi, je retrouve mon ami Paul.",
+        "中午，我和朋友保罗碰面。"
+      ],
+      [
+        "Nous jouons au basket dans le parc.",
+        "我们在公园打篮球。"
+      ],
+      [
+        "Il fait chaud, mais Paul court vite.",
+        "天气很热，但保罗跑得很快。"
+      ],
+      [
+        "Je marque le dernier panier.",
+        "我投进了最后一球。"
+      ],
+      [
+        "Notre équipe gagne le match !",
+        "我们队赢了比赛！"
+      ]
+    ],
+    "quiz": [
+      [
+        "Quel jour est-ce ?",
+        "jeudi",
+        "C’est jeudi."
+      ],
+      [
+        "Où jouez-vous au basket ?",
+        "parc",
+        "Nous jouons dans le parc."
+      ],
+      [
+        "Qui court vite ?",
+        "Paul",
+        "Paul court vite."
+      ]
+    ],
+    "english": {
+      "name": "Basketball",
+      "lines": [
+        "On Thursday morning, I take the train to Paris.",
+        "At noon, I meet my friend Paul.",
+        "We play basketball in the park.",
+        "It’s hot, but Paul runs fast.",
+        "I score the last basket.",
+        "Our team wins the game!"
+      ]
+    }
+  },
+  {
+    "title": "Au café",
+    "name": "咖啡馆",
+    "lines": [
+      [
+        "Samedi matin, je vais au café.",
+        "周六早上，我去咖啡馆。"
+      ],
+      [
+        "Je choisis une table près de la fenêtre.",
+        "我选了一张靠窗的桌子。"
+      ],
+      [
+        "Je commande un chocolat chaud et un croissant.",
+        "我点了一杯热巧克力和一个可颂。"
+      ],
+      [
+        "Mon amie Léa arrive à dix heures.",
+        "我的朋友莱娅十点到。"
+      ],
+      [
+        "Elle prend un thé au citron.",
+        "她要了一杯柠檬茶。"
+      ],
+      [
+        "Nous parlons de nos vacances.",
+        "我们聊起假期。"
+      ]
+    ],
+    "quiz": [
+      [
+        "Quel jour est-ce ?",
+        "samedi",
+        "C’est samedi."
+      ],
+      [
+        "Qui arrive à dix heures ?",
+        "Léa",
+        "Léa arrive à dix heures."
+      ],
+      [
+        "Que prend Léa ?",
+        "thé",
+        "Elle prend un thé au citron."
+      ]
+    ],
+    "english": {
+      "name": "Café",
+      "lines": [
+        "On Saturday morning, I go to the café.",
+        "I choose a table by the window.",
+        "I order a hot chocolate and a croissant.",
+        "My friend Léa arrives at ten.",
+        "She has tea with lemon.",
+        "We talk about our holidays."
+      ]
+    }
+  },
+  {
+    "title": "À la gare",
+    "name": "火车站",
+    "lines": [
+      [
+        "Dimanche, je pars à Lyon.",
+        "周日，我出发去里昂。"
+      ],
+      [
+        "Je porte un chapeau noir.",
+        "我戴着一顶黑色的帽子。"
+      ],
+      [
+        "À la gare, je cherche mon billet.",
+        "在车站，我找我的车票。"
+      ],
+      [
+        "Il est dans ma poche !",
+        "原来在我口袋里！"
+      ],
+      [
+        "Le train arrive à neuf heures.",
+        "火车九点到站。"
+      ],
+      [
+        "Je monte dans le train et je lis un journal.",
+        "我上了火车，读起一份报纸。"
+      ]
+    ],
+    "quiz": [
+      [
+        "Où vas-tu ?",
+        "Lyon",
+        "Je vais à Lyon."
+      ],
+      [
+        "De quelle couleur est ton chapeau ?",
+        "noir",
+        "Mon chapeau est noir."
+      ],
+      [
+        "Où est ton billet ?",
+        "poche",
+        "Il est dans ma poche."
+      ]
+    ],
+    "english": {
+      "name": "Train station",
+      "lines": [
+        "On Sunday, I leave for Lyon.",
+        "I’m wearing a black hat.",
+        "At the station, I look for my ticket.",
+        "It’s in my pocket!",
+        "The train arrives at nine.",
+        "I get on the train and read a newspaper."
+      ]
+    }
+  }
+]

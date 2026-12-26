@@ -1,24 +1,24 @@
-# 两周里程碑
+# Milestones
 
-| 日 | 学习与交付 | 当天验收 |
-|---|---|---|
-| 1 | FastAPI、Pydantic、词库导入与离线工具 | 能看见哪些词算已知 |
-| 2 | LangGraph 状态、条件边、重试、模拟生成 | 能复现失败后修正与三次停止 |
-| 3 | 接 Qwen 适配器、解析结构化输出 | 无密钥可模拟，错误可诊断 |
-| 4 | 法语真人录音检索及授权 | jeudi、chat 等可追溯，缺词不乱读 |
-| 5 | 整句 TTS 与音频队列 | 法语短文按句播放 |
-| 6 | Flutter 词表、短文与点词播放 | 手机跑通第一篇故事 |
-| 7 | 锁屏、重复、暂停、速度 | 同一列表可连续听和跟读 |
-| 8 | 学习记录与跨会话记忆 | 重启后可恢复错题 |
-| 9 | 从短文进入文字对话 | 完成三轮法语问答 |
-| 10 | 按住说话、ASR、纠错 | 不抢话，可改转写 |
-| 11 | 听力理解题与复习计划 | 错题影响下次选词 |
-| 12 | 限制、恢复、失败路径、日志 | 模型超时、缺音频有明确结果 |
-| 13 | 基线对比、自动测试和 CI | 发布实测表和复现方式 |
-| 14 | README、部署说明、两分钟演示 | 全新环境能复现离线演示 |
+The original fourteen-day plan is a sequence of goals. See [status](../STATUS.md) for actual delivery.
 
-优先保证“词表 → 合格短文 → 播放 → 三轮对话 → 下次复习”。进度不足先砍 PDF、MCP、向量库、多口音和复杂界面。真实云端调用受密钥和预算限制，保留模拟模式并标明。
+| Stage | Goal | Acceptance check |
+| --- | --- | --- |
+| 1 | FastAPI, validation and vocabulary import | Inspect the known forms |
+| 2 | LangGraph routing and retries | Reproduce successful repair and exhausted retries |
+| 3 | Qwen adapter | Simulate responses offline and diagnose errors |
+| 4 | Recording lookup | Trace evidence and handle missing words safely |
+| 5 | Sentence synthesis and queue | Play a story line by line |
+| 6 | Mobile learning interface | Read, select words and listen on a phone |
+| 7 | Playback resilience | Verify gaps, pauses, speed and screen locking |
+| 8 | Persistent learning records | Restore confirmed errors across restarts |
+| 9 | Text dialogue | Complete three French turns about a story |
+| 10 | Push-to-talk | Wait for submission and allow transcript edits |
+| 11 | Comprehension and review | Use missed questions in subsequent exercises |
+| 12 | Recovery | Surface timeouts, missing audio and retry choices |
+| 13 | Evaluation and CI | Publish reproducible measurements with sample counts |
+| 14 | Documentation and demo | Reproduce offline practice from a clean checkout |
 
-## 求职展示
+Prioritize the path from vocabulary through validated stories, listening, dialogue and review. The current interface runs in a browser. Defer native Flutter integration, complex retrieval and extra infrastructure until the core workflow warrants them.
 
-录屏展示一次失败重写、点词真人录音来源、盲听问答和下一次计划变化。准备回答为何不能只靠提示词、如何避免英语误读、如何测量难度、何时值得用 RAG。公开仓库只放可分发的测试数据。简历量化结果使用实际样本规模、通过率和延迟，注明哪些是模拟测试。
+For a demonstration, show one repaired draft, recording provenance, listening without text and an evidence-based review suggestion. Label prototypes and simulations. Report only measured rates and latencies. Share only redistributable fixtures with explicit approval.

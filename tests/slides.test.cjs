@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const extract=require('../web/slides.js');
+const result=extract(["Leçon 7 : Au café\nLe thé, le café.\nL'hôtel", "语法：现在时\nJe prends un thé.\nle cafe\njeune jeûne"]);
+assert.deepEqual([...result.terms.get('thé')],[1,2]);
+assert.deepEqual([...result.terms.get('café')],[1]);
+assert(result.terms.has('cafe') && result.terms.has('jeune') && result.terms.has('jeûne'));
+assert(result.terms.has('hôtel') && !result.terms.has('le'));
+assert.deepEqual(result.topics,['语法：现在时']);
+assert(result.examples.includes('Je prends un thé.'));
+assert.equal(extract(['']).terms.size,0);

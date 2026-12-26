@@ -1,40 +1,60 @@
-# Parléo · 个人法语听力与对话教练
+# Parléo
 
-目标是每天能用自己的课本词汇练听力，在两周内做出一个可演示、可评估的 Agent 项目。首个演示场景是“用我学过的词写一段篮球故事，读给我听，听完用法语聊三轮”。
+Parléo is a local French reading and listening app for macOS. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
-第 1–2 天已实现离线 FastAPI + LangGraph 演示。使用测试词库和固定模拟生成器，无需密钥。尚未接入 Flutter、模型或音频。
+## Run the study app
 
-## 本地运行
+Use Python 3.13 and macOS with Swift command-line tools. Install the Thomas French system voice for local speech. For translation and story writing, run Ollama locally with the qwen3:4b model available at 127.0.0.1:11434. No cloud account is required for the local path.
 
-在项目根目录执行，实测 Python 3.13。首次安装依赖需要联网。
-
-```bash
+~~~sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests -v
+./Parleo.command
+~~~
+
+The launcher builds the Vision OCR helper as needed and opens [the study app](http://127.0.0.1:8765/). Keep the terminal open. To run the server manually after setup, use the following command.
+
+~~~sh
+.venv/bin/python -m uvicorn study:app --host 127.0.0.1 --port 8765
+~~~
+
+- [Reader](http://127.0.0.1:8765/#read) accepts typed text and pasted or selected PNG/JPEG images. Check OCR, select a line or highlight up to 500 characters. With no selection, the whole input is used. Forvo opens externally on request. Choose synthetic speech explicitly to listen in the app. IPA and translation can succeed independently.
+- [Textbook](http://127.0.0.1:8765/#textbook) supports manual volume, unit and lesson entry without private files. Import slides or paste notes, review extracted forms and associate them with a lesson. Fill-in exercises use the original spelling and accents. The app cannot infer classroom progress.
+- [Vocabulary](http://127.0.0.1:8765/#library) supports studied, mastered and review states. Course scope includes unmarked forms through the current lesson. Select up to 12 required forms for a story. Multiword entries split into forms. Only explicitly mastered forms count toward mastery coverage.
+- [Listening](http://127.0.0.1:8765/#listen) combines a topic, target words, a mastery snapshot and optional cumulative course vocabulary. Choose 20–45, 60–100 or 1,000–1,200 words. Free practice is the default. Strict practice requires at least 95% known tokens and at most three distinct unfamiliar forms. Review unmet targets before optionally listening to a draft.
+
+Long stories take several minutes. Keep the page open or pause after a section. Resume with the original vocabulary and course snapshot. The player loads speech on demand and supports line selection, speed, repeats, gaps, looping, hidden text and translations. Trimming similar lines is reversible. Check generated French and translations before studying them.
+
+## Private data and recovery
+
+The repository contains source and synthetic demonstration fixtures. It excludes books, screenshots, local progress, generated audio, model weights, database files and credentials. Browser storage is specific to the browser profile and origin. Cloning the repository does not restore those records. Keep private backups separately. Restore trusted files locally only.
+
+The optional private/book/catalog.json contains an array named units and an array named lessons. Each lesson supplies string unit and number fields, a title, a numeric page and a terms array. The first volume uses printed pages 3–4 for the directory and pages 213–224 for vocabulary. PDF pages are offset by eight. Unit zero is a separate phonetics track. The optional private/book/progress.json supplies unit, number and a revision identifier applied once per browser. Advancing updates course scope without changing mastery.
+
+## Offline developer demo
+
+The independent agent API runs on port 8000. Its mock supports the basket topic. See [the API explorer](http://127.0.0.1:8000/docs).
+
+~~~sh
 .venv/bin/python coverage_demo.py
-.venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8000
-```
+.venv/bin/python playback_demo.py
+PARLEO_PROVIDER=mock .venv/bin/python -m uvicorn api:app --host 127.0.0.1 --port 8000
+~~~
 
-另开终端运行以下命令，也可访问 http://127.0.0.1:8000/docs 。
+In another terminal, inspect history for the retry and ready states. Set max_new_lemmas to zero to reproduce exhausted retries.
 
-```bash
+~~~sh
 curl -sS http://127.0.0.1:8000/v1/stories -H 'Content-Type: application/json' -d '{"lesson_ids":["demo"],"topic":"basket","target_lemmas":["jeudi","matin"],"word_count":[20,30],"min_coverage":0.95,"max_new_lemmas":1}'
-```
+~~~
 
-查看 history 中的 retry → ready。将 max_new_lemmas 改成 0 可复现三次失败。模拟只支持 basket，固定短文无法满足产品默认的 60–100 词，因此演示显式使用 20–30 词。ready 仅表示已检查的约束通过。新词和目标词按标准化词形近似，语法和等级未验证。
+The optional Qwen adapter uses the Singapore workspace endpoint. Review [structured output](https://www.alibabacloud.com/help/en/model-studio/qwen-structured-output) and [provider terms](https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0) and obtain approval for charges and transmission first. Set PARLEO_PROVIDER=qwen, QWEN_WORKSPACE_ID and DASHSCOPE_API_KEY only in the backend environment. Missing configuration stops startup. Tests use intercepted responses.
 
-服务启动时加载 demo。POST /v1/vocabulary/import 接受 {"lesson_id":"extra","known_forms":["basket"]}，返回新增、重复和当前已知词形。可在请求中同时选择 demo 和 extra。仅限本机单用户单进程测试，重启清空导入。进度见 STATUS.md。
+## Verification and further reading
 
-| 文件 | 用处 |
-|---|---|
-| AGENTS.md | Codex 项目指令和教学习惯 |
-| docs/product.md | 真实学习痛点、用户故事、取舍 |
-| docs/architecture.md | 系统边界、状态流转、数据模型和接口 |
-| docs/audio.md | 真人音源、授权、口音和播放规则 |
-| docs/roadmap.md | 14 天计划和求职演示 |
-| docs/evaluation.md | 评测方法、失败案例和通过条件 |
-| fixtures/lesson.json | 用学过的词做的小型测试课 |
-| coverage_demo.py | 透明的词形匹配基线，可替换成正式实现 |
+~~~sh
+.venv/bin/python -m unittest discover -s tests -v
+node tests/book.test.cjs
+node tests/slides.test.cjs
+~~~
 
-不要把真实录音、私人讲义、API 密钥或个人学习档案提交到公开仓库。
+See [evaluation](docs/evaluation.md) for integration prerequisites, [architecture](docs/architecture.md) for API boundaries, [audio](docs/audio.md) for voice configuration, [product](docs/product.md) for learning goals, [roadmap](docs/roadmap.md) for future work and [status](STATUS.md) for verified results.

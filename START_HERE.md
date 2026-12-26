@@ -1,1 +1,5 @@
-请接手 Parléo。先读 AGENTS.md 和其中指定的文件，核对现有代码并运行离线测试。用中文简述这次要实现的 Agent 状态变化，然后直接完成 docs/roadmap.md 第 1–2 天的可运行切片。用 Python、FastAPI、LangGraph 和可替换的模拟生成器，实现从我的测试词库到短文生成、核验、失败重试和返回逐句结果。写一个首次超标、第二次修正的可复现测试，一个连续三次失败的测试，以及 API 测试。给我一条可以复制的本地启动命令和一条 curl 演示命令。解释 State、Node、Conditional Edge 在本项目里分别对应什么。不要提前接付费模型或生成整套 Flutter 页面。最后更新 STATUS.md，记录实测结果及下一步。
+# Developer handoff
+
+Read AGENTS.md and its required documents. Run the offline tests and the basket example in README.md. The original first milestone covered FastAPI, LangGraph, injected generation, vocabulary checks, successful repair, exhausted retries and API tests. Those paths are implemented. Use STATUS.md to choose the next task.
+
+Trace one request in story.py. State carries the frozen vocabulary and current draft. A node generates or validates sentences. A conditional edge routes a failed validation back to drafting until the retry limit. Inspect the history and compare a run with zero allowed new forms. Keep paid providers opt-in and update the test record after changes.

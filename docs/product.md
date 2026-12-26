@@ -1,24 +1,20 @@
-# 产品需求
+# Product goals
 
-## 使用者与场景
+Parléo helps an A1 French learner build toward NCLC 7 through short study sessions and longer listening practice. Keep the experience useful without paid accounts. Separate exposure, recognition, comprehension and active use.
 
-面向正在从 A1 起步、长期准备 NCLC 7 的法语学习者。用户在健身、散步时想锁屏连续听，集中学习时想看 IPA、英中释义、反复跟读并进行对话。已有痛点包括同形词被读成英语、停顿忽长忽短、跟读被打断、模型擅自插话、每次重讲学习进度。学习主题可选篮球、健身、音乐、旅行、日常生活和外贸。
+## Current learning loop
 
-## 首版必须跑通
+1. Import typed notes or images, verify OCR and connect the selected words to a lesson. Maintain studied, mastered and review states. A future vocabulary record could also contain lemmas, forms, grammatical class, IPA, phonemes, bilingual meanings and provenance.
+2. Select a word or phrase to read, check IPA and a Chinese translation, and explicitly choose a human recording link or synthetic speech. A future phoneme drill could repeat feu, nœud, cheveu, jeudi and neutre three times with 1.5-second gaps and report missing recordings.
+3. Generate an A1 story from a topic and required words. Standard practice targets 60–100 words and present tense. Strict practice checks 95% known tokens and at most three unfamiliar forms. A learner can add confirmed function words. Never infer mastery from exposure.
+4. Listen without mandatory questions. Use looping, hidden text, translation and repeat controls. A planned timed session could combine ten minutes of review, twenty minutes of stories and ten minutes of dialogue using measured audio durations.
 
-1. 导入词表。支持手动录入、JSON 或 CSV，按课次、日期、音素筛选。记录原词、词元、词性、变位、IPA、音素、中文、英文、来源和学习状态。区分见过、认得、听得懂、能主动使用。
-2. 单词跟读。“只念第七课含 /ø/ 的词，每个三遍，每遍结束停 1.5 秒。”只播放用户选择的词，允许固定、随机顺序和暂停。示例 feu、nœud、cheveu、jeudi、neutre。录音缺失要列出。
-3. 生成文章。“用昨天学的词写一段 A1 篮球故事，加入最多 3 个新词。”允许设定目标词、语法、长度、词汇覆盖率。默认 60–100 词、现在时、约 95% 已知词次。支持按句隐藏原文、显示翻译、点词听真人发音、整段或单句循环。初始词库很小时允许导入已掌握的基础功能词，不能悄悄将它们算作已知。
-4. 磨耳朵。“准备 40 分钟，先复习 10 分钟，再听 20 分钟篮球故事，最后听 10 分钟日常对话。不要中英插话。”先做短列表且支持循环，按实际音频时长拼接，明确重复次数及预计总时长。长列表可复用已有片段。泛听不强制答题，精听可选听写、逐句跟读或理解题。
-5. 多轮对话。围绕刚听过的故事提问，按住说话，松手后识别，允许文本替代。用户没提交前不抢答。默认每轮一句简短法语问题，卡住可请求简化或中文帮助。支持即时纠错或结束后纠错，保存原句、建议、理由。例句 Je joue le basket → Je joue au basket。不要把语音转写错误直接记作语法错误。
-6. 记忆。保存听过的内容、用户确认的错题、理解题表现和待复习词。下一次优先抽取近期错误或到期词。解释为何推荐某项练习。支持删除练习记录。
+## Future work
 
-## 第二阶段
+Support text and push-to-talk conversations about an article. Wait for submission and let learners edit uncertain transcripts. Ask a brief French question each turn. Offer simpler wording or Chinese help on request. Keep immediate and end-of-session correction separate. Retain the original, suggestion and reason with permission. For example, correct “Je joue le basket” to “Je joue au basket”. Avoid scoring transcription mistakes as grammar errors.
 
-从 PDF、GoodNotes、照片、录音抽取课程并由用户确认。加入课程 RAG、MCP 工具服务、连续故事、自动复习、同音近音辨别和统计，例如 jeune / jeûne、tout / tu、poisson / poison。后续再考虑精确发音评分、TCF Canada 模拟和双向实时语音。不要用 ASR 转写准确率冒充音素评分。
+Use confirmed errors and due items for explainable review. Allow history deletion. Evaluate dictation, delayed comprehension, course retrieval, PDF and GoodNotes imports, continuous stories and contrasts such as jeune / jeûne, tout / tu and poisson / poison. Defer pronunciation scoring, TCF Canada simulation and live duplex audio until independently validated.
 
-## 学习假设
+## Learning assumptions
 
-被动听可作为熟悉语音的补充。将播放时长、复听次数、延后辨音和理解成绩分开。95% 是可调起点，基于英语叙事听力研究，不保证法语 A1 的理解效果。用用户答题反馈调难度。
-- https://pubmed.ncbi.nlm.nih.gov/30529629/
-- https://doi.org/10.1093/applin/ams074
+Track listening time, repeat count, delayed discrimination and comprehension separately. The 95% threshold is adjustable and does not guarantee A1 French comprehension. Background reading includes [listening research](https://pubmed.ncbi.nlm.nih.gov/30529629/) and [lexical coverage research](https://doi.org/10.1093/applin/ams074).

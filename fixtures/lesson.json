@@ -1,6 +1,6 @@
 {
   "lesson_id": "demo",
-  "description": "演示词表，含额外假设已知的功能词，不代表个人实际掌握程度",
+  "description": "Demo vocabulary with assumed function words. It does not represent learner mastery.",
   "known_forms": ["jeudi","matin","je","prends","le","train","lis","un","journal","il","fait","chaud","porte","chapeau","noir","à","midi","retourne","mon","hôtel","feu","nœud","cheveu","neutre","chat","jeune"],
   "text": "Jeudi matin, je prends le train. Je lis un journal. Il fait chaud. Je porte un petit chapeau noir. À midi, je retourne à mon hôtel."
 }

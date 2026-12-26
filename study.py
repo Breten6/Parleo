@@ -1,0 +1,87 @@
+"""Local-only study server. No model or cloud credentials required."""
+from fastapi import Request
+from starlette.concurrency import run_in_threadpool
+import json
+import subprocess
+from threading import BoundedSemaphore
+
+from pathlib import Path
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pronunciation import PronunciationTool
+from reader import router as reader_router
+from listening import router as listening_router
+
+app = FastAPI(title="Parléo Study")
+app.include_router(reader_router)
+app.include_router(listening_router)
+root = Path(__file__).resolve().parent
+app.mount("/study", StaticFiles(directory=root / "web"), name="study")
+lookup = PronunciationTool()
+
+
+@app.get("/")
+def index():
+    return FileResponse(root / "web/index.html")
+
+
+@app.get("/word")
+def word(word: str):
+    try:
+        return lookup(word)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/vocabulary")
+def vocabulary():
+    return FileResponse(root / "fixtures/lesson.json")
+
+
+OCR_LIMIT = 12 * 1024 * 1024
+ocr_slot = BoundedSemaphore(1)
+
+
+def recognize(data):
+    if not ocr_slot.acquire(blocking=False):
+        raise HTTPException(429, "正在识别另一张图片，请稍后重试")
+    try:
+        result = subprocess.run([root / ".venv/bin/slide-ocr"], input=data,
+                                capture_output=True, timeout=40)
+        if result.returncode == 2:
+            raise HTTPException(422, "图片损坏或超过 3200 万像素，请裁剪后重试")
+        if result.returncode:
+            raise HTTPException(503, "系统文字识别失败，可手动粘贴文字")
+        return json.loads(result.stdout)
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        raise HTTPException(503, "本地识别工具不可用或超时，请重新启动或手动粘贴文字")
+    finally:
+        ocr_slot.release()
+
+
+@app.post("/slides/ocr")
+async def slide_ocr(request: Request):
+    if request.headers.get("x-parleo") != "slides":
+        raise HTTPException(403, "请使用本机课程导入页")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > OCR_LIMIT:
+            raise HTTPException(413, "每张图片最多 12 MB")
+        data.extend(chunk)
+    if not data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
+        raise HTTPException(415, "请选择 PNG 或 JPEG 截图")
+    return {"lines": await run_in_threadpool(recognize, bytes(data))}
+
+
+@app.get("/textbook/one")
+def textbook_one(request: Request):
+    catalog = root / "private/book/catalog.json"
+    if request.headers.get("x-parleo") != "textbook" or not catalog.is_file():
+        raise HTTPException(404)
+    from fastapi.responses import JSONResponse
+    data = json.loads(catalog.read_text())
+    progress = catalog.with_name("progress.json")
+    if progress.exists():
+        data["start"] = json.loads(progress.read_text())
+    return JSONResponse(data, headers={"Cache-Control": "no-store"})

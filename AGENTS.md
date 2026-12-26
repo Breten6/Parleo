@@ -1,9 +1,9 @@
-# Parléo 开发约定
+# Parléo development agreement
 
-在项目根目录工作。新会话先读 README.md、STATUS.md、docs/product.md、docs/architecture.md、docs/roadmap.md 和 docs/evaluation.md。涉及音频时先读 docs/audio.md。用户当次指令优先。
+Work from the repository root. At the start of a session read README.md, STATUS.md, docs/product.md, docs/architecture.md, docs/roadmap.md and docs/evaluation.md. Read docs/audio.md before audio work. The user's current instructions take precedence.
 
-- 用中文讲解，代码、变量、测试名用英文。开发者熟悉 Flutter、C++、Python，正在学习 Agent。每次解释一个关键概念，展示输入、状态变化、工具调用、失败路径。主动实现并测试当前里程碑，留一个可选的小练习，不要只给建议。
-- 优先交付一个可运行的端到端场景。避免同时引入多个框架。不要为展示多智能体而人为拆分任务。先允许在没有云端账号、密钥和音频设备时运行模拟测试。
-- 产品约束由程序检查。LLM 不能生成可信音频地址、覆盖率、掌握度或评分事实。模拟结果必须标示。默认真人单词模式绝不静默回退 TTS。听过不等于掌握。
-- 外部服务通过适配器访问。密钥仅存后端环境变量。付费、上传个人语音或讲义、公开发布前先确认具体范围。检查供应商最新官方文档与授权。
-- 结束前实际运行相关测试，记录命令、结果、未验证项与复现方法。更新 STATUS.md 的已完成、已决策、下一步。文档与实现冲突时指出并修正。不要编造产品指标或已完成工作。
+- Explain the work in Chinese. Use English for code, identifiers, tests and documentation. The developer knows Flutter, C++ and Python and is learning agent design. Explain one key concept at a time through the input, state transition, tool call and failure path. Implement and test the current milestone and offer one optional exercise.
+- Deliver a runnable end-to-end scenario first. Avoid introducing multiple frameworks at once or splitting work just to demonstrate multiple agents. Support simulated testing without cloud accounts, keys or audio devices.
+- Enforce product constraints in code. Never treat model output as a trusted audio URL, coverage measurement, mastery record or score. Label simulations. Never silently substitute speech synthesis in human word mode. Listening alone does not establish mastery.
+- Access external services through adapters. Keep secrets in backend environment variables. Confirm the specific scope before spending money, uploading personal speech or course material, or publishing publicly. Check current provider documentation and licenses.
+- Run relevant tests before finishing. Record commands, results, unverified items and reproduction steps. Update STATUS.md with completed work, decisions and next steps. Resolve discrepancies between documentation and implementation. Do not invent metrics or results.

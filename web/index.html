@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parléo · 法语听力</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#193f37;font:15px/1.6 system-ui}main{max-width:920px;margin:auto;padding:22px 18px 80px}header,.bar,.tools,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}strong{font: bold 32px Georgia;letter-spacing:-2px}small,.muted{color:#60756f}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d7ded6;background:white;border-radius:12px;padding:9px 14px;max-width:100%}button,select{cursor:pointer}button:hover{border-color:#319675}button:disabled{opacity:.48}button.active,.primary{background:#185546;color:white;border-color:transparent}nav{margin:22px 0 14px}nav button{flex:1}article{background:white;border-radius:24px;padding:clamp(16px,4vw,32px);margin-bottom:16px;border:1px solid #e4e7df}.hero{background:#144e41;color:#fff;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:245px;height:245px;border:2px solid #ffffff25;border-radius:50%;right:-86px;top:-103px;box-shadow:0 0 0 26px #ffffff0a,0 0 0 54px #ffffff09;pointer-events:none}.hero small{color:#bce1ce}h1{font:normal clamp(30px,5vw,46px) Georgia;margin:12px 0 18px}h2{font-size:18px;margin:0}.hero button{background:#ffffff12;border-color:#ffffff40;color:white}.hero .main{background:#fada85;color:#183e33;min-width:112px;font-weight:bold}progress{width:100%;height:7px;accent-color:#ffdc87;margin:18px 0}.tools{margin-top:18px;gap:9px}.tools select{background:#144e41;border-color:#ffffff45;padding:5px}.row{display:block;width:100%;border:0;text-align:left;padding:13px;margin:5px 0;font:21px/1.45 Georgia}.row.current{background:#e3f1e7}.row span{font:13px system-ui;color:#748a82;margin-right:14px}.row small{display:block;font:15px system-ui;margin:6px 0 0 30px}input{min-width:0;flex:1}textarea{width:100%}summary{cursor:pointer}#question{font:25px Georgia}#feedback{white-space:pre-line}audio{max-width:100%}a{color:#185546}#error{color:#ac421c}label{white-space:nowrap}@media(max-width:550px){nav,.bar,.tools{gap:6px}button{padding:9px}header small{font-size:11px}.row{font-size:19px}.tools{font-size:13px}}
+#drop label{white-space:normal;cursor:pointer;display:inline-block;padding:10px;text-decoration:underline}
+#draft label{white-space:normal}#language{font-size:14px;padding:6px 10px}
+#outline,#pages p{overflow-wrap:anywhere}
+#book{margin-top:18px;border-top:4px solid #d7aa51;overflow-wrap:anywhere}
+#position label{display:grid;flex:1;min-width:105px;font-size:13px}
+#position input{min-width:0;width:100%}
+#bookNotes{white-space:pre-wrap}#cloze{background:#f2f6ef;padding:14px;border-radius:14px}
+#prompt{font:22px/1.5 Georgia}#history:empty{display:none}
+#readLines{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto}
+#readLines button{font-size:14px;text-align:left;overflow-wrap:anywhere}
+#readOutput{background:#eff6ef;padding:16px;border-radius:14px;overflow-wrap:anywhere}
+#excerpt{font:25px/1.4 Georgia}#ipa{font-size:19px;color:#26705c;margin-top:6px}
+#readOutput small{display:block;margin-top:10px}#readStatus:empty{margin:0}
+#forvoLinks{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#forvoLinks button{overflow-wrap:anywhere;white-space:normal;padding:6px 10px}
+#forvoLinks button:first-child{background:#185546;color:white}
+#chapter{border-top:1px solid #dae5de;padding-top:16px}
+#chapterTerms{display:flex;flex-wrap:wrap;gap:6px;max-height:245px;overflow:auto}
+#chapterTerms button{padding:5px 11px;background:#eff6ef;overflow-wrap:anywhere}
+#catalog select{min-width:0;max-width:100%;flex:1 1 220px}
+#bookSource:empty{display:none}
+#composer{margin-top:18px;border-top:4px solid #d7aa51;overflow-wrap:anywhere}
+#storyFields{margin:0;padding:0;border:0;min-width:0}
+#storyFields>label{display:block;margin-top:12px;white-space:normal}
+#storyFocus{width:100%;box-sizing:border-box}
+#mastery{margin-top:12px;background:#f2f6ef;padding:12px;border-radius:12px}
+#storyMessage:empty{margin:0}
+#storyReport button{padding:4px 9px;margin:3px}
+#restoreRow[hidden]{display:none}
+</style>
+<link rel="stylesheet" href="/study/layout.css">
+<main><header><strong>Parléo</strong><small><span data-msg="tag">FR · 法国法语　/　本机练习</span></small><select id="language" aria-label="语言 / Language"><option value="zh-CN">简体中文</option><option value="en">English</option></select></header>
+<nav id="sections"><a href="#read" data-msg="readerTitle"></a><a href="#textbook" data-msg="navBook"></a><a href="#library" data-msg="navLibrary"></a><a href="#listen" data-msg="navListen"></a></nav>
+<section id="read" class="panel" hidden>
+<article id="reader">
+<div class="bar"><h2 data-msg="readerTitle"></h2>
+<button id="pickRead" data-msg="readPicture"></button>
+<input type="file" hidden id="readImage" accept="image/png,image/jpeg"></div>
+<p class="muted" data-msg="readHint"></p>
+<textarea rows="3" id="sourceText" lang="fr" aria-label="Français" placeholder="Vous êtes Madame Falco ?"></textarea>
+<div id="readLines"></div>
+<div class="tools">
+<select id="readerMode" aria-label="音源 / Voice source">
+<option value="forvo" data-msg="forvoMode"></option>
+<option value="thomas" data-msg="thomasMode"></option>
+</select>
+<button class="primary" id="readNow" data-msg="readNow"></button>
+<select id="readRate" hidden aria-label="Thomas"><option value="100" data-msg="slowRead"></option><option value="120" selected data-msg="normalRead"></option><option value="145" data-msg="fastRead"></option></select>
+<button id="clearReader" data-msg="clearReader"></button><button id="exampleRead" data-msg="readExample"></button></div>
+<div id="readVoice" hidden></div><p id="readStatus" role="status"></p>
+<section hidden id="readOutput">
+<div id="excerpt" lang="fr"></div>
+<div id="forvoPanel" hidden>
+<small data-msg="forvoHint"></small>
+<div id="forvoLinks" lang="fr"></div>
+<small data-msg="forvoHelp"></small>
+</div>
+<div id="ipa" lang="fr"></div><p id="translation" aria-live="polite"></p>
+<audio id="readAudio" controls hidden></audio><div id="speech" role="status"></div>
+<div id="collectWords"></div><small data-msg="readCredit"></small></section>
+</article>
+</section>
+<section id="textbook" class="panel" hidden>
+<article id="book">
+<div class="bar"><h2 data-msg="book"></h2><select id="history" aria-label="课程 / Lessons"></select></div>
+<section id="catalog" hidden>
+<div class="tools"><select id="bookUnit" aria-label="教材单元 / Textbook unit"></select>
+<select id="bookLesson" aria-label="教材课次 / Textbook lesson"></select>
+<button class="primary" id="useLesson" data-msg="useLesson"></button><button id="advance" data-msg="advance" hidden></button></div>
+<div id="bookPreview" lang="fr" aria-live="polite" style="overflow-wrap:anywhere"></div>
+<p id="bookSource"></p></section>
+<form id="position" class="tools">
+<label><span data-msg="volume"></span><input id="volume" maxlength="50" required></label>
+<label><span data-msg="unit"></span><input id="unit" maxlength="20" required></label>
+<label><span data-msg="lessonNumber"></span><input id="lessonNumber" maxlength="20" required></label>
+<button class="primary" data-msg="setPosition"></button>
+</form>
+<p id="current"></p><p id="bookStats"></p>
+<section id="chapter" hidden>
+<div class="bar"><h2 data-msg="chapterTitle"></h2>
+<select id="chapterScope" aria-label="词汇范围 / Vocabulary range">
+<option value="current" data-msg="thisLesson"></option>
+<option value="fresh" data-msg="freshTerms"></option>
+<option value="repeated" data-msg="oldTerms"></option>
+<option value="all" data-msg="allTerms"></option></select></div>
+<p id="chapterCount"></p>
+<div class="tools"><button id="collectChapter" data-msg="collectChapter"></button><button id="hearChapter" data-msg="hearChapter"></button></div><p id="chapterNotice" role="status"></p><div id="chapterTerms" lang="fr"></div>
+<p><small id="chapterHint"></small></p></section>
+<div id="cloze" hidden>
+<div class="bar"><strong style="font:600 15px system-ui;letter-spacing:0" data-msg="exercise"></strong><small id="counter"></small></div>
+<p lang="fr" id="prompt"></p>
+<form id="fill" class="tools"><input id="guess" lang="fr" autocomplete="off" data-placeholder="fillHint"><button data-msg="verify"></button>
+<button type="button" id="showTerm" data-msg="showTerm"></button><button type="button" id="nextTerm" data-msg="nextTerm"></button></form>
+<p id="result" role="status"></p></div>
+<details id="notes" hidden><summary data-msg="notes"></summary><p id="bookNotes"></p></details>
+</article>
+<article style="margin-top:16px;padding:16px">
+<details id="imports"><summary style="font-weight:600"><span data-msg="import">＋ 导入课程 PPT 图片</span>　<small><span data-msg="library">本机识别 · 我的课程</span></small></summary>
+<p><span data-msg="instructions">每次选一节课的截图。可多选、拖入或粘贴，按添加顺序整理。原图不保存，确认后文字仅存本浏览器。</span></p>
+<div id="drop" style="border:2px dashed #97b8a8;border-radius:16px;padding:18px;text-align:center">
+<label><span data-msg="choose">选择图片 · PNG / JPEG · 每张最多 12 MB</span>　<input id="pictures" hidden type="file" multiple accept="image/png,image/jpeg"></label>
+<button id="manual"><span data-msg="manual">粘贴文字</span></button></div>
+<p role="status" id="ocrStatus"></p><div id="pages"></div>
+<section id="draft" hidden>
+<label><span data-msg="name">课程名称</span>　<input id="courseName" maxlength="120" data-placeholder="defaultTitle" placeholder="默认取第一页标题"></label>
+<p id="linkRow" hidden><label><input type="checkbox" id="linkCourse"> <span id="linkLabel"></span></label></p>
+<p id="outline" style="white-space:pre-wrap"></p>
+<h2 id="wordCount"></h2>
+<small><span data-msg="hint">点击取消或恢复选择。已在词表的词会标出。识别可能混入其他语言，请核对。</span></small>
+<div class="tools"><button id="allWords"><span data-msg="all">全选</span></button><button id="noWords"><span data-msg="none">清空选择</span></button></div>
+<div id="choices" class="tools" style="max-height:280px;overflow:auto"></div>
+<p><label><input type="checkbox" id="merge"> <span data-msg="merge">同时将所选词加入已知词表（默认只记录本课）</span></label></p>
+<button id="confirm" class="primary"><span data-msg="confirm">确认保存本课</span></button> <button id="discard"><span data-msg="discard">放弃草稿</span></button>
+</section>
+<div id="courses"></div></details></article>
+</section>
+<section id="library" class="panel" hidden>
+<article id="wordBank">
+<div class="bar"><h2 data-msg="navLibrary"></h2><small data-msg="bankHint"></small></div>
+<form id="addWords">
+<textarea id="words" rows="2" aria-label="Français" data-placeholder="addHint"></textarea>
+<div class="tools"><select id="addState" aria-label="状态 / Status"></select>
+<button class="primary" data-msg="addWords"></button></div></form>
+<div id="filters"></div>
+<div class="tools"><input type="search" id="bankSearch" data-placeholder="searchWord" aria-label="搜索 / Search">
+<button id="sendWords" data-msg="sendWords"></button></div>
+<p role="status" id="bankNote"></p>
+<div id="bankRows"></div>
+</article></section>
+<section id="listen" class="panel" hidden>
+<article id="composer">
+<div class="bar"><h2 data-msg="composeTitle"></h2><small>Qwen · A1</small></div><div id="storyVoice"></div>
+<form id="storyForm"><fieldset id="storyFields">
+<label><span data-msg="topicLabel"></span><textarea id="storyTopic" required maxlength="500" rows="2" data-placeholder="topicHint"></textarea></label>
+<label><span data-msg="focusLabel"></span><input id="storyFocus" maxlength="500" lang="fr" placeholder="bonjour, café"></label>
+<div class="tools"><label><input checked type="checkbox" id="useChapter" disabled> <span id="chapterLabel"></span></label></div>
+<div id="mastery"><a href="#library" id="masterCount"></a>
+<p class="muted" data-msg="linkHint"></p></div>
+<div class="tools"><select id="storySize" aria-label="篇幅 / Length"><option value="extended" data-msg="extendedStory"></option><option selected value="long" data-msg="longStory"></option><option value="short" data-msg="shortStory"></option></select>
+<select id="storyLimits" aria-label="词汇限制 / Limits"><option value="strict" data-msg="strictStory"></option><option selected value="free" data-msg="freeStory"></option></select>
+<button class="primary" id="composeNow" data-msg="composeNow"></button></div>
+<small hidden id="draftTime" data-msg="draftTime"></small></fieldset></form>
+<p id="storyMessage" role="status"></p><div class="tools"><button id="pauseDraft" hidden data-msg="pauseDraft"></button><button hidden id="resumeDraft"></button><button hidden id="discardDraft" data-msg="discardDraft"></button><button hidden id="useDraft" data-msg="useDraft"></button></div>
+<button id="hearDraft" hidden data-msg="hearDraft"></button>
+<div class="tools" id="restoreRow" hidden><button id="restoreStory" data-msg="restoreStory"></button><button id="forgetStory" data-msg="forgetStory"></button></div>
+</article>
+<section id="listeningPlayer" hidden>
+<article class="hero" id="player">
+<small id="caption"></small><h1 id="title" lang="fr"></h1>
+<div class="bar"><div class="tools" style="margin:0"><button id="prev"><span data-msg="prev">上一句</span></button><button id="play" class="main"><span data-msg="play">▶ 播放</span></button><button id="next"><span data-msg="next">下一句</span></button></div><small id="state"></small></div>
+<progress id="progress" value="0" max="1"></progress>
+<div class="tools" style="margin:0">
+<label><span data-msg="speed">速度</span> <select id="speed"><option>0.75</option><option>0.9</option><option selected>1</option></select></label>
+<label><span data-msg="repeat">每句</span> <select id="repeat"></select></label>
+<label><span data-msg="gap">间隔</span> <select id="gap"></select></label>
+<label><input type="checkbox" id="loop"> <span data-msg="loop">整篇循环</span></label>
+</div></article>
+<div id="error" role="alert"></div>
+<div class="tools"><button hidden id="localVoice" data-msg="localVoice"></button><button id="trimStory" data-msg="trimStory"></button><small id="trimInfo" role="status"></small></div>
+<article><div class="bar"><h2><span data-msg="listen">逐句精听</span></h2><div><button id="blind"><span data-msg="hide">隐藏原文</span></button> <button id="translate"><span data-msg="translate">中文释义</span></button></div></div><div id="lines"></div>
+<details><summary><span data-msg="vocab">词表与真人发音查询</span></summary><p id="chapterCoverage" hidden></p><p id="coverage"></p><p id="tokens"></p><div id="credit"></div></details></article>
+</section>
+<details id="draftView" hidden><summary data-msg="draftView"></summary><div lang="fr" style="overflow-wrap:anywhere"></div></details><div id="storyReport"></div>
+</section>
+<small><span data-msg="footer">合成语音 · 词形匹配仅供参考 · 记录保存在当前浏览器</span></small></main>
+<script src="/study/i18n.js"></script><script src="/study/app.js"></script><script src="/study/library.js"></script><script src="/study/book.js"></script><script src="/study/slides.js"></script><script src="/study/voices.js"></script><script src="/study/reader.js"></script><script src="/study/listening.js"></script></html>

@@ -1,0 +1,152 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const button = (text, action) => {
+  const b = document.createElement('button');
+  b.textContent = text;
+  b.onclick = action;
+  return b;
+};
+const words = s => s.normalize().toLowerCase().replaceAll('’',"'").match(/\p{L}+(?:['-]\p{L}+)*/gu) || [];
+const read = key => JSON.parse(localStorage.getItem('parleo.' + key) || 'null');
+const save = (key, value) => localStorage.setItem('parleo.' + key, JSON.stringify(value));
+let lesson, line, pass, hidden=false, translated=false;
+let audio, timer, deadline, remaining, mode='idle', generation=0;
+
+for (let n=1;n<=10;n++){
+  $('repeat').add(new Option(msg('times',n),n));
+  $('gap').add(new Option(msg('seconds',n/2),n*500,n===3,n===3));
+}
+function paint(){
+  if(!lesson)return;
+  $('play').textContent=msg(mode==='loading'?'loadingLine':['playing','waiting'].includes(mode)?'pause':mode==='paused'?'resume':'play');
+  $('state').textContent=mode==='finished'?msg('done'):
+    (mode==='waiting'?msg('waiting'):'')+(line+1)+' / '+lesson.lines.length+' · '+msg('pass',pass);
+  [...$('lines').children].forEach((b,i)=>b.classList.toggle('current',i===line));
+}
+function stop(){
+  generation++;
+  clearTimeout(timer);
+  if(audio){audio.pause();audio=null;}
+  mode='idle';
+  remaining=null;
+  $('progress').value=0;
+}
+function wait(ms){
+  const token=generation;
+  mode='waiting';
+  deadline=performance.now()+ms;
+  paint();
+  timer=setTimeout(()=>{
+    if(token!==generation || mode!=='waiting')return;
+    if(pass<+$('repeat').value)pass++;
+    else {pass=1;line=(line+1)%lesson.lines.length;}
+    start(line);
+  },ms);
+}
+function playAudio(){
+  const token=generation;
+  audio.play().catch(()=>{
+    if(token!==generation)return;
+    stop();paint();localText($('error'),'playError');
+  });
+}
+async function start(index){
+  window.dispatchEvent(new Event("parleo-play"));
+  stop();
+  clearText($('error'));
+  mode='loading';paint();
+  const token=generation;
+  const current=lesson;
+  try{
+    const url=await current.sound(index);
+    if(token!==generation)return;
+    if(!url){stop();paint();return;}
+    audio=new Audio(url);
+    mode='playing';
+    if(index+1<current.lines.length&&!current.voice)current.sound(index+1).catch(()=>{});
+  }catch{
+    if(token!==generation)return;
+    stop();paint();localText($('error'),current.voice?'cloudFail':'retryLine');return;
+  }
+  audio.playbackRate=+$('speed').value;
+  audio.ontimeupdate=()=>{
+    if(token===generation && audio.duration)
+      $('progress').value=(line+audio.currentTime/audio.duration)/lesson.lines.length;
+  };
+  audio.onended=()=>{
+    if(token!==generation)return;
+
+    if(line===lesson.lines.length-1 && pass>=+$('repeat').value && !$('loop').checked){
+      stop();mode='finished';paint();$('progress').value=1;return;
+    }
+    wait(+$('gap').value);
+  };
+  paint();playAudio();
+}
+$('play').onclick=()=>{
+  if(mode==='loading'){stop();}
+  else if(mode==='playing'){audio.pause();mode='paused';}
+  else if(mode==='waiting'){clearTimeout(timer);remaining=Math.max(0,deadline-performance.now());mode='paused';}
+  else if(mode==='paused'){
+    if(remaining!==null){const ms=remaining;remaining=null;wait(ms);}
+    else {mode='playing';playAudio();}
+  }else{if(mode==='finished'){line=0;pass=1;}start(line);}
+  paint();
+};
+function jump(i){line=i;pass=1;start(i);}
+$('prev').onclick=()=>jump(Math.max(0,line-1));
+$('next').onclick=()=>jump((line+1)%lesson.lines.length);
+$('speed').onchange=()=>{if(audio)audio.playbackRate=+$('speed').value;};
+$('repeat').onchange=()=>{stop();pass=1;paint();};
+function render(){
+  $('lines').replaceChildren(...lesson.lines.map(([fr,zh],i)=>{
+    const b=button('',()=>jump(i));
+    b.className='row';
+    const n=document.createElement('span');
+    n.textContent='0'+(i+1);
+    b.append(n,hidden?'•••':fr);
+    if(translated&&!hidden){const t=document.createElement('small');t.textContent=zh;b.append(t);}
+    return b;
+  }));
+  localText($('translate').firstElementChild,'storyZh');
+  $('blind').textContent=msg(hidden?'show':'hide');
+  $('translate').classList.toggle('active',translated);
+  paint();
+}
+$('blind').onclick=()=>{hidden=!hidden;render();};
+$('translate').onclick=()=>{translated=!translated;hidden=false;render();};
+function vocabulary(){
+  if(!lesson)return;
+  const stats=lesson.metrics;
+  const known=new Set(stats.known_forms);
+
+  const tokens=words(lesson.lines.map(r=>r[0]).join(' '));
+  const chapter=window.chapterTermsSet;
+  $('chapterCoverage').hidden=!chapter?.size;
+  if(chapter?.size){
+    const matches=tokens.filter(w=>chapter.has(w)).length;
+    $('chapterCoverage').textContent=msg('chapterCoverage',matches,tokens.length);
+  }
+  localText($('coverage'),'snapshot',stats.hits,stats.total,(100*stats.coverage).toFixed(1));
+  $('tokens').replaceChildren(...[...new Set(tokens)].map(w=>button((known.has(w)?'':'＋')+w,()=>{
+    window.dispatchEvent(new CustomEvent('parleo-term',{detail:w}));
+  })));
+}
+window.onpagehide=stop;
+function activate(next){
+  stop();
+  lesson=next;line=0;pass=1;
+  $('listeningPlayer').hidden=!lesson;
+  clearText($('error'));clearText($('credit'));
+  $('lines').replaceChildren();$('tokens').replaceChildren();
+  $('title').textContent=lesson?.title||'';
+  if(!lesson)return;
+  localText($('caption'),'storyVoice',lesson.voice||'Thomas');
+  render();vocabulary();
+}
+window.addEventListener('parleo-language',()=>{
+  [...$('repeat').options].forEach(o=>o.text=msg('times',o.value));
+  [...$('gap').options].forEach(o=>o.text=msg('seconds',o.value/1000));
+  if(!lesson)return;
+  render();vocabulary();
+});

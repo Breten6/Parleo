@@ -1,0 +1,70 @@
+:root{--ink:#163f36;--green:#145544;--edge:#728b81;--soft:#ebf4ee;--muted:#47635a}
+body{background:#f4f5ef;color:var(--ink);overflow-wrap:anywhere}
+main{max-width:940px;padding:24px clamp(12px,3vw,26px) 64px}
+header strong{font-size:36px}
+header small{margin-right:auto}
+#sections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px;background:#e1ebe4;padding:5px;gap:4px;margin:22px 0}
+#sections a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.25;font-weight:600;padding:13px 4px;border-radius:14px;color:#254d40}
+#sections a[aria-current]{background:var(--green);color:white;box-shadow:0 2px 5px #103d3026}
+[hidden]{display:none!important}
+article,#book,#composer{margin:0 0 18px;border:1px solid #d4e0d9;box-shadow:0 5px 20px #123b3006}
+h2{font-size:21px;letter-spacing:-.02em}
+small,.muted,.row span,#ipa{color:var(--muted)}
+small{font-size:14px}
+label{white-space:normal}
+button,textarea,input,select,.tools select{min-width:0;border-color:var(--edge);color:var(--ink);background:#fff;line-height:1.45;padding:10px 12px;overflow-wrap:anywhere}
+:is(button,input,select,textarea):focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #bd5c11;outline-offset:3px}
+textarea,input:not([type=checkbox]),select{font-size:16px}
+textarea{display:block;resize:vertical;margin-top:7px;min-height:92px}
+#sourceText{font:22px/1.55 Georgia,serif;padding:16px;min-height:168px}
+::placeholder{opacity:1;color:#586e67}
+select,button{max-width:100%;min-height:42px}
+select{text-overflow:ellipsis}
+input[type=checkbox]{accent-color:var(--green);width:18px;height:18px;vertical-align:middle}
+button.primary,button.active,#filters button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button:disabled{opacity:1;background:#edf0ec;color:#51635d;border-color:#bac9c1;cursor:default}
+.bar>*,.tools>*,fieldset>*{min-width:0;max-width:100%}
+.hero .tools select,.hero button{color:#fff;background:#144e41;border-color:#a8c7bd}
+.hero .main{color:#193e33;background:#fada85}
+.hero small{color:#e3f8ee}
+.hero:after{display:none}
+#addWords,#bankRows,#chapterTerms,#collectWords,#readOutput{margin-top:16px}
+#filters,#collectWords,#tokens{display:flex;gap:7px;flex-wrap:wrap}
+#filters{margin:24px 0 12px;padding-top:16px;border-top:1px solid #d4e0d9}
+#collectWords small{width:100%}
+#collectWords button,#tokens button{padding:6px 10px}
+#bankRows>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto 38px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid #dae4de}
+#bankRows button{border:none;text-align:center;padding:5px;font-size:21px}
+#bankRows button[lang]{text-align:left;font:21px Georgia,serif}
+#bankRows select{font-size:14px;padding:8px}
+[data-state=master]{background:#dff3e7;color:#17513b}
+[data-state=revise]{background:#fff1d2;color:#753907}
+#bankRows input{margin:0}
+#mastery p{margin:6px 0 0}
+#storyLimits{flex:1 1 260px}
+#readLines:not(:empty){margin-top:12px}
+#chapterTerms{padding:3px}
+#chapterTerms button{color:var(--ink)}
+#storyMessage:empty,#chapterNotice:empty,#bankNote:empty{display:none}
+@media(max-width:640px){
+  #sections{font-size:14px;gap:2px;margin:16px 0}
+  #sections a{padding:12px 1px}
+  header small{display:none}
+  .tools{font-size:15px}
+  #reader .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reader .tools>*{width:100%}
+  #readerMode,#readRate,#readNow{grid-column:1/-1}
+  #readRate{grid-row:2}
+  #position label{flex:1 1 35%;min-width:0}
+  #position label:first-child,#position button,#storySize,#composeNow,#useLesson{flex:1 1 100%}
+  #storyLimits{font-size:14px}
+  #filters{display:grid;grid-template-columns:1fr 1fr}
+  #filters button{font-size:14px;padding:6px}
+  #bankSearch{flex-basis:120px}
+  #bankRows>div{gap:4px;grid-template-columns:19px minmax(0,1fr) auto 26px}
+  #bankRows select{padding:6px 2px}
+  #bankRows button[lang]{font-size:18px}
+  #player .bar .tools{display:grid;grid-template-columns:1fr 1.35fr 1fr;width:100%}
+  #player button{min-width:0;padding:8px 3px}
+}
+@media(max-width:389px){#sections{grid-template-columns:1fr 1fr}}

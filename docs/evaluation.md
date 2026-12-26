@@ -1,9 +1,30 @@
-# 验收与实验
+# Evaluation and reproduction
 
-- 固定同一词库快照、模型、参数和任务集，对比单次提示与最多三次生成加程序校验。建议 20 条独立请求，覆盖日常、篮球、健身、音乐与旅行。报告总数、首次通过率、最终通过率、重试次数、词汇覆盖率、目标词命中率、延迟和费用。失败样本保留在分母。人工抽查自然度和语法。模拟结果分表。
-- 约束检查：19/20 恰好达标；18/19 不足 95%；重复未知词影响词次，新词种类只算一次；空文拒绝；词表不因生成而改变。连续三次失败不合成音频。
-- 单词测试集：jeudi、journal、chat、pain、main、train、face、attention、jeune、jeûne、nœud。人工逐个试听，记录匹配、错语种、错误词形、地区未知、缺失。混入英语录音和缺失元数据，验证拒绝逻辑。缺词率和错误播放率分开。
-- 播放测试：三次重复、间隔 1.5 秒，真机记录结束事件到下次开始的时间与偏差。按暂停后无残留播放，锁屏可继续。无录音时不能谎报真人来源。
-- 对话测试：用户停顿不触发提前回复；请求全法语时不读中文；结束后纠错模式不在中途打断；不确定转写可修改；重试不重复记错。
-- 记忆测试：只播放不增加掌握度；答错后下一次出现；重复事件不重复计数；另一用户看不到记录。
-- 学习结果：分别记录听过的分钟、当次理解率和次日新题正确率。不要用同一篇文章的背诵成绩代替泛化能力。
+## Local checks
+
+Run the Python suite, JavaScript unit tests and offline demos listed in README.md. Check syntax with node --check on each web script and CommonJS test. Use a clean browser context to avoid changing learner state.
+
+The browser tests require the study server at 127.0.0.1:8765, Chrome and Playwright available to Node. The test browser is muted. Run each test with node. Run live model tests sequentially to avoid contention for the single writing slot and local inference server.
+
+| Test | Input and expected behavior |
+| --- | --- |
+| tests/book.browser.cjs | Local notes, reload, fill-in questions, lesson isolation and bilingual labels |
+| tests/catalog.browser.cjs | Private volume catalog, lesson switching and progress persistence |
+| tests/language.test.cjs | Locale changes, saved input and mobile layout |
+| tests/layout.browser.cjs | Four panels in two languages at 320, 375, 390, 768 and 1280 pixels |
+| tests/progress.browser.cjs | Private catalog plus simulated continuation, interruption and unmet targets |
+| tests/reader.browser.cjs | Local speech, IPA, translation and an optional path to a PNG or JPEG containing Bonjour |
+| tests/repetition.browser.cjs | Simulated speech failure, local retry, repeated question filtering and restoration |
+| tests/voices.browser.cjs | Mocked cloud availability, consent and provider errors |
+| tests/listening.browser.cjs | Local Qwen and Thomas, a generated short story and playback |
+| tests/long_player.browser.cjs | A local private/long-test.json created by tests/long_live.py |
+
+Run .venv/bin/python -u tests/long_live.py with the local model and private course fixture installed. It writes private/long-checkpoint.json and private/long-test.json relative to the current working directory. Use a separate temporary working directory with a private subdirectory to preserve previous files. Run the long player test from that same working directory using the absolute path to the script.
+
+## Acceptance criteria and future experiments
+
+- Check 19/20 and 18/19 against 95%. Count repeated unfamiliar tokens separately from distinct forms. Reject empty input. Do not mutate the known set or silently relax thresholds.
+- Compare single-pass prompting with up to three validated attempts on a fixed model and vocabulary snapshot. Plan twenty independent prompts covering daily life, basketball, fitness, music and travel. Include failures in the denominator. Report first and final pass rates, target hits, coverage, attempts, latency and cost. Separate simulations from live measurements. Review grammar and naturalness manually.
+- Audit human recordings for jeudi, journal, chat, pain, main, train, face, attention, jeune, jeûne and nœud. Track mismatches separately from missing audio. Test wrong languages and incomplete attribution.
+- Measure three repetitions and a 1.5-second gap on real hardware. Test pausing during gaps and screen locking. Muted automation cannot establish perceived speech quality.
+- For future dialogue, check explicit submission, pauses, French-only speech, transcript editing and delayed correction. Verify event deduplication and learner isolation. Track exposure time independently of comprehension and next-day performance on unseen material.

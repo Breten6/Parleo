@@ -1,44 +1,42 @@
-# 系统设计草案
+# Architecture
 
-## 运行边界
+## Runtime boundaries
 
-Flutter + just_audio 管理播放队列、计时、前后台和录音按钮。后端用 Python、FastAPI、Pydantic。LangGraph 负责任务规划和状态分支。通过统一接口接 Qwen，测试时注入固定响应。数据目标为 PostgreSQL，离线开发可先用 SQLite。精确词表过滤用 SQL，等课程文档检索确有需要时再引入 pgvector、LangChain。工具先写成普通函数，MCP 只封装已有能力。部署目标 Docker Compose + GitHub Actions + pytest。
+The current study UI uses plain HTML, CSS and JavaScript served by study.py on loopback. The launcher builds SlideOCR.swift for local macOS Vision recognition. FastAPI and Pydantic validate requests. Browser storage holds the word bank, lesson links, language, voice choice, the latest accepted article and an unfinished long draft. The optional textbook directory stays outside Git. Neither server has a production authentication layer. Keep both on loopback.
 
-## 一次请求的生命周期
+The developer API in api.py is independent. It uses an in-memory lesson store, an injected generator and LangGraph. Restarting clears its transient records. It does not share browser mastery data.
 
-1. 接收用户意图，解析成结构化任务。规则明确时直达工具，含糊时发一次澄清请求，不能猜测课次。
-2. 读取用户档案和本次词表快照，选择目标词和错误记录。每次请求冻结快照，验证时不能把刚生成的生词加入已知集合。
-3. LangGraph 状态建议包含 request_id、mode、lesson_ids、constraints、known_forms、target_lemmas、attempt、sentences、violations、metrics、audio_refs、status。状态只存音频引用。
-4. 短文子图：load_profile → plan → draft → validate。合格则 ready，超标且生成次数不足 3 则带具体违规词或句子返回 draft。三次总尝试后 needs_revision，显示实际结果和可选放宽条件。不要自动放宽。合格后才调用语音合成。检查点恢复时避免重复计费或重复写记录。
-5. 单词请求直接走 lookup_pronunciation。对话子图读取故事和最近几轮，等待提交，转写并确认，生成回答，按级别核验，法语合成，等待下一轮。允许停止和重放，识别不清则请求再说一次。
-6. 评估节点只根据已完成练习更新学习记录。第一版可用明确规则，例如答错次日复习，连续两次正确延长间隔。界面可查看原因。
+## Story flow
 
-## 数据和接口建议
+1. Resolve explicit lesson IDs, take an immutable snapshot of known forms and reject unsatisfiable constraints. Ask for clarification if a lesson cannot be identified.
+2. Draft French sentences with the selected generator. Keep the request, known forms, attempts, sentences, metrics, violations, history and status in the graph state. Do not add new words to the snapshot.
+3. Validate length, required forms, coverage and the count of distinct unfamiliar forms. Feed concrete failures back into drafting. Three total unsuccessful attempts produce needs_revision. Preserve the requested limits. Only a ready developer story receives a playlist ID.
+4. The study UI uses local Ollama for French and Chinese sentence pairs. Extended generation submits earlier pairs to /listening, uses opening and recent sentences as context, filters invalid or repetitive pairs and checkpoints progress in the browser. A complete article receives a whole-text check. A user can separately audition a draft.
+5. Resolve human words through a pronunciation adapter. Request synthetic sentence speech on demand. Avoid duplicate external requests on resume. See [audio](audio.md).
 
-- learners(id, level, locale, correction_mode, settings)
-- vocabulary(learner_id, lesson_id, lemma, forms, pos, ipa, phonemes, en, zh, status, next_review_at)
-- recordings(id, word, lang, region, speaker, provider, page_url, license, expires_at, cache_allowed)
-- stories(id, learner_id, sentences, constraints, vocabulary_snapshot, metrics, version)
-- sessions(id, learner_id, story_id, mode, state, updated_at)
-- events(id, session_id, request_id, kind, item, result, created_at)，用唯一事件键去重
+## Measurement
 
-| 接口 | 结果 |
-|---|---|
-| POST /v1/vocabulary/import | 新增、重复、待确认的词 |
-| GET /v1/pronunciations?word=jeudi&lang=fr | 候选录音与授权信息或缺失原因 |
-| POST /v1/stories | 逐句文本、覆盖率、未知词、尝试次数、状态 |
-| POST /v1/playlists | 授权音频引用、播放顺序、每段时长和间隔 |
-| POST /v1/sessions/{id}/turns | 本轮法语、音频引用、可选纠错 |
-| POST /v1/events | 记录答题或播放事件，去重后返回下一次建议 |
+Normalize Unicode, case and apostrophes. Keep accents distinct, including jeune and jeûne. Count every occurrence in the denominator. Divide known occurrences by total tokens and compare the unrounded value. Report unfamiliar forms once per distinct spelling and measure required-form hits separately. At exactly 60 words, five required unfamiliar forms cannot meet 95% coverage. Reject that plan before generation.
 
-短文请求示例
+Matching uses declared surface forms. Elision, contractions, hyphenation, ambiguous parts of speech and conjugations require further work. Grammar, coherence, grade level and translation accuracy remain unverified.
 
-~~~json
-{"lesson_ids":["demo"],"topic":"basket","level":"A1","target_lemmas":["jeudi","matin"],"min_coverage":0.95,"max_new_lemmas":3,"grammar":["present"],"word_count":[60,100]}
-~~~
+## Interfaces
 
-演示词表很小，单元测试应使用更短且可满足的约束。返回时区分模型生成的内容和程序计算的指标。同一用户不同会话要能读到过去成绩，不同用户要隔离。
+| Route | Responsibility |
+| --- | --- |
+| POST /v1/vocabulary/import | Import a lesson and report added and duplicate forms |
+| GET /v1/pronunciations | Return recording evidence, authorization and lookup status |
+| POST /v1/stories | Validate sentences against a lesson snapshot and report attempts |
+| POST /v1/playlists | Produce a simulated timeline for a retained story |
+| GET /textbook/one | Read the optional local catalog and initial position |
+| POST /slides/ocr | Recognize an image locally |
+| POST /reader/{action} | Handle IPA, speech or translation independently |
+| GET /reader/voices | Indicate whether Google settings are present |
+| POST /listening | Generate or continue personal practice |
+| POST /listening/trim | Filter similar sentence pairs and recalculate coverage |
 
-## 覆盖率与语法
+## Proposed persistence and conversation
 
-已知词次 / 有效总词次，重复出现也计入分母。新增词数量按不同未知词元计，另报目标词命中率。分数用原值校验，展示时才四舍五入。标准化 Unicode、大小写和撇号，保留重音，不能把 jeune 和 jeûne 合并。基线只识别声明过的词形；正式版本需处理省音、缩合、连字符、词性歧义和未学变位。语法校验先限定可测的规则，未知项标为未验证。举例，60 词要求 95% 已知且必须用 5 个不同新词不可同时满足，生成前应提示调整长度或目标。
+A future database would separate learners, vocabulary, licensed recordings, versioned story snapshots, sessions and idempotent events. Store audio references with provenance and expiry. Isolate learners and deduplicate by event key. Planned turn and event endpoints must await user submission, support transcript correction and update learning records only after confirmed exercises. A candidate review rule schedules a missed item for the next day and extends the interval after two correct answers.
+
+Use SQL for exact matching. SQLite is a possible offline starting point and PostgreSQL a deployment option. Consider vector retrieval only after measuring a need for course search. Expose tested functions through MCP if needed. Flutter with just_audio, Docker Compose and CI are future options.
