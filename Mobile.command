@@ -38,7 +38,12 @@ print(data["User"][str(node["UserID"])]["LoginName"])
 ' > "$dir/identity"
 export PARLEO_HOST="$(head -1 "$dir/identity")"
 export PARLEO_OWNER="$(tail -1 "$dir/identity")"
+if [[ -f "$dir/owner" && "$(cat "$dir/owner")" != "$PARLEO_OWNER" ]]; then
+  echo "The signed-in account does not match the personal library owner."
+  exit 1
+fi
 [[ -n "$PARLEO_OWNER" && "$PARLEO_HOST" == *.ts.net ]] || exit 1
+[[ -f "$dir/owner" ]] || print -r -- "$PARLEO_OWNER" > "$dir/owner"
 .venv/bin/python -m uvicorn mobile:app --host 127.0.0.1 --port 8766 --no-proxy-headers --no-access-log 2>>"$dir/ingress.log" &
 server=$!
 for i in {1..30}; do

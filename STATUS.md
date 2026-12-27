@@ -147,3 +147,9 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 
 - Dedicated billed project enabled with owner approval. The two launchers use the isolated gcloud profile. The new 500,000-character rolling 32-day limit supersedes the earlier limit. It cannot guarantee a zero invoice across shared billing.
 - Passed 57 tests with .venv/bin/python -m unittest discover -s tests. Live Bonjour synthesis produced nonempty WAVs for four voices in each of fr-FR and fr-CA. Muted desktop Chrome playback advanced and the mobile backend reported the same shared allowance after the ninth request. Physical phone playback and the eventual invoice were not verified.
+
+## Personal history sync
+
+Completed automatic import and cross-browser reconciliation of conversations and archived learning results. The trusted desktop shares the pinned private owner identity. Deletions propagate. Drafts and local media stay on the device.
+Passed .venv/bin/python -m unittest discover -s tests (58 tests), node tests/history_sync.browser.cjs and node tests/sync.browser.cjs against the disposable tests/sync_server.py. Keep synthetic writes off the live server.
+Chrome and the in-app browser showed matching archive counts and successful sync. Next, refresh any remaining old browsers and verify on a physical iPhone.

@@ -24,3 +24,20 @@ class SyncTests(unittest.TestCase):
             self.assertEqual(client.put("/learner",json=state).status_code,200)
             self.assertEqual(client.put("/learner",json=state).status_code,409)
             self.assertEqual(client.get("/learner").json()["wordBank"],state["wordBank"])
+
+    def test_history_identity_and_pending_answer(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
+            pin = Path(folder)/"mobile"/"owner"
+            pin.parent.mkdir()
+            pin.write_text("person")
+            client = TestClient(mobile.study, headers={"X-Parleo":"sync"})
+            def send(changes):
+                return client.post("/learner/history",json={"revision":0,"changes":changes})
+            message = {"id":"m","prompt":"test","run":"r"}
+            self.assertEqual(send({"message:m":message}).status_code,200)
+            message["answer"] = {"text":"saved"}
+            self.assertEqual(send({"message:m":message}).json()["changes"]["message:m"],message)
+            with patch.dict(os.environ, PARLEO_OWNER="other"):
+                self.assertEqual(send({}).status_code,403)
+            pin.write_text("other")
+            self.assertEqual(send({}).json()["changes"],{})

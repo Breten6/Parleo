@@ -21,7 +21,7 @@ function update(fn){
  try{
   const next=read('learning')||blank();
   if(fn(next)===false)return false;
-  save('learning',next);db=next;return true;
+  save('learning',next);db=next;window.dispatchEvent(new Event('parleo-history-change'));return true;
  }catch{warn(msg('storageFail'));return false}
 }
 try{load()}catch{warn(msg('storageFail'))}
@@ -229,7 +229,7 @@ function submit(retry,chosen,version){
   word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
-  if(!c){th={id:threadId,messages:[]};d.threads.unshift(th)}
+  if(!c){th={id:threadId,started:Date.now(),messages:[]};d.threads.unshift(th)}
   if(!th||d.results[m.id])return false;
   d.active=threadId;
   if(retry)th.messages=th.messages.filter(x=>x.id!==m.id);
@@ -405,6 +405,15 @@ function restore(){
  const latest=db.results[db.latest];
  if(latest)window.restoreListening(latest);
 }
+window.addEventListener('parleo-history-loaded',event=>{
+ const before=db;
+ load();
+ if(!event.detail.refresh)return;
+ if(before.active!==db.active){job?.abort();job=null}
+ for(const key of Object.keys(before.results))if(!db.results[key])window.releaseResult(key);
+ if(!before.latest&&db.latest)restore();
+ draw();
+});
 window.addEventListener('storage',event=>{
  if(event.key!=='parleo.learning')return;
  const before=db;
@@ -493,7 +502,7 @@ $('drawer').onclick=()=>$('rail').classList.toggle('shown');
 $('scope').onchange=()=>{
  const scope=scopeOf(catalog.find(x=>positionKey(x)===$('scope').value));
  update(d=>{
-  if(!current()){d.active=id();d.threads.unshift({id:d.active,messages:[]})}
+  if(!current()){d.active=id();d.threads.unshift({id:d.active,started:Date.now(),messages:[]})}
   d.threads.find(x=>x.id===d.active).scope=scope;
  });draw();
 };

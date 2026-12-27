@@ -1,6 +1,8 @@
 """Single-owner deployment. Resolve the learner on the server only."""
 from contextlib import closing
 import json
+import os
+import hashlib
 import sqlite3
 from pathlib import Path
 from typing import Literal
@@ -27,6 +29,9 @@ class Snapshot(BaseModel):
 def owner(request):
     if request.headers.get("x-parleo") != "sync" or request.headers.get("sec-fetch-site","same-origin") != "same-origin":
         raise HTTPException(403)
+    if request.url.hostname not in {"127.0.0.1","localhost","::1","testserver"}:
+        if not os.getenv("PARLEO_OWNER") or request.headers.get("tailscale-user-login") != os.getenv("PARLEO_OWNER"):
+            raise HTTPException(403)
     return "personal"
 
 
@@ -49,3 +54,56 @@ def exchange(request: Request, data: Snapshot | None = None):
             body = data.model_dump_json(exclude={"revision"})
             db.execute("INSERT INTO snapshots VALUES (?,?,?)", (learner,revision,body))
     return JSONResponse(dict(json.loads(body), revision=revision),headers={"Cache-Control":"no-store"})
+
+
+class HistoryChanges(BaseModel):
+    revision: int = Field(ge=0)
+    changes: dict[str, dict | None]
+
+
+@router.post("/history")
+def history(request: Request, data: HistoryChanges):
+    """Merge changed entities only. Deletions win over stale offline copies."""
+    owner(request)
+    identity = database.parent / "mobile" / "owner"
+    login = identity.read_text().strip() if identity.exists() else "personal"
+    if not login or (os.getenv("PARLEO_OWNER") and os.getenv("PARLEO_OWNER") != login):
+        raise HTTPException(403)
+    learner = hashlib.sha256(login.encode()).hexdigest()
+    for key, item in data.changes.items():
+        kind, _, identifier = key.partition(":")
+        if (kind not in ("thread", "message", "result") or not identifier
+                or identifier in ("__proto__", "constructor", "prototype")
+                or (item is not None and item.get("id") != identifier)):
+            raise HTTPException(422)
+    database.parent.mkdir(exist_ok=True)
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("""CREATE TABLE IF NOT EXISTS history (
+            learner TEXT, key TEXT, revision INTEGER, body TEXT,
+            PRIMARY KEY (learner,key))""")
+        latest = db.execute("SELECT COALESCE(MAX(revision),0) FROM history WHERE learner=?",
+                            (learner,)).fetchone()[0]
+        if data.revision > latest:
+            raise HTTPException(409, "History database changed")
+        revision = latest + 1
+        for key, item in data.changes.items():
+            row = db.execute("SELECT revision,body FROM history WHERE learner=? AND key=?",
+                             (learner,key)).fetchone()
+            if row and row[1] is None:
+                continue
+            if row and item is not None and row[0] > data.revision:
+                previous = json.loads(row[1])
+                # A queued answer can arrive after its pending message was uploaded.
+                completed = ("answer", "resultId")
+                if not (key.startswith("message:") and previous.get("run") == item.get("run")
+                        and not any(k in previous for k in completed)
+                        and any(k in item for k in completed)):
+                    continue
+            body = None if item is None else json.dumps(item, ensure_ascii=False)
+            db.execute("INSERT OR REPLACE INTO history VALUES (?,?,?,?)", (learner,key,revision,body))
+            latest = revision
+        changes = {key: json.loads(body) if body else None for key,body in db.execute(
+            "SELECT key,body FROM history WHERE learner=? AND revision>? ORDER BY revision,rowid",
+            (learner,data.revision))}
+    return JSONResponse({"revision":latest,"changes":changes},headers={"Cache-Control":"no-store"})
