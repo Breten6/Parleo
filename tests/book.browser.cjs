@@ -7,13 +7,15 @@ const assert=require('node:assert/strict');
   p.setDefaultTimeout(4500);
   p.on('pageerror',e=>console.log(e.message));
   await p.goto('http://127.0.0.1:8765/#textbook');
+  await p.selectOption('#language','zh-CN');
+  await p.waitForFunction(()=>locale==='zh-CN');
   await p.fill('#volume','Test');await p.fill('#unit','0');await p.fill('#lessonNumber','2');
   await p.click('#position button');await p.click('#imports summary');
   for(const sentence of ['Je bois un café.','Je bois du thé.']){
     await p.click('#manual');await p.fill('#pages textarea',sentence);
     assert(await p.isChecked('#linkCourse'));await p.click('#confirm');
   }
-  await p.reload();await p.waitForSelector('#prompt');
+  await p.reload();await p.selectOption('#language','zh-CN');await p.waitForSelector('#prompt');
   assert.match(await p.innerText('#bookStats'),/2 份资料/);
   await p.fill('#guess','bois');await p.click('#fill button');
   assert.match(await p.innerText('#result'),/一致/);

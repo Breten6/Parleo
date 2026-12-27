@@ -7,6 +7,8 @@ const assert=require('node:assert/strict');
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto('http://127.0.0.1:8765/');
+  await p.selectOption('#language','zh-CN');
+  await p.waitForFunction(()=>locale==='zh-CN');
     const requests=[];
     p.on('request',req=>requests.push(req.url()));
     await p.evaluate(()=>{window.open=(...args)=>{window.destination=args;};});

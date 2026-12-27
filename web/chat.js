@@ -462,7 +462,7 @@ function renderResult(r,inside){
  const bar=el('div','','actions');
  for(const s of r.sources||[]){
   bar.append(cite(s));
-  if(s.source==='workbook'&&Number.isInteger(s.pdf)&&$('originalVideo')){
+  if(s.source==='workbook'&&Number.isInteger(s.pdf)){
    const link=el('a',t('打开练习册原页','Open workbook page'));
    link.href='/textbook/assets/workbook.pdf#page='+s.pdf;
    link.target='_blank';link.rel='noopener';bar.append(link);

@@ -91,3 +91,17 @@ def textbook_one(request: Request):
     if progress.exists():
         data["start"] = json.loads(progress.read_text())
     return JSONResponse(data, headers={"Cache-Control": "no-store"})
+
+
+@core.get("/textbook/assets/{name}")
+def reference(name: str, request: Request):
+    import re
+    if request.headers.get("sec-fetch-site","same-origin") not in {"same-origin","none"}:
+        raise HTTPException(403)
+    if not re.fullmatch(r"workbook\.pdf", name):
+        raise HTTPException(404)
+    path = root / "private/references" / name
+    if not path.is_file() or path.is_symlink():
+        raise HTTPException(404)
+    return FileResponse(path, headers={"Cache-Control":"private, no-store",
+        "Cross-Origin-Resource-Policy":"same-origin","X-Content-Type-Options":"nosniff"})

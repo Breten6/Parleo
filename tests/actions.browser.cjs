@@ -66,7 +66,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.click('#finishRole');assert.equal((await result()).type,'role');
  for(const [key,count] of [['read',1],['library',2],['listen',3]]){
   await p.click('[href="#'+key+'"]');
-  const section=p.locator('#'+key+' .archive');
+  const section=p.locator('#'+key+' .archive:has(input)');
   await section.locator('summary').click();
   if(key==='listen')await section.locator('select').selectOption('dialogue');
   assert.equal(await section.locator('.record').count(),count);

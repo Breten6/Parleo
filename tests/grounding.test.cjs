@@ -46,3 +46,5 @@ const exercise=workbookReply('练习册 P7 第2题',source,'zh-CN');
 assert.match(exercise.text,/Second/);assert.doesNotMatch(exercise.text,/First/);
 assert.doesNotMatch(JSON.stringify(exercise.sources),/First/);
 assert.equal(exercise.reveal,false);
+assert.deepEqual(requestedLessons('第一单元第三课 PDF 第999页讲了什么？',book),[book[2]]);
+assert.deepEqual(requestedLessons('U1 L3 练习册 P7 第1、2题',book),[book[2]]);

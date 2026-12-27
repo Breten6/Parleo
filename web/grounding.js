@@ -85,6 +85,7 @@ if(typeof module!=='undefined')module.exports.columnPractice=columnPractice;
 // Lesson numbers in this edition are global except for the introductory unit.
 function requestedLessons(text,catalog){
  const input=text.normalize('NFKC')
+  .replace(/第\s*\d+(?:[、,.，\s–—至到-]+\d+)*\s*[页题]/g,' ')
   .replace(/第([零一二三四五六七八九十]+)课/g,(_,n)=>' L'+ordinal(n)).replace(/第?([0-9零一二三四五六七八九十]+)单元/g,(_,n)=>' U'+ordinal(n))
   .replace(/第?([0-9零一二三四五六七八九十]+)\s*[-–—至到]\s*第?([0-9零一二三四五六七八九十]+)课/g,(_,a,b)=>' L'+ordinal(a)+'-L'+ordinal(b));
  const groups=[...input.matchAll(/\b(?:unit[ée]?|u)\s*(\d+)/gi)];

@@ -29,6 +29,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await answer.locator('summary').click();
   assert.match(await answer.innerText(),/âge[\s\S]*numéro[\s\S]*autrichien/);
   assert.equal(await answer.locator('a').getAttribute('href'),'/textbook/assets/workbook.pdf#page=10');
+  const pdf=await p.request.get(await answer.locator('a').evaluate(a=>a.href),{headers:{Range:'bytes=0-4'}});
+  assert.equal(pdf.status(),206);assert.equal((await pdf.body()).toString(),'%PDF-');
   await p.click('#expandChat');
   await p.evaluate(()=>$('thread').scrollTop=0);
   await p.screenshot({path:'private/p0/screens/workbook-p7.png'});
