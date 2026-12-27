@@ -193,3 +193,7 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 ## Bilingual vocabulary cards
 - Shared localized meanings, IPA, French examples and playback for Chat, the bank and expandable chapter lists. 94 starter cards and local Qwen notes. Google speech requires explicit playback.
 - Passed .venv/bin/python -m unittest discover -s tests (68), Node intent and grounding tests and isolated Chrome glossary, scope, language and context checks. Google playback simulated. Review generated translations when expanding the dictionary.
+
+## Tap to look up French words
+- Tap a word in Chat, Reader output, examples or listening lines to play or save it. Tap the line number to jump to a sentence.
+- Passed node tests/lookup.browser.cjs and node tests/lookup_live.browser.cjs against tests/account_server.py. Verified real Qwen for maison, 94 examples, simulated Google reuse across capitalization and language switching. Mobile Chrome viewport only. External PDFs, images and editable fields are outside this interaction.

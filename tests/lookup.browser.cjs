@@ -1,0 +1,58 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome',args:['--mute-audio']});
+ try{
+  const p=await b.newPage({viewport:{width:375,height:800}});
+  p.setDefaultTimeout(9000);
+  await p.goto('http://127.0.0.1:18766/#chat');
+  await p.fill('[name=name]','owner');
+  await p.fill('[name=password]','disposable-test');
+  await p.click('form button');
+  await p.waitForFunction(()=>document.getElementById('scope')?.options.length>1&&textbook.current());
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  p.on('dialog',d=>d.accept());
+  let speech=0,replay=0;
+  p.on('response',r=>{
+   if(r.ok()&&r.url().endsWith('/reader/speech'))speech++;
+   if(r.ok()&&/recordings\/\d+$/.test(r.url()))replay++;
+  });
+  await p.route('**/tutor/reply',route=>route.fulfill({json:{text:'Bonjour Paris !'}}));
+  await p.fill('#ask','What does Bonjour mean?');await p.press('#ask','Enter');
+  await p.locator('.answer .bodyText div').first().click({position:{x:20,y:10}});
+  const card=p.locator('#wordPopup');
+  await card.waitFor();
+  assert.equal(await card.locator('h2').textContent(),'Bonjour');
+  assert.equal(await card.locator('.wordIpa').textContent(),'[bɔ̃ʒuʁ]');
+  assert.equal(await card.locator('.wordMeaning').textContent(),'hello');
+  assert.match(await card.locator('.wordExample').textContent(),/Bonjour/);
+  assert.equal(speech,0);
+  await card.locator('select').selectOption('fr-FR-Chirp3-HD-Kore');
+  await card.locator('.wordRow button').first().click();
+  await p.waitForFunction(()=>!$('wordPopup').querySelector('.tools button').hidden);
+  assert.equal(speech,1);
+  await card.locator('.primary').click();
+  assert.equal(await card.locator('.primary').isDisabled(),true);
+  await p.screenshot({path:'private/p0/screens/word-popup.png'});
+  await p.keyboard.press('Escape');
+  await p.click('a[href="#library"]');
+  const bankRow=p.locator('#bankRows>div').filter({hasText:'bonjour'}).first();
+  assert.equal(await bankRow.locator('.wordMeaning').textContent(),'hello');
+  await bankRow.locator('.wordRow button').click();
+  await p.waitForFunction(()=>!document.querySelector('#library .glossary .tools button').hidden);
+  assert.equal(replay,1);
+  await p.selectOption('#language','zh-CN');
+  await p.waitForFunction(()=>$('bankRows').querySelector('.wordMeaning')?.textContent==='你好');
+  assert.equal(await p.evaluate(()=>bank.snapshot().filter(([x])=>x==='bonjour').length),1);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await bankRow.scrollIntoViewIfNeeded();
+  await p.screenshot({path:'private/p0/screens/bank-card.png'});
+  await p.click('a[href="#chat"]');
+  await p.fill('#ask','把u1 l1-l3的单词表录入词汇表');await p.press('#ask','Enter');
+  await p.waitForFunction(()=>document.querySelectorAll('#thread>div:last-child .wordRow').length===94);
+  assert.equal(await p.locator('#thread>div:last-child .wordRow').filter({hasText:'bonjour'}).first().locator('.wordMeaning').textContent(),'你好');
+  assert.equal(await p.locator('#thread>div:last-child .wordExample:empty').count(),0);
+  assert.equal(speech,1);
+  assert.deepEqual(errors,[]);
+  console.log('PASS lookup, add once, localized bank, simulated Google reuse, 94 French examples');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
