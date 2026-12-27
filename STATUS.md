@@ -282,3 +282,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Full local Python discovery now passed all 73 tests including audio. Chrome covered OCR, blocked storage, practice, real workbook ranges, French lookup, live short listening, an existing 1,010-word recording queue and article recovery. Paged vocabulary regression checks now count every row and compare against the complete expected set. Page-only questions without evidence decline, while independent language questions can receive a labelled supplement.
 
 - Matched explicit mastery against the current lesson on Today. Re-ran the layout matrix and practice tests and checked the 390px Google voice selection visually.
+
+- Completed this local release cycle with 73 Python tests, 8 Node suites, 38 local Chrome scripts and one anonymous production check passing. Kept the preview isolated and used simulated Google audio. See UPGRADE_REPORT.md for reproduction and limitations. Next, verify physical mobile playback and design cross-device draft conflict handling before deployment.

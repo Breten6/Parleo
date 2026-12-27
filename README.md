@@ -2,6 +2,14 @@
 
 Parléo is a local French reading and listening app for macOS. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
+## Study studio
+
+Open the app without a fragment to start on Today. It shows the current lesson, due cards, recent mistakes, a Reader draft and first attempts from the last seven days. Press Alt with 1 through 6 to change sections. Use Settings for account controls, invitations, sync, usage and system, light or dark appearance.
+
+Start a review in Words or Lessons. Choose a flashcard, spelling, dictation or gap exercise. First attempts determine the session score. Incorrect answers return for another attempt. Successful practice schedules the next review at intervals of 1, 3, 7, 14, 30 and 60 days. Vocabulary status remains a separate learner decision. Ask Chat to “Quiz me on the conjugation of aller” to practise all six forms.
+
+[Upgrade report](UPGRADE_REPORT.md) includes isolated preview instructions and outstanding work.
+
 ## Run the study app
 
 Use Python 3.13 and macOS with Swift command-line tools. Install the Thomas French system voice for local speech. For translation and story writing, run Ollama locally with the qwen3:4b model available at 127.0.0.1:11434. No cloud account is required for the local path.
@@ -20,18 +28,18 @@ The launcher builds the Vision OCR helper as needed and opens [the study app](ht
 .venv/bin/python -m uvicorn study:app --host 127.0.0.1 --port 8765
 ~~~
 
-- [Reader](http://127.0.0.1:8765/#read) accepts typed text and pasted or selected PNG/JPEG images. Check OCR, select a line or highlight up to 500 characters. With no selection, the whole input is used. Forvo opens externally on request. Google Chirp 3 HD Aoede (fr-FR) is the default for in-app speech. Select Thomas for local synthesis or Forvo for human recordings. IPA and translation can succeed independently.
+- [Reader](http://127.0.0.1:8765/#read) accepts typed text and pasted or selected PNG/JPEG images. Edit OCR text or undo the last scan. Paste a passage and use the numbered sentence controls or Ctrl/Command + Enter. Each request stays within 500 characters. Try example only inserts text. Use Bilingual view for a line-by-line translation, then Listen to passage to save a listening queue without autoplay. Forvo opens externally on request. Google Chirp 3 HD Aoede (fr-FR) is the default for in-app speech. Select Thomas for local synthesis or Forvo for human recordings. IPA and translation can succeed independently.
 - [Textbook](http://127.0.0.1:8765/#textbook) supports manual volume, unit and lesson entry without private files. Import slides or paste notes, review extracted forms and associate them with a lesson. Fill-in exercises use the original spelling and accents. The app cannot infer classroom progress.
 - [Vocabulary](http://127.0.0.1:8765/#library) supports studied, mastered and review states. Course scope includes unmarked forms through the current lesson. Select up to 12 required forms for a story. Multiword entries split into forms. Only explicitly mastered forms count toward mastery coverage.
 - [Listening](http://127.0.0.1:8765/#listen) combines a topic, target words, a mastery snapshot and optional cumulative course vocabulary. Choose 20–45, 60–100 or 1,000–1,200 words. Free practice is the default. Strict practice requires at least 95% known tokens and at most three distinct unfamiliar forms. Review unmet targets before optionally listening to a draft.
 
-Long stories take several minutes. Keep the page open or pause after a section. Resume with the original vocabulary and course snapshot. The player loads speech on demand and supports line selection, speed, repeats, gaps, looping, hidden text and translations. Trimming similar lines is reversible. Check generated French and translations before studying them.
+Long stories take several minutes. Keep the page open or pause after a section. Resume with the original vocabulary and course snapshot. The player loads speech on demand and supports line selection, speed, repeats, gaps, looping, hidden text and translations. Select From and To, enable Loop A–B, then press Play. Dictate the current sentence or match sentences with available translations. Trimming similar lines is reversible. Check generated French and translations before studying them.
 
 ## Private data and recovery
 
 The repository contains source and synthetic demonstration fixtures. It excludes books, screenshots, local progress, generated audio, model weights, database files and credentials. Sign in on each device to sync the word bank, lesson and history through private/learner.sqlite3. See [private access](docs/private-access.md). Offline browser storage is specific to the browser profile and origin. Cloning the repository does not restore those records. Keep private backups separately. Restore trusted files locally only.
 
-The optional private/book/catalog.json contains an array named units and an array named lessons. Each lesson supplies string unit and number fields, a title, a numeric page and a terms array. The first volume uses printed pages 3–4 for the directory and pages 213–224 for vocabulary. PDF pages are offset by eight. Unit zero is a separate phonetics track. The optional private/book/progress.json supplies unit, number and a revision identifier used for the initial owner position. Advancing updates course scope without changing mastery.
+The optional private/book/catalog.json contains an array named units and an array named lessons. Each lesson supplies string unit and number fields, a title, a numeric page and a terms array. The first volume uses printed pages 3–4 for the directory and pages 213–224 for vocabulary. The legacy catalog used an eight-page offset. For the indexed reference edition the printed student page is the PDF page minus two, and the printed workbook page is the PDF page minus three. Unit zero is a separate phonetics track. The optional private/book/progress.json supplies unit, number and a revision identifier used for the initial owner position. Advancing updates course scope without changing mastery.
 
 ## Offline developer demo
 
@@ -57,6 +65,11 @@ The optional Qwen adapter uses the Singapore workspace endpoint. Review [structu
 .venv/bin/python -m unittest discover -s tests -v
 node tests/book.test.cjs
 node tests/slides.test.cjs
+node tests/grounding.test.cjs
+node tests/intents.test.cjs
+node tests/passage.test.cjs
+node tests/review.test.cjs
+node tests/gateway.test.mjs
 ~~~
 
 See [evaluation](docs/evaluation.md) for integration prerequisites, [architecture](docs/architecture.md) for API boundaries, [audio](docs/audio.md) for voice configuration, [product](docs/product.md) for learning goals, [roadmap](docs/roadmap.md) for future work and [status](STATUS.md) for verified results.
