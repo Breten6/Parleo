@@ -63,8 +63,8 @@
   try{
    if(navigator.locks)await navigator.locks.request('parleo-sync',()=>exchange(manual));
    else await exchange(manual);
-  }catch{
-   control.textContent=t('未同步 · 点击重试','Not synced · Retry');
+  }catch(error){
+   control.textContent=t('未同步 · 点击重试','Not synced · Retry')+' ('+(error.name==='Error'?error.message:error.name)+')';
   }finally{control.disabled=false}
  }
  let timer;

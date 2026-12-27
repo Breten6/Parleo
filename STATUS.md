@@ -122,3 +122,8 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 - Implemented opt-in word bank and lesson sync with per-word three-way merge, revision checks, initial device backup and SQLite history. Dedicated Tailscale Serve launcher and owner-only ingress are documented in docs/private-access.md.
 - Passed 54 Python tests and node tests/sync.browser.cjs against the disposable server, including mobile viewport, two-way edits, conflict choice and deletion. Installed Tailscale and started the dedicated node. It requested interactive login.
 - Pending owner login, HTTPS approval if needed, and physical phone verification over cellular. The local app remains on port 8765. No public listener or commercial multi-tenant deployment.
+
+## Personal sync verification
+
+- Chrome and the in-app browser both displayed successful sync after versioning the client scripts. The iOS peer answered a Tailscale ping. The private HTTPS Serve configuration still requires owner activation.
+- Verified 54 Python tests and the disposable two-browser sync suite. No synthetic words were added to the personal database. Pending a real Safari request and cellular verification.
