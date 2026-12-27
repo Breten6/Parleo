@@ -225,3 +225,10 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Live at https://breten6.github.io/Parleo/ with HTTPS. The standalone gh-pages tree (28470c7) contains only the five files from showcase/. Keep the study backend, learner data and private course material out of this branch. Changes to main do not automatically deploy.
 - Three original A1 dialogues, 43 selectable terms, IPA, English glosses, browser speech, local saved words, quizzes and guided explanations. Optional device AI requires a compatible browser and explicit activation. No hosted model or Google Cloud credentials.
 - Passed node --check showcase/app.js and node tests/showcase/smoke.cjs https://breten6.github.io/Parleo/ with Chrome and Playwright. Verified the public build at four viewport widths, word selection, quiz controls, persistence and looping with simulated speech events. Next: verify real device AI responses, installed French voices and physical phones.
+
+## Cloudflare public practice
+
+- Deployed https://parleo-practice.parleo.workers.dev/ with Workers AI and D1. Public learners can create a key-based account, recover saved words and the last lesson, delete the account, and ask contextual questions. No personal API, paid upgrade or domain purchase. The static edition links to the cloud edition.
+- Decision: five AI attempts per network and 100 global attempts per UTC day. Account subscription lookup returned 403. This is an application limit, not a dollar guarantee. Check actual plan and usage before increasing traffic.
+- Passed node tests/showcase/service.mjs with SQLite and mock AI. Passed node tests/showcase/cloud.cjs and node tests/showcase/smoke.cjs against the public Worker URL with two isolated Chrome sessions, temporary account deletion, a real Qwen answer, four viewport widths and simulated speech. See public-service/README.md for commands.
+- Next: check physical mobile speech and keyboards, add key rotation and review usage. There is no password recovery or cloud chat history in this edition.

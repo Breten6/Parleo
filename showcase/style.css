@@ -68,3 +68,10 @@ h1{font-size:clamp(27px,8vw,36px);max-width:69%}
 .hero p{margin-top:16px}
 }
 #log button{margin:6px 5px 0 0}
+dialog{max-width:min(94vw,460px);padding:24px;border:0;border-radius:20px;color:var(--ink)}
+dialog::backdrop{background:#112b2799}
+dialog p,dialog input,dialog .tools{margin-top:14px}
+dialog input{width:100%;font:14px monospace}
+#erase,#feedback{color:var(--red)}
+@media(max-width:410px){nav button{font-size:12px;padding:5px}b{font-size:25px}header>div{gap:2px;padding:0 9px}}
+.cloudLink{display:block;text-align:center;padding:10px;margin:12px 0 -10px;border-radius:12px;background:#dfece3}

@@ -59,6 +59,7 @@ function select(w,row,scroll=false){
  document.querySelectorAll('.phrase button').forEach(b=>b.classList.toggle('selected',key(b.textContent)===w));
  const tools=node('div','');tools.className='tools';
  const save=button(saved.has(w)?'✓ Saved':'＋ Save word',()=>{
+  if(window.saveOnline?.(w))return;
   if(saved.has(w))saved.delete(w);else saved.add(w);
   try{localStorage.setItem('parleo.demo.v1',JSON.stringify([...saved]))}catch{$('notice').textContent='Storage unavailable. Changes last until refresh.'}
   if(bank)render();else select(w,row);
@@ -88,7 +89,7 @@ function render(){
  $('sub').textContent=bank?'Review the words you saved on this device.':courses[unit][1];
  $('title').textContent=bank?'Your words':'Conversation';
  $('lessons').hidden=bank;press($('learn'),!bank);press($('cards'),bank);
- $('lessons').replaceChildren(...courses.map(([title],i)=>{const b=button('0'+(i+1)+'  '+title,()=>{unit=i;render()});press(b,unit===i);return b}));
+ $('lessons').replaceChildren(...courses.map(([title],i)=>{const b=button('0'+(i+1)+'  '+title,()=>{unit=i;render();window.lessonOnline?.()});press(b,unit===i);return b}));
  $('lines').replaceChildren();
  $('listen').disabled=$('loop').disabled=$('translate').disabled=!data.length;
  document.querySelector('aside').hidden=!data.length;counter();
@@ -146,4 +147,4 @@ form.onsubmit=async e=>{
  }catch{reply.textContent='Device AI could not answer. Try a guided question.'}
  finally{form.lastElementChild.disabled=false;$('log').scrollTop=$('log').scrollHeight}
 };
-offerAI();
+if(location.hostname.endsWith('.github.io')||location.protocol==='file:')offerAI();

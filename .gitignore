@@ -139,3 +139,6 @@ tokens.*
 *.local.toml
 *.safetensors
 *.gguf
+
+.wrangler/
+.dev.vars*

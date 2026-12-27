@@ -1,0 +1,10 @@
+{
+ "name":"parleo-practice",
+ "main":"worker.mjs",
+ "compatibility_date":"2026-04-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "assets":{"directory":"../showcase","binding":"ASSETS"},
+ "ai":{"binding":"AI"},
+ "d1_databases":[{"binding":"DB","database_name":"parleo-practice","database_id":"local-only"}]
+}
