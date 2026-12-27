@@ -27,3 +27,7 @@ Run .venv/bin/python playback_demo.py for an offline virtual timeline. POST /v1/
 ## Local Chirp 3 HD guard
 
 Desktop and phone share a 500,000-character rolling 32-day limit, rounded conservatively to whole hours. The backend reserves plain text length before each synthesis call. Failed attempts stay counted. Keep private/speech_usage.sqlite3 across restarts and migrations. The display reports local capacity, not Google billing data. Deleting the ledger, changing the system clock, sharing billing with other clients or existing usage can invalidate the margin. Verify eligibility, pricing and prior account usage before configuring both processes and restarting them. Leave credentials unset if zero cost must be guaranteed.
+
+## Saved Google recordings
+
+Successful cloud synthesis now saves the normalized phrase, voice, timestamp and WAV in private/speech_archive.sqlite3 by profile. Replaying a saved clip requires no cloud credentials or reservation. Repeating the same approved input and voice reuses the stored bytes. Removing a recording from the Reader removes the shared copy, without refunding usage. Previous temporary browser URLs cannot be reconstructed from the usage ledger. See [Google audio usage](https://docs.cloud.google.com/text-to-speech/docs/basics).

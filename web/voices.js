@@ -47,7 +47,7 @@ const voices=(()=>{
     }
   }
   applyLanguage();sync();
-  function update(){return fetch('/reader/voices',{cache:'no-store'}).then(r=>r.json()).then(data=>{remaining=data.remaining;ready=data.google===true;sync();}).catch(()=>{});}
+  function update(){window.dispatchEvent(new Event('parleo-recording'));return fetch('/reader/voices',{cache:'no-store'}).then(r=>r.json()).then(data=>{remaining=data.remaining;ready=data.google===true;sync();}).catch(()=>{});}
   update();
   function approve(text,out,playLocal){
     if(current==='Thomas')return {};
@@ -62,4 +62,47 @@ const voices=(()=>{
     return {voice:current,cloud_consent:true};
   }
   return {approve,update,get cloud(){return current!=='Thomas';}};
+})();
+
+(()=>{
+ const t=(zh,en)=>locale==='en'?en:zh;
+ const box=document.createElement('details'),title=document.createElement('summary');
+ const list=document.createElement('div'),player=document.createElement('audio');
+ box.className='archive';player.controls=true;player.hidden=true;player.style.maxWidth='100%';
+ const label=()=>title.textContent=t('Google 语音历史 · 原音重播','Google recordings · Replay');
+ label();window.addEventListener('parleo-language',label);
+ box.append(title,player,list);$('read').prepend(box);
+ let version=0;
+ async function load(before=0){
+  const ticket=++version;
+  try{
+   const res=await fetch('/reader/recordings?before='+before);
+   if(!res.ok)throw Error();
+   const {items,more}=await res.json();
+   if(ticket!==version)return;
+   if(!before)list.replaceChildren();
+   list.querySelector('[data-more]')?.remove();
+   if(!before&&!items.length)list.textContent=t('新生成的 Google 语音会保存在这里。','New Google recordings will appear here.');
+   for(const item of items){
+    const row=document.createElement('p'),meta=document.createElement('small');
+    const path='/reader/recordings/'+item.id;
+    meta.textContent=item.voice+' · '+new Date(item.created*1000).toLocaleString();
+    row.append(item.text,document.createElement('br'),meta,document.createElement('br'),
+     button(t('重播','Replay'),()=>{
+      player.src=path;player.hidden=false;
+      player.play().catch(()=>{meta.textContent=t('播放失败，请刷新后重试。','Playback failed. Refresh to retry.')});
+     }),button(t('删除','Delete'),async()=>{
+      if(!confirm(t('从所有设备删除这条录音？','Delete this recording on all devices?')))return;
+      const r=await fetch(path,{method:'DELETE',headers:{'X-Parleo':'reader'}}).catch(()=>null);
+      if(!r?.ok){alert(t('删除失败','Delete failed'));return}
+      if(player.getAttribute('src')===path){player.removeAttribute('src');player.load();player.hidden=true}
+      load();
+     }));
+    list.append(row);
+   }
+   if(more){const b=button(t('更多','More'),()=>load(items.at(-1).id));b.dataset.more='';list.append(b)}
+  }catch{if(ticket===version)list.textContent=t('加载失败，请重新展开。','Reopen to retry.')}
+ }
+ box.ontoggle=()=>{if(box.open)load()};
+ for(const e of ['focus','parleo-recording'])window.addEventListener(e,()=>{if(box.open)load()});
 })();

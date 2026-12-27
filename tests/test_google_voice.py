@@ -86,3 +86,26 @@ class GoogleVoiceTests(unittest.TestCase):
             run.return_value.stdout = "next"
             self.assertEqual(google_voice.access_token(), "next")
             self.assertEqual(run.call_count, 2)
+
+    @patch("google_voice.synthesize")
+    def test_private_recording_replay(self, synth):
+        synth.return_value=google_voice.Response(b"mock-audio",media_type="audio/wav")
+        from fastapi import FastAPI,Request
+        service=FastAPI()
+        @service.middleware("http")
+        async def profile(request: Request, call_next):
+            request.state.profile=request.headers["profile"]
+            return await call_next(request)
+        service.mount("/",app)
+        client=TestClient(service,headers={"profile":"one","X-Parleo":"reader"})
+        for _ in range(2):
+            self.assertEqual(client.post("/reader/speech",json={**self.data,"cloud_consent":True}).content,b"mock-audio")
+        synth.assert_called_once()
+        rows=client.get("/reader/recordings").json()["items"]
+        self.assertEqual(len(rows),1)
+        path="/reader/recordings/"+str(rows[0]["id"])
+        self.assertEqual(client.get(path).content,b"mock-audio")
+        self.assertEqual(client.get(path,headers={"profile":"two"}).status_code,404)
+        self.assertEqual(client.delete(path,headers={"profile":"two"}).status_code,404)
+        self.assertEqual(client.delete(path).status_code,204)
+        self.assertEqual(client.get(path).status_code,404)

@@ -1,4 +1,4 @@
-"""French reading tools with opt-in Google speech. No remote fallback or saved input."""
+"""French reading tools with opt-in Google speech. Successful cloud recordings are archived locally."""
 import json
 import re
 import subprocess
@@ -86,7 +86,7 @@ def read_text(action: Literal["ipa", "speech", "translation"], item: Reading, re
             if item.voice != "Thomas":
                 if not item.cloud_consent:
                     raise HTTPException(403, "Confirm Google speech first")
-                return google_voice.synthesize(item.text, item.voice)
+                return google_voice.recorded_speech(getattr(request.state,"profile","personal"), item.text, item.voice)
             return render(item)
         if action == "translation":
             return {"value": translate(item.text)}
@@ -100,3 +100,31 @@ def read_text(action: Literal["ipa", "speech", "translation"], item: Reading, re
         raise HTTPException(503, f"{action} unavailable") from exc
     finally:
         slots.release()
+
+
+@router.get("/recordings")
+def recordings(request: Request, before: int = 0):
+    from contextlib import closing
+    with closing(google_voice.archive()) as db:
+        rows = db.execute("""SELECT id,voice,phrase,created FROM recordings
+            WHERE profile=? AND (?=0 OR id<?) ORDER BY id DESC LIMIT 51""",
+            (request.state.profile,before,before)).fetchall()
+    return {"items":[dict(id=i,voice=v,text=t,created=c) for i,v,t,c in rows[:50]],"more":len(rows)>50}
+
+
+@router.get("/recordings/{identifier}")
+@router.delete("/recordings/{identifier}")
+def recording(identifier: int, request: Request):
+    from contextlib import closing
+    key = (request.state.profile,identifier)
+    with closing(google_voice.archive()) as db, db:
+        if request.method=="DELETE":
+            if request.headers.get("x-parleo")!="reader":
+                raise HTTPException(403)
+            if db.execute("DELETE FROM recordings WHERE profile=? AND id=?",key).rowcount:
+                return Response(status_code=204)
+        else:
+            row = db.execute("SELECT audio FROM recordings WHERE profile=? AND id=?",key).fetchone()
+            if row:
+                return Response(row[0],media_type="audio/wav")
+    raise HTTPException(404)

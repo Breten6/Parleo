@@ -89,3 +89,28 @@ def synthesize(text, voice):
         if not any(audio.readframes(audio.getnframes())):
             raise ValueError("Empty audio")
     return Response(raw, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
+
+def archive():
+    path = ledger.with_name("speech_archive.sqlite3")
+    path.parent.mkdir(exist_ok=True)
+    db = sqlite3.connect(path, timeout=60)
+    path.chmod(0o600)
+    db.execute("""CREATE TABLE IF NOT EXISTS recordings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, profile TEXT, voice TEXT, phrase TEXT,
+        created INTEGER, audio BLOB, UNIQUE(profile,voice,phrase))""")
+    return db
+
+
+def recorded_speech(profile, text, voice):
+    # Serialize cache misses across the desktop and private ingress processes.
+    with closing(archive()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        key = (profile,voice,text)
+        row = db.execute("SELECT audio FROM recordings WHERE profile=? AND voice=? AND phrase=?",key).fetchone()
+        if row:
+            return Response(row[0],media_type="audio/wav",headers={"X-Parleo-Speech":"saved"})
+        result = synthesize(text,voice)
+        db.execute("INSERT INTO recordings(profile,voice,phrase,created,audio) VALUES(?,?,?,?,?)",
+                   (*key,int(time.time()),result.body))
+        return result
