@@ -48,3 +48,27 @@ function habiter(question,english){
  }).join('\n');
 }
 if(typeof module!=='undefined')module.exports={inheritedScope,intent,extractFrench,sizeChoice,habiter};
+
+function recentTurns(thread,results,parent){
+ const end=thread?.messages.findIndex(m=>m.id===parent)??-1;
+ const turns=[];
+ for(let i=end;i>=0&&turns.length<8;i--){
+  const m=thread.messages[i],answer=results[m.resultId]||m.answer;
+  if(!answer)continue;
+  const text=answer.text||answer.lines?.map(row=>row.join(' ')).join('\n');
+  if(text)turns.unshift({question:m.prompt.slice(0,600),answer:text.slice(0,turns.length?900:2400)});
+ }
+ return turns;
+}
+function columnFollowup(q,thread,results,parent){
+ if(!/(?:左|右)(?:边|侧|列|栏)|(?:left|right) (?:column|side)/i.test(q)||/页|教材|课|\d|page|lesson/i.test(q))return '';
+ const end=thread?.messages.findIndex(m=>m.id===parent)??-1;
+ for(let i=end;i>=0&&i>end-8;i--){
+  const r=results[thread.messages[i].resultId];
+  if(r?.type!=='course')continue;
+  const page=r.drill&&r.sources?.[0]?.printed;
+  return page?'P'+page+' vocabulary '+q:'';
+ }
+ return '';
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{recentTurns,columnFollowup});

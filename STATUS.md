@@ -159,3 +159,8 @@ Chrome and the in-app browser showed matching archive counts and successful sync
 Completed password login, owner-authorized profile registration, logout and automatic learner sync. The owner keeps the original personal snapshot and pinned history keys. Browser cache keys are scoped by profile. The private SQLite backup passed integrity_check before provisioning.
 Verified 58 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/accounts.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py and both sync browser suites against tests/sync_server.py. All passed. Chrome and the in-app browser both showed synced lesson 3 and matching archives after cache versioning.
 Next, sign in from any remaining legacy browser and a physical phone. The server word bank was empty at verification. Personal profiles share this trusted device and course assets.
+
+## Chat follow-ups and speech archive
+
+Completed private recording history and bounded context for chat and homework (eight prior exchanges within a character budget). Glossary IPA follow-ups reuse the previous drill, including variants and printed pronunciation hints. Earlier answers stay intact.
+Verified 60 tests via .venv/bin/python -m unittest discover -s tests and node tests/intents.test.cjs. With PYTHONPATH=. .venv/bin/python tests/account_server.py, node tests/context.browser.cjs passed the local P31 left column, 19 IPA rows, right column and mobile recording panel checks. The local Qwen tutor recovered aller and nous allons after an intervening topic. Cloud synthesis was mocked for cache and isolation checks. No live cloud request. Next, verify real playback on a physical phone.

@@ -19,3 +19,9 @@ for(const q of ['saveur','addiction','addition','savez-vous','reading']){
 }
 assert.equal(intent('save bonjour'),'save');
 assert.equal(extractFrench('save: bonjour'),'bonjour');
+const {recentTurns,columnFollowup}=require('../web/intents');
+const th={messages:[{id:'a',prompt:'P31',resultId:'a'},{id:'b',prompt:'Why?',answer:{text:'Because'}},{id:'c',prompt:'later',answer:{text:'future'}}]};
+const results={a:{type:'course',text:'adresse',drill:[['adresse']],sources:[{printed:31}]}};
+assert.deepEqual(recentTurns(th,results,'b'),[{question:'P31',answer:'adresse'},{question:'Why?',answer:'Because'}]);
+assert.equal(columnFollowup('那右边呢',th,results,'b'),'P31 vocabulary 那右边呢');
+assert.deepEqual(recentTurns(null,results,'b'),[]);

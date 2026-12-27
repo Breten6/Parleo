@@ -76,3 +76,11 @@ class TutorTests(unittest.TestCase):
         self.assertIn('Nous | allons',r.json()['text'])
         self.assertIn('Je ___',r.json()['text'])
         self.assertIn('vous',complete.call_args.args[1]['format']['required'])
+
+    @patch('tutor.complete',return_value='{"answer":"aller","example":"Je vais."}')
+    def test_ordered_history(self, complete):
+        turns=[dict(question="Verb?",answer="aller"),dict(question="Place?",answer="Paris")]
+        self.client.post('/tutor/reply',json=dict(kind='chat',prompt='Which verb?',turns=turns))
+        messages=complete.call_args.args[1]["messages"]
+        self.assertEqual([m["role"] for m in messages],["system","user","assistant","user","assistant","user"])
+        self.assertEqual(messages[2]["content"],"aller")
