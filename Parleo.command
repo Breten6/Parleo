@@ -10,7 +10,7 @@ launch_parleo_window() {
         open "$url"
     fi
 }
-if curl --silent --fail "${url}openapi.json" | grep -q 'Parléo Study'; then
+if curl --silent --fail "${url}health" | grep -q 'Parléo Study'; then
     launch_parleo_window
     exit 0
 fi
@@ -23,7 +23,7 @@ if [[ ! -x .venv/bin/slide-ocr || SlideOCR.swift -nt .venv/bin/slide-ocr ]]; the
 fi
 (
     for attempt in {1..30}; do
-        if curl --silent --fail "${url}openapi.json" | grep -q 'Parléo Study'; then
+        if curl --silent --fail "${url}health" | grep -q 'Parléo Study'; then
             launch_parleo_window
             break
         fi

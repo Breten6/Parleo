@@ -4,7 +4,7 @@ from unittest.mock import patch
 import httpx
 from fastapi.testclient import TestClient
 
-from study import app
+from study import core as app
 
 
 class ReaderTests(unittest.TestCase):

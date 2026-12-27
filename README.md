@@ -9,6 +9,8 @@ Use Python 3.13 and macOS with Swift command-line tools. Install the Thomas Fren
 ~~~sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+# First installation only, skip if the owner already exists
+.venv/bin/python accounts.py
 ./Parleo.command
 ~~~
 
@@ -27,9 +29,9 @@ Long stories take several minutes. Keep the page open or pause after a section. 
 
 ## Private data and recovery
 
-The repository contains source and synthetic demonstration fixtures. It excludes books, screenshots, local progress, generated audio, model weights, database files and credentials. Browser storage is specific to the browser profile and origin. Cloning the repository does not restore those records. Keep private backups separately. Restore trusted files locally only.
+The repository contains source and synthetic demonstration fixtures. It excludes books, screenshots, local progress, generated audio, model weights, database files and credentials. Sign in on each device to sync the word bank, lesson and history through private/learner.sqlite3. See [private access](docs/private-access.md). Offline browser storage is specific to the browser profile and origin. Cloning the repository does not restore those records. Keep private backups separately. Restore trusted files locally only.
 
-The optional private/book/catalog.json contains an array named units and an array named lessons. Each lesson supplies string unit and number fields, a title, a numeric page and a terms array. The first volume uses printed pages 3–4 for the directory and pages 213–224 for vocabulary. PDF pages are offset by eight. Unit zero is a separate phonetics track. The optional private/book/progress.json supplies unit, number and a revision identifier applied once per browser. Advancing updates course scope without changing mastery.
+The optional private/book/catalog.json contains an array named units and an array named lessons. Each lesson supplies string unit and number fields, a title, a numeric page and a terms array. The first volume uses printed pages 3–4 for the directory and pages 213–224 for vocabulary. PDF pages are offset by eight. Unit zero is a separate phonetics track. The optional private/book/progress.json supplies unit, number and a revision identifier used for the initial owner position. Advancing updates course scope without changing mastery.
 
 ## Offline developer demo
 

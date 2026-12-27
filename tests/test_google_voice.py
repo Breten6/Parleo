@@ -10,7 +10,7 @@ import wave
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
-from study import app
+from study import core as app
 
 
 class GoogleVoiceTests(unittest.TestCase):

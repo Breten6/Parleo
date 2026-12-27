@@ -47,15 +47,16 @@
   timer=setTimeout(sync,250);
  }
  async function exchange(){
-  const raw=localStorage.getItem('parleo.learning');
+  const raw=localStorage.getItem(storageKey('learning'));
   const db=raw?JSON.parse(raw):empty();
   const base=db.sync||{revision:0,hashes:{}};
   const entries=flatten(db),hashes=await fingerprints(entries);
   const changes={};
   for(const [key,value] of entries)if(hashes[key]!==base.hashes[key])changes[key]=value;
   for(const key of Object.keys(base.hashes))if(!entries.has(key))changes[key]=null;
-  const response=await fetch('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','Content-Type':'application/json'},
+  const response=await fetch('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'},
    body:JSON.stringify({revision:base.revision,changes}),signal:AbortSignal.timeout(15000)});
+  if(response.status===401||response.status===403)location.reload();
   if(!response.ok)throw Error(String(response.status));
   const result=await response.json();
   if(result.revision!==base.revision||Object.keys(changes).length){
@@ -64,7 +65,7 @@
    }
    const next=assemble(entries,db);
    next.sync={revision:result.revision,hashes:await fingerprints(flatten(next))};
-   if(localStorage.getItem('parleo.learning')!==raw){again=true;return}
+   if(localStorage.getItem(storageKey('learning'))!==raw){again=true;return}
    save('learning',next);
    window.dispatchEvent(new CustomEvent('parleo-history-loaded',{detail:{refresh:
     Object.keys(result.changes).some(k=>JSON.stringify(result.changes[k])!==JSON.stringify(changes[k]))}}));

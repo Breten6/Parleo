@@ -35,7 +35,7 @@ const bank=(()=>{
     return new Map(read('wordBank')??entries);
   }
   window.addEventListener('storage',event=>{
-    if(event.key!=='parleo.wordBank')return;
+    if(event.key!==storageKey('wordBank'))return;
     const latest=latestBank();
     entries.clear();
     for(const [word,state] of latest)entries.set(word,state);

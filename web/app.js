@@ -7,11 +7,25 @@ const button = (text, action) => {
   return b;
 };
 const words = s => s.normalize().toLowerCase().replaceAll('’',"'").match(/\p{L}+(?:['-]\p{L}+)*/gu) || [];
+const profile=document.documentElement.dataset.profile;
+const storageKey=key=>!profile||profile==='personal'?'parleo.'+key:'parleo.profile.'+profile+'.'+key;
+if(profile){
+  const logout=button(document.documentElement.dataset.name+' · '+(locale==='en'?'Sign out':'退出'),async()=>{
+    const response=await fetch('/account/logout',{method:'POST',headers:{'X-Parleo':'account'}}).catch(()=>null);
+    if(!response?.ok){alert(locale==='en'?'Sign out failed':'退出失败，请重试');return}
+    localStorage.setItem('parleo.sessionChange',Date.now());
+    location.reload();
+  });
+  logout.style.overflowWrap='anywhere';
+  document.querySelector('header').append(logout);
+  window.addEventListener('storage',event=>{if(event.key==='parleo.sessionChange')location.reload()});
+  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+}
 function read(key){
-  try{return JSON.parse(localStorage.getItem('parleo.'+key)||'null')}
+  try{return JSON.parse(localStorage.getItem(storageKey(key))||'null')}
   catch(error){if(key==='learning')throw error;return null}
 }
-const save = (key, value) => localStorage.setItem('parleo.' + key, JSON.stringify(value));
+const save = (key, value) => localStorage.setItem(storageKey(key), JSON.stringify(value));
 let lesson, line, pass, hidden=false, translated=false;
 let audio, timer, deadline, remaining, mode='idle', generation=0;
 

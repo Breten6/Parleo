@@ -4,7 +4,7 @@ import wave
 
 from fastapi.testclient import TestClient
 
-from study import app, root
+from study import core as app, root
 
 
 class StudyTests(unittest.TestCase):

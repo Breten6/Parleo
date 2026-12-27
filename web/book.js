@@ -87,7 +87,7 @@ else {
       listLessons();
       $('catalog').hidden=false;
       const start=data.start;
-      if(start && read('courseRevision')!==start.revision &&
+      if(start && (!profile||(profile==='personal'&&!position)) && read('courseRevision')!==start.revision &&
          catalog.some(c=>c.position.unit===start.unit && c.position.number===start.number)){
         setPosition({volume:bookVolume,unit:start.unit,number:start.number});
         save('courseRevision',start.revision);

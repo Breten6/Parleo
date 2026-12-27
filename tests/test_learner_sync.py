@@ -6,6 +6,14 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 import learner_sync
 import mobile
+import accounts
+
+
+def sign_in(client):
+    accounts.provision("owner","disposable-test")
+    assert client.post("/account/login",headers={"X-Parleo":"account"},
+                       json={"name":"owner","password":"disposable-test"}).status_code==200
+    client.headers.update({"X-Profile":"personal"})
 
 
 class SyncTests(unittest.TestCase):
@@ -16,6 +24,7 @@ class SyncTests(unittest.TestCase):
             client.headers.update({"Tailscale-User-Login":"other"})
             self.assertEqual(client.get("/study/app.js").status_code,403)
             client.headers.update({"Tailscale-User-Login":"person"})
+            sign_in(client)
             self.assertEqual(client.get("/learner").status_code,403)
             client.headers.update({"X-Parleo":"sync"})
             self.assertEqual(client.get("/learner",headers={"Origin":"https://other"}).status_code,403)
@@ -31,6 +40,7 @@ class SyncTests(unittest.TestCase):
             pin.parent.mkdir()
             pin.write_text("person")
             client = TestClient(mobile.study, headers={"X-Parleo":"sync"})
+            sign_in(client)
             def send(changes):
                 return client.post("/learner/history",json={"revision":0,"changes":changes})
             message = {"id":"m","prompt":"test","run":"r"}

@@ -400,7 +400,7 @@ function restore(){
  const legacy=read('lastStory');
  if(legacy?.lines?.length){
   const saved=archive({...legacy,type:'article',id:'legacy-story',title:legacy.topic,prompt:legacy.topic},true);
-  if(saved)localStorage.removeItem('parleo.lastStory');
+  if(saved)localStorage.removeItem(storageKey('lastStory'));
  }
  const latest=db.results[db.latest];
  if(latest)window.restoreListening(latest);
@@ -415,7 +415,7 @@ window.addEventListener('parleo-history-loaded',event=>{
  draw();
 });
 window.addEventListener('storage',event=>{
- if(event.key!=='parleo.learning')return;
+ if(event.key!==storageKey('learning'))return;
  const before=db;
  load();
  if(before.active!==db.active){job?.abort();job=null}

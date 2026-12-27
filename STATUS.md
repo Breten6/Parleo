@@ -153,3 +153,9 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 Completed automatic import and cross-browser reconciliation of conversations and archived learning results. The trusted desktop shares the pinned private owner identity. Deletions propagate. Drafts and local media stay on the device.
 Passed .venv/bin/python -m unittest discover -s tests (58 tests), node tests/history_sync.browser.cjs and node tests/sync.browser.cjs against the disposable tests/sync_server.py. Keep synthetic writes off the live server.
 Chrome and the in-app browser showed matching archive counts and successful sync. Next, refresh any remaining old browsers and verify on a physical iPhone.
+
+## Private account sign-in
+
+Completed password login, owner-authorized profile registration, logout and automatic learner sync. The owner keeps the original personal snapshot and pinned history keys. Browser cache keys are scoped by profile. The private SQLite backup passed integrity_check before provisioning.
+Verified 58 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/accounts.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py and both sync browser suites against tests/sync_server.py. All passed. Chrome and the in-app browser both showed synced lesson 3 and matching archives after cache versioning.
+Next, sign in from any remaining legacy browser and a physical phone. The server word bank was empty at verification. Personal profiles share this trusted device and course assets.

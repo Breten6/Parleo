@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 import uvicorn
 import learner_sync
-from study import app
+from study import core as app
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:

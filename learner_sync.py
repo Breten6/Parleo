@@ -32,7 +32,7 @@ def owner(request):
     if request.url.hostname not in {"127.0.0.1","localhost","::1","testserver"}:
         if not os.getenv("PARLEO_OWNER") or request.headers.get("tailscale-user-login") != os.getenv("PARLEO_OWNER"):
             raise HTTPException(403)
-    return "personal"
+    return getattr(request.state, "profile", "personal")
 
 
 @router.get("")
@@ -64,12 +64,12 @@ class HistoryChanges(BaseModel):
 @router.post("/history")
 def history(request: Request, data: HistoryChanges):
     """Merge changed entities only. Deletions win over stale offline copies."""
-    owner(request)
+    profile = owner(request)
     identity = database.parent / "mobile" / "owner"
     login = identity.read_text().strip() if identity.exists() else "personal"
     if not login or (os.getenv("PARLEO_OWNER") and os.getenv("PARLEO_OWNER") != login):
         raise HTTPException(403)
-    learner = hashlib.sha256(login.encode()).hexdigest()
+    learner = hashlib.sha256(login.encode()).hexdigest() if profile == "personal" else profile
     for key, item in data.changes.items():
         kind, _, identifier = key.partition(":")
         if (kind not in ("thread", "message", "result") or not identifier

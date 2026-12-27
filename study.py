@@ -1,5 +1,6 @@
 """Local-only study server. No model or cloud credentials required."""
 from fastapi import Request
+from accounts import protect
 from tutor import router as tutor_router
 from learner_sync import router as learner_router
 from starlette.concurrency import run_in_threadpool
@@ -15,22 +16,23 @@ from pronunciation import PronunciationTool
 from reader import router as reader_router
 from listening import router as listening_router
 
-app = FastAPI(title="Parléo Study")
-app.include_router(reader_router)
-app.include_router(learner_router)
-app.include_router(tutor_router)
-app.include_router(listening_router)
+core = FastAPI(title="Parléo Study")
+core.include_router(reader_router)
+core.include_router(learner_router)
+core.include_router(tutor_router)
+core.include_router(listening_router)
 root = Path(__file__).resolve().parent
-app.mount("/study", StaticFiles(directory=root / "web"), name="study")
+core.mount("/study", StaticFiles(directory=root / "web"), name="study")
+app = protect(core)
 lookup = PronunciationTool()
 
 
-@app.get("/")
+@core.get("/")
 def index():
     return FileResponse(root / "web/index.html")
 
 
-@app.get("/word")
+@core.get("/word")
 def word(word: str):
     try:
         return lookup(word)
@@ -38,7 +40,7 @@ def word(word: str):
         raise HTTPException(422, str(exc)) from exc
 
 
-@app.get("/vocabulary")
+@core.get("/vocabulary")
 def vocabulary():
     return FileResponse(root / "fixtures/lesson.json")
 
@@ -64,7 +66,7 @@ def recognize(data):
         ocr_slot.release()
 
 
-@app.post("/slides/ocr")
+@core.post("/slides/ocr")
 async def slide_ocr(request: Request):
     if request.headers.get("x-parleo") != "slides":
         raise HTTPException(403, "请使用本机课程导入页")
@@ -78,7 +80,7 @@ async def slide_ocr(request: Request):
     return {"lines": await run_in_threadpool(recognize, bytes(data))}
 
 
-@app.get("/textbook/one")
+@core.get("/textbook/one")
 def textbook_one(request: Request):
     catalog = root / "private/book/catalog.json"
     if request.headers.get("x-parleo") != "textbook" or not catalog.is_file():

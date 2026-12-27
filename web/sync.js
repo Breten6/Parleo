@@ -4,14 +4,16 @@
  const control=button('',()=>run(true));
  control.id='syncLearner';
  document.querySelector('header').after(control);
- const enabled=()=>read('syncEnabled')===true;
+ const enabled=()=>!!profile||read('syncEnabled')===true;
  const label=()=>control.textContent=enabled()?t('同步词库与课次','Sync now'):t('开启词库与课次同步','Enable learner sync');
  label();
+ const initialPosition=read('position');
  const local=()=>({wordBank:bank.snapshot(),position:read('position')});
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
- const headers={'X-Parleo':'sync','Content-Type':'application/json'};
+ const headers={'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'};
  async function request(data){
   const response=await fetch('/learner',{headers,method:data?'PUT':'GET',body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(response.status===401||response.status===403)location.reload();
   if(!response.ok)throw Error(response.status);
   return response.json();
  }
@@ -35,7 +37,8 @@
     const state=pick(old.get(w),a.get(w),b.get(w));
     if(state)wordBank.push([w,state]);
    }
-   return {wordBank,position:pick(base.position,here.position,remote.position)};
+   const useRemote=profile&&!base.revision&&remote.position&&!initialPosition;
+   return {wordBank,position:useRemote?remote.position:pick(base.position,here.position,remote.position)};
   }
   let next=merge(false);
   if(conflict){
@@ -50,7 +53,7 @@
   if(!equal(here,local()))throw Error('local change');
   if(!equal(here.wordBank,result.wordBank)){
    save('wordBank',result.wordBank);
-   window.dispatchEvent(new StorageEvent('storage',{key:'parleo.wordBank'}));
+   window.dispatchEvent(new StorageEvent('storage',{key:storageKey('wordBank')}));
   }
   if(result.position&&!equal(here.position,result.position))textbook.setPosition(result.position);
   save('syncBase',result);

@@ -1,0 +1,152 @@
+"""Private household profiles backed by the local learner database."""
+import hashlib
+import os
+import re
+import secrets
+import sqlite3
+import time
+from contextlib import closing
+from pathlib import Path
+
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
+import learner_sync
+
+ROOT = Path(__file__).resolve().parent
+TTL = 30 * 86400
+COOKIE = "parleo_session"
+
+
+def digest(password, salt):
+    return hashlib.scrypt(password.encode(), salt=salt, n=2**15, r=8, p=3, maxmem=67108864)
+
+
+def provision(name, password):
+    path = learner_sync.database
+    path.parent.mkdir(exist_ok=True)
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE accounts(name TEXT PRIMARY KEY, salt BLOB, digest BLOB, profile TEXT UNIQUE)")
+        db.execute("CREATE TABLE sessions(token TEXT PRIMARY KEY, name TEXT, expires INTEGER)")
+        db.execute("CREATE TABLE attempts(at INTEGER)")
+        salt = secrets.token_bytes(16)
+        db.execute("INSERT INTO accounts VALUES(?,?,?,?)", (name, salt, digest(password,salt), "personal"))
+    path.chmod(0o600)
+
+
+def token_hash(request):
+    return hashlib.sha256(request.cookies.get(COOKIE,"").encode()).hexdigest()
+
+
+def current(request):
+    with closing(sqlite3.connect(learner_sync.database)) as db:
+        return db.execute("""SELECT name,profile FROM sessions JOIN accounts USING(name)
+            WHERE token=? AND expires>?""", (token_hash(request), time.time())).fetchone()
+
+
+def authenticate(request, mode, fields):
+    name = fields.get("name","")
+    password = fields.get("password","")
+    proof = fields.get("owner","") if mode == "register" else password
+    if not all(isinstance(v,str) and len(v)<=256 for v in (name,password,proof)):
+        raise HTTPException(400)
+    name = name.strip().lower()
+    if not re.fullmatch("[a-z0-9_-]{3,32}",name) or len(password)<10:
+        raise HTTPException(400)
+    with closing(sqlite3.connect(learner_sync.database)) as db, db:
+        now = int(time.time())
+        db.execute("BEGIN IMMEDIATE")
+        db.execute("DELETE FROM attempts WHERE at<?",(now-60,))
+        if db.execute("SELECT COUNT(*) FROM attempts").fetchone()[0]>=8:
+            raise HTTPException(429)
+        attempt = db.execute("INSERT INTO attempts VALUES(?)",(now,)).lastrowid
+        db.commit()
+        row = db.execute("SELECT salt,digest FROM accounts WHERE profile='personal'" if mode=="register"
+                         else "SELECT salt,digest FROM accounts WHERE name=?", () if mode=="register" else (name,)).fetchone()
+        actual = digest(proof, row[0] if row else bytes(16))
+        if not row or not secrets.compare_digest(actual,row[1]):
+            raise HTTPException(401)
+        if mode=="register":
+            salt = secrets.token_bytes(16)
+            try:
+                db.execute("INSERT INTO accounts VALUES(?,?,?,?)",(name,salt,digest(password,salt),secrets.token_hex(16)))
+            except sqlite3.IntegrityError:
+                raise HTTPException(409)
+        db.execute("DELETE FROM attempts WHERE rowid=?",(attempt,))
+        db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",(now,token_hash(request)))
+        token = secrets.token_urlsafe(32)
+        db.execute("INSERT INTO sessions VALUES(?,?,?)",(hashlib.sha256(token.encode()).hexdigest(),name,now+TTL))
+    response = JSONResponse({"name":name})
+    response.set_cookie(COOKIE,token,max_age=TTL,httponly=True,samesite="strict",
+                        secure=request.url.hostname not in ("localhost","127.0.0.1","testserver","::1"))
+    return response
+
+
+def protect(core):
+    app = FastAPI(openapi_url=None)
+
+    @app.middleware("http")
+    async def gate(request: Request, call_next):
+        path = request.url.path
+        host = os.getenv("PARLEO_HOST")
+        if request.url.hostname not in ("127.0.0.1","localhost","::1","testserver") and request.url.hostname != host:
+            return Response(status_code=403)
+        if path.startswith("/study/") and path.lower().endswith(".html"):
+            return Response(status_code=404)
+        public = ("/account/login","/account/register","/account/logout","/health")
+        if request.method not in ("HEAD","GET"):
+            if request.headers.get("sec-fetch-site","same-origin")!="same-origin":
+                return Response(status_code=403)
+            if path in public and request.headers.get("x-parleo")!="account":
+                return Response(status_code=403)
+        if path not in public:
+            user = await run_in_threadpool(current,request)
+            if not user:
+                if path=="/":
+                    return FileResponse(ROOT/"login.html",headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
+                return Response(status_code=401)
+            request.state.profile = user[1]
+            if path.startswith("/learner") and request.headers.get("x-profile")!=user[1]:
+                return Response(status_code=403)
+            if path=="/":
+                html = (ROOT/"web/index.html").read_text().replace("<html ",f'<html data-profile="{user[1]}" data-name="{user[0]}" ',1)
+                return HTMLResponse(html,headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
+        response = await call_next(request)
+        response.headers["Cache-Control"]="private, no-store"
+        return response
+
+    @app.get("/health")
+    def health():
+        return {"title":"Parléo Study"}
+
+    @app.post("/account/logout")
+    def logout(request: Request):
+        with closing(sqlite3.connect(learner_sync.database)) as db, db:
+            db.execute("DELETE FROM sessions WHERE token=?",(token_hash(request),))
+        response = Response(status_code=204)
+        response.delete_cookie(COOKIE)
+        return response
+
+    @app.post("/account/{mode}")
+    async def login(request: Request, mode: str):
+        if mode not in ("login","register") or len(await request.body())>4096:
+            raise HTTPException(400)
+        try:
+            fields = await request.json()
+        except ValueError:
+            raise HTTPException(400)
+        if not isinstance(fields,dict):
+            raise HTTPException(400)
+        return await run_in_threadpool(authenticate,request,mode,fields)
+
+    app.mount("/",core)
+    return app
+
+if __name__ == "__main__":
+    import getpass
+    name = input("Owner username: ").strip().lower()
+    password = getpass.getpass("Owner password: ")
+    if not re.fullmatch("[a-z0-9_-]{3,32}",name) or not 10<=len(password)<=256:
+        raise SystemExit("Invalid username or password length")
+    provision(name,password)
