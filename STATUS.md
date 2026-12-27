@@ -261,3 +261,8 @@ The owner can copy a link or code. Registration removes invisible whitespace and
 
 ## Default synthesis
 Use Google Chirp 3 HD Aoede (fr-FR) by default, respecting saved overrides. Archived words use the shared speech flow. Passed tests/default_voice.browser.cjs with tests/account_server.py (simulated speech, consent, cache and explicit choices) and eight tests via .venv/bin/python -m unittest tests.test_google_voice. No live synthesis or audio quality check.
+
+## Study studio upgrade
+Priorities: compact shell, long-form Reader, retrieval practice and Today, listening and tutor integration, reliability and regression checks. Isolated from production.
+
+- Shell: 390px Reader primary action moved from y=798 to y=286. Tested Chrome on 390 and 1280, public anonymous gates and disposable two-browser sync.

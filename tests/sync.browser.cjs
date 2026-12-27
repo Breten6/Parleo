@@ -11,7 +11,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
   };
   const a=await open(1200),bPhone=await open(375);
   const sync=async p=>{
-   await p.click('#syncLearner');
+   await p.click('#settingsButton');await p.click('#syncLearner');await p.keyboard.press('Escape');
    await p.waitForFunction(()=>!$('syncLearner').disabled&&/已同步|Synced/.test($('syncLearner').textContent),null,{timeout:5000});
   };
   await a.evaluate(()=>{save('wordBank',[['bonjour','master']]);textbook.setPosition({...textbook.current(),number:'4'})});

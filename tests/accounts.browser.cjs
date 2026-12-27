@@ -44,14 +44,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await a.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await a.waitForFunction(()=>bank.all().includes('salut')&&textbook.current().number==='5');
 
-  await a.click('#createInvite');
+  await a.click('#settingsButton');await a.click('#createInvite');
   await a.waitForFunction(()=>!document.querySelector('#createInvite').disabled);
   code=await a.inputValue('#inviteCode');
   const link=await a.inputValue('#inviteLink');
   assert.equal(code.length,24);
   assert.equal(link,new URL('/#invite='+code,url).href);
   await a.keyboard.press('Escape');
-  await a.click('header button');
+  await a.click('#preferences > button:first-of-type');
   await a.waitForSelector('[name=name]');
   assert.equal((await a.request.get(new URL('/learner',url).href)).status(),401);
   await login(a,'second');
