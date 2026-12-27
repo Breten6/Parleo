@@ -1,0 +1,11 @@
+# Personal access
+
+Keep the Mac signed in, online and awake. Start Parléo locally on 127.0.0.1:8765. From the browser profile containing your existing progress, select Enable learner sync. Confirm the timestamp. Only the word bank and textbook position sync. Local audio, notes and Chat history remain browser-specific.
+
+Install the Homebrew tailscale formula. Run Mobile.command from Finder and authenticate the dedicated userspace node with your personal account. If prompted, enable HTTPS for the tailnet. The certificate hostname may appear in public certificate logs. Never use Funnel. Keep the terminal open. On the phone, sign in to Tailscale with the same account, connect, open the printed HTTPS address, and enable sync there. If prompted on first use, choose server values to import the Mac lesson. Install to the home screen before enabling sync if the installed browser has separate storage. Verify over cellular with Wi-Fi disabled.
+
+Press Ctrl+C in that terminal to stop the private node. Restart Mobile.command after reboot. The service uses a dedicated socket and state under private/mobile. Never publish that folder. The remote ingress on loopback 8766 trusts only the dedicated local proxy and checks the provisioned host and login. Local processes are trusted. The desktop server remains loopback only. Do not forward either port directly. A signed-in owner can access the entire study app, including personal course materials and any configured speech providers.
+
+The browser keeps the initial local snapshot in parleo.syncBackup and the last shared baseline in parleo.syncBase. A foreground tab polls every 15 seconds and after changes. Offline edits remain local until successful reconciliation. Conflicting changes require manual selection. SQLite retains prior revisions under private/learner.sqlite3. Back up this database privately. For multi-user deployment replace the personal identity resolver with authenticated tenant IDs, isolate book and media access, add quotas and retention, and review content licensing before rollout.
+
+Run the Python suite with .venv/bin/python -m unittest discover -s tests. For a disposable browser test run PYTHONPATH=. .venv/bin/python tests/sync_server.py and node tests/sync.browser.cjs with Playwright and Chrome installed.
