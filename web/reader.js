@@ -68,13 +68,13 @@
       readSelected(text);
     }
   };
-  async function run(action,body,signal){
+  async function run(action,body,signal,playLocal){
     const out=$(action);
     localText(out,'readBusy');
     try{
-      const response=await fetch('/reader/'+action,{method:'POST',signal,body,
+      const response=action==='speech'?await voices.speech(JSON.parse(body),out,signal,playLocal):await fetch('/reader/'+action,{method:'POST',signal,body,
         headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
-      if(action==='speech'&&JSON.parse(body).cloud_consent)voices.update();
+      if(!response)return;
       if(response.headers.get('X-Parleo-Speech')==='limit'){localText(out,'cloudLimit');return;}
       if(!response.ok)throw Error();
       if(action==='speech'){
@@ -93,7 +93,7 @@
         return out.textContent;
       }
     }catch{
-      if(!signal.aborted)localText(out,action==='speech'&&JSON.parse(body).cloud_consent?'cloudFail':action+'Fail');
+      if(!signal.aborted)localText(out,action==='speech'&&voices.cloud?'cloudFail':action+'Fail');
     }
   }
   const mode=$('readerMode');
@@ -148,11 +148,11 @@
     if(!autoplay)showForvo(text);
     const body=JSON.stringify({text,rate:Number($('readRate').value)});
     if(autoplay){
-      const choice=voices.approve(text,$('speech'),()=>{
+      run('speech',body,signal,()=>{
         localText($('readOutput').lastElementChild,'readCredit');
-        run('speech',body,signal);
+        run('speech',JSON.stringify({...JSON.parse(body),voice:'Thomas'}),signal);
       });
-      if(choice)run('speech',JSON.stringify({...JSON.parse(body),...choice}),signal);
+
     }
     Promise.all(['ipa','translation'].map(action=>run(action,body,signal))).then(values=>{
       if(signal.aborted||!values.every(Boolean))return;

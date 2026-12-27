@@ -109,3 +109,25 @@ class GoogleVoiceTests(unittest.TestCase):
         self.assertEqual(client.delete(path,headers={"profile":"two"}).status_code,404)
         self.assertEqual(client.delete(path).status_code,204)
         self.assertEqual(client.get(path).status_code,404)
+
+    @patch("google_voice.synthesize")
+    def test_daily_consent_and_saved_speech(self, synth):
+        synth.return_value=google_voice.Response(b"mock-audio",media_type="audio/wav")
+        def speak(text,**extra):
+            return self.client.post("/reader/speech",json={**self.data,"text":text,**extra})
+        with patch("google_voice.today",return_value="2026-01-01"):
+            self.assertEqual(speak("Bonjour").headers["X-Parleo-Speech"],"confirm")
+            synth.assert_not_called()
+            self.assertFalse(google_voice.approved("personal"))
+            self.assertEqual(speak("Bonjour",cloud_consent=True,daily=True).status_code,200)
+            self.assertEqual(speak("Bonsoir").status_code,200)
+            self.assertFalse(google_voice.approved("other"))
+            google_voice.reserve(117)
+            data=self.client.get("/reader/voices").json()
+            self.assertEqual((data["used"],data["remaining"],data["cached"]),(117,499883,2))
+        with patch("google_voice.today",return_value="2026-01-02"):
+            self.assertEqual(speak("Salut").status_code,403)
+            google_voice.reserve(google_voice.LIMIT-117)
+            self.assertEqual(speak("Bonjour").headers["X-Parleo-Speech"],"saved")
+            self.assertEqual(synth.call_count,2)
+            self.assertEqual(google_voice.reserve(0),0)

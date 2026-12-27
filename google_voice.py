@@ -102,7 +102,21 @@ def archive():
     return db
 
 
-def recorded_speech(profile, text, voice):
+def today():
+    return time.strftime("%Y-%m-%d")
+
+
+def approved(profile, grant=False):
+    ledger.parent.mkdir(exist_ok=True)
+    with closing(sqlite3.connect(ledger)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS reminders(profile TEXT PRIMARY KEY, day TEXT)")
+        day = today()
+        if grant:
+            db.execute("INSERT OR REPLACE INTO reminders VALUES (?,?)",(profile,day))
+        return bool(db.execute("SELECT 1 FROM reminders WHERE profile=? AND day=?",(profile,day)).fetchone())
+
+
+def recorded_speech(profile, text, voice, consent=False, daily=False):
     # Serialize cache misses across the desktop and private ingress processes.
     with closing(archive()) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -110,6 +124,10 @@ def recorded_speech(profile, text, voice):
         row = db.execute("SELECT audio FROM recordings WHERE profile=? AND voice=? AND phrase=?",key).fetchone()
         if row:
             return Response(row[0],media_type="audio/wav",headers={"X-Parleo-Speech":"saved"})
+        if not consent and not approved(profile):
+            raise HTTPException(403,"Confirm Google speech first",headers={"X-Parleo-Speech":"confirm"})
+        if consent and daily:
+            approved(profile,grant=True)
         result = synthesize(text,voice)
         db.execute("INSERT INTO recordings(profile,voice,phrase,created,audio) VALUES(?,?,?,?,?)",
                    (*key,int(time.time()),result.body))

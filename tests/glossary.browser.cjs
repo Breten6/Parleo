@@ -23,7 +23,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.bringToFront();await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await p.waitForFunction(()=>document.documentElement.lang==='en');
   let speech=0,replay=0,consents=0;
-  p.on('request',req=>{
+  p.on('response',req=>{
+   if(!req.ok())return;
    if(req.url().endsWith('/reader/speech'))speech++;
    if(/recordings\/\d+$/.test(req.url()))replay++;
   });
@@ -46,7 +47,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.waitForFunction(()=>document.querySelector('.glossary small').textContent.startsWith('20 /'),null,{timeout:35000});
   await p.waitForFunction(()=>document.querySelector('.glossary small').textContent.startsWith('1 /'));
   await list.getByText('Stop').click();
-  assert.equal(consents,2);assert.equal(speech,20);
+  assert.equal(consents,1);assert.equal(speech,20);
+  await p.waitForFunction(()=>document.querySelector('#voiceUsage').textContent.includes('20 cached'));
+  await desktop.bringToFront();
+  desktop.on('dialog',async d=>{consents++;await d.dismiss()});
+  await desktop.route('**/reader/translation',r=>r.fulfill({json:{value:'Simulated translation'}}));
+  await desktop.click('a[href="#read"]');
+  await desktop.selectOption('#readerMode','thomas');
+  await desktop.locator('#readVoice select').first().selectOption('fr-FR');
+  await desktop.fill('#sourceText','Bonjour Paris');
+  await desktop.click('#readNow');
+  await desktop.waitForSelector('#readAudio:not([hidden])');
+  assert.equal(consents,1);
   console.log('PASS account language, mobile IPA, simulated Google audio, replay and full loop');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -31,7 +31,7 @@ Matching uses declared surface forms. Elision, contractions, hyphenation, ambigu
 | GET /textbook/one | Read the optional local catalog and initial position |
 | POST /slides/ocr | Recognize an image locally |
 | POST /reader/{action} | Handle IPA, speech or translation independently |
-| GET /reader/voices | Indicate whether Google settings are present |
+| GET /reader/voices | Report Google configuration, local usage and remaining capacity, profile recording count and daily consent |
 | POST /listening | Generate or continue personal practice |
 | POST /listening/trim | Filter similar sentence pairs and recalculate coverage |
 

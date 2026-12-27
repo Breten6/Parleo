@@ -169,3 +169,8 @@ Verified 60 tests via .venv/bin/python -m unittest discover -s tests and node te
 
 English is the default. Account language is loaded at sign-in and checked on focus and every 15 seconds. Chat glossary rows show reference IPA, voice selection and playback. Saved recordings are matched before asking for consent. Repeat playback reuses object URLs until stopped. No playback changes mastery.
 Passed 62 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/context.browser.cjs then node tests/glossary.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py. Verified P31, profile language on two browsers, mobile layout, simulated speech reuse and wrapping from item 20 to item 1. Local Qwen returned structured fruit entries. Next, check actual Google audio and iOS playback on device. No live cloud calls were made.
+
+## Daily speech consent and usage
+
+The header reports shared rolling usage, remaining local capacity and profile cache count. All study players check saved speech before requesting cloud permission. Confirmation applies across the profile until the Mac calendar date changes. The local limit is unchanged.
+Passed 63 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/context.browser.cjs then node tests/glossary.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py with simulated audio. Checked the live profile status handler and private ingress. The live browser session expired before visual verification. Next, check on a phone. No Google synthesis performed.

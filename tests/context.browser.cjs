@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
   }
   await p.click('a[href="#read"]');
-  await p.locator('summary').filter({hasText:'Google'}).click();
+  await p.locator('#read summary').filter({hasText:'Google'}).click();
   await p.getByText(/新生成的 Google|New Google/).waitFor();
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   console.log('PASS P31 left to right follow-up and mobile recording panel');

@@ -74,10 +74,6 @@ const glossaryPlayer=(()=>{
      const ids=await res.json();
      signal.throwIfAborted();
      texts.forEach((word,i)=>{if(ids[i])saved.set(word,ids[i])});
-     const missing=texts.filter(text=>!saved.has(text));
-     if(missing.length&&!voices.approve(missing.join('\n'),status)){
-      const reason=status.textContent;stop();status.textContent=reason;return;
-     }
     }
     let index=0;
     async function next(){
@@ -88,14 +84,14 @@ const glossaryPlayer=(()=>{
       for(const item of items)item.row.classList.toggle('playing',item.row===row);
       status.textContent=(index+1)+' / '+sequence.length+' · '+text;
       if(!urls.has(text)){
-       const path=saved.has(text)?'/reader/recordings/'+saved.get(text):'/reader/speech';
-       const res=await fetch(path,saved.has(text)?{signal}:{method:'POST',signal,headers,
-        body:JSON.stringify({text,voice:chosen,cloud_consent:cloud})});
+       const res=saved.has(text)?await fetch('/reader/recordings/'+saved.get(text),{signal}):
+        await voices.speech({text,voice:chosen},status,signal);
+       if(!res){const reason=status.textContent;stop();status.textContent=reason;return}
        if(res.headers.get('X-Parleo-Speech')==='limit')throw Error('limit');
        if(!res.ok)throw Error();
        const blob=await res.blob();signal.throwIfAborted();
        urls.set(text,URL.createObjectURL(blob));
-       if(cloud&&!saved.has(text))voices.update();
+
       }
       audio.src=urls.get(text);
       await audio.play();

@@ -24,6 +24,7 @@ class Reading(BaseModel):
 
     voice: str = Field(default="Thomas", pattern=r"^(Thomas|fr-(FR|CA)-Chirp3-HD-(Aoede|Charon|Kore|Puck))$")
     cloud_consent: bool = False
+    daily: bool = False
 
     @field_validator("text")
     @classmethod
@@ -69,10 +70,14 @@ def render(item):
 
 
 @router.get("/voices")
-def voice_status():
-    if not google_voice.configured():
-        return {"google": False}
-    return {"google": True, "remaining": google_voice.reserve(0), "limit": google_voice.LIMIT}
+def voice_status(request: Request):
+    from contextlib import closing
+    profile = getattr(request.state,"profile","personal")
+    remaining = google_voice.reserve(0)
+    with closing(google_voice.archive()) as db:
+        count = db.execute("SELECT COUNT(*) FROM recordings WHERE profile=?",(profile,)).fetchone()[0]
+    return {"google":google_voice.configured(),"remaining":remaining,"limit":google_voice.LIMIT,
+            "used":google_voice.LIMIT-remaining,"cached":count,"approved":google_voice.approved(profile)}
 
 
 @router.post("/{action}")
@@ -84,9 +89,10 @@ def read_text(action: Literal["ipa", "speech", "translation"], item: Reading, re
     try:
         if action == "speech":
             if item.voice != "Thomas":
-                if not item.cloud_consent:
-                    raise HTTPException(403, "Confirm Google speech first")
-                return google_voice.recorded_speech(getattr(request.state,"profile","personal"), item.text, item.voice)
+                profile = getattr(request.state,"profile","personal")
+                if request.headers.get("x-profile",profile)!=profile:
+                    raise HTTPException(403)
+                return google_voice.recorded_speech(profile,item.text,item.voice,item.cloud_consent,item.daily)
             return render(item)
         if action == "translation":
             return {"value": translate(item.text)}

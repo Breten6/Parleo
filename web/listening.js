@@ -95,17 +95,13 @@
     storePlayback();
     release();
     const controller=new AbortController(),urls=[],requests=new Map();
-    let choice;
+
     async function sound(index){
       if(urls[index])return urls[index];
       if(requests.has(index))return requests.get(index);
-      choice??=voices.approve(data.lines.map(row=>row[0]).join('\n'),$('error'));
-      if(!choice)return null;
       const task=(async()=>{
-        const res=await fetch('/reader/speech',{method:'POST',signal:controller.signal,
-          headers:{'X-Parleo':'reader','Content-Type':'application/json'},
-          body:JSON.stringify({text:data.lines[index][0],rate:120,...choice})});
-        if(choice.cloud_consent)voices.update();
+        const res=await voices.speech({text:data.lines[index][0],rate:120},$('error'),controller.signal);
+        if(!res)return null;
         if(res.headers.get('X-Parleo-Speech')==='limit'){localText($('error'),'cloudLimit');return null;}
         if(!res.ok)throw Error();
         const blob=await res.blob();
