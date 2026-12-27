@@ -31,3 +31,5 @@ The Google HD meter shows reserved characters, remaining local capacity and the 
 ## Saved Google recordings
 
 Successful cloud synthesis now saves the normalized phrase, voice, timestamp and WAV in private/speech_archive.sqlite3 by profile. Replaying a saved clip requires no cloud credentials or reservation. Repeating the same approved input and voice reuses the stored bytes. Removing a recording from the Reader removes the shared copy, without refunding usage. Previous temporary browser URLs cannot be reconstructed from the usage ledger. See [Google audio usage](https://docs.cloud.google.com/text-to-speech/docs/basics).
+
+For empty PCM or a very quiet clip lasting at most 250 ms, a single alphabetic word up to 12 letters gets one retry with an uppercase initial and a final period. Both attempts reserve quota. A second weak result is rejected before caching.

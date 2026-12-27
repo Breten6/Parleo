@@ -174,3 +174,8 @@ Passed 62 tests with .venv/bin/python -m unittest discover -s tests. Ran node te
 
 The header reports shared rolling usage, remaining local capacity and profile cache count. All study players check saved speech before requesting cloud permission. Confirmation applies across the profile until the Mac calendar date changes. The local limit is unchanged.
 Passed 63 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/context.browser.cjs then node tests/glossary.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py with simulated audio. Checked the live profile status handler and private ingress. The live browser session expired before visual verification. Next, check on a phone. No Google synthesis performed.
+
+## Short speech quality guard
+
+Repaired two owner recordings in place after local backup and listening checks. Both originals were 200 ms low-level noise. Verified cached retrieval against the replacement WAVs. No private recordings are tracked.
+Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new mock covers retry, reservation, cache reuse and rejection after a second weak response. Next, monitor other voices for weak responses. The heuristic cannot detect mispronunciation.

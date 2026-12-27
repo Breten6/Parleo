@@ -131,3 +131,27 @@ class GoogleVoiceTests(unittest.TestCase):
             self.assertEqual(speak("Bonjour").headers["X-Parleo-Speech"],"saved")
             self.assertEqual(synth.call_count,2)
             self.assertEqual(google_voice.reserve(0),0)
+
+    @patch.dict(os.environ, PARLEO_GOOGLE_TOKEN="mock", PARLEO_GOOGLE_PROJECT="demo")
+    @patch("google_voice.httpx.Client")
+    def test_breath_only_retry_and_cache(self,http):
+        from unittest.mock import Mock
+        def clip(level):
+            buf=io.BytesIO()
+            with wave.open(buf,"wb") as out:
+                out.setparams((1,2,24000,0,"NONE",""))
+                out.writeframes(level.to_bytes(2,"little")*4800)
+            response=Mock()
+            response.raise_for_status.return_value.json.return_value={"audioContent":base64.b64encode(buf.getvalue()).decode()}
+            return response
+        post=http.return_value.__enter__.return_value.post
+        post.side_effect=[clip(865),clip(18000),clip(521),clip(500)]
+        def say(word):
+            return self.client.post("/reader/speech",json={**self.data,"text":word,"cloud_consent":True})
+        self.assertEqual(say("bien").status_code,200)
+        self.assertEqual(say("bien").headers["X-Parleo-Speech"],"saved")
+        self.assertEqual(say("bon").status_code,503)
+        self.assertEqual([call.kwargs["json"]["input"]["text"] for call in post.call_args_list],
+                         ["bien","Bien.","bon","Bon."])
+        self.assertEqual(google_voice.reserve(0),google_voice.LIMIT-16)
+        self.assertEqual(self.client.get("/reader/voices").json()["cached"],1)

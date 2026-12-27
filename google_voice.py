@@ -1,4 +1,5 @@
 """Opt-in Google Cloud TTS. Only the selected French text leaves the device."""
+from array import array
 import base64
 import io
 import os
@@ -69,6 +70,20 @@ def access_token():
 
 
 def synthesize(text, voice):
+    # Chirp can return a valid 200 ms WAV containing only faint breath noise.
+    try:
+        return _render(text, voice)
+    except WeakClip:
+        if text.isalpha() and len(text)<=12:
+            return _render(text[0].upper()+text[1:]+".", voice)
+        raise
+
+
+class WeakClip(ValueError):
+    pass
+
+
+def _render(text, voice):
     if not configured():
         raise HTTPException(503, "Google voice not configured")
     reserve(len(text))
@@ -86,8 +101,12 @@ def synthesize(text, voice):
         _cached = None
     raw = base64.b64decode(response.raise_for_status().json()["audioContent"], validate=True)
     with wave.open(io.BytesIO(raw)) as audio:
-        if not any(audio.readframes(audio.getnframes())):
-            raise ValueError("Empty audio")
+        frames = audio.readframes(audio.getnframes())
+        if audio.getsampwidth()!=2 or not frames:
+            raise WeakClip("Missing PCM audio")
+        peak = max(map(abs,array("h",frames)))
+        if not peak or (audio.getnframes() <= audio.getframerate()*0.25 and peak < 1200):
+            raise WeakClip("Short, low-level speech response")
     return Response(raw, media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
