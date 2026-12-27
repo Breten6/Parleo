@@ -91,7 +91,7 @@
         return out.textContent;
       }
     }catch{
-      if(!signal.aborted)localText(out,action==='speech'&&voices.cloud?'cloudFail':action+'Fail');
+      if(!signal.aborted)localText(out,action==='speech'&&JSON.parse(body).cloud_consent?'cloudFail':action+'Fail');
     }
   }
   const mode=$('readerMode');
@@ -146,7 +146,10 @@
     if(!autoplay)showForvo(text);
     const body=JSON.stringify({text,rate:Number($('readRate').value)});
     if(autoplay){
-      const choice=voices.approve(text,$('speech'));
+      const choice=voices.approve(text,$('speech'),()=>{
+        localText($('readOutput').lastElementChild,'readCredit');
+        run('speech',body,signal);
+      });
       if(choice)run('speech',JSON.stringify({...JSON.parse(body),...choice}),signal);
     }
     Promise.all(['ipa','translation'].map(action=>run(action,body,signal))).then(values=>{

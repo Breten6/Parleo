@@ -132,3 +132,8 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 
 - Preserved the private node login and configured its certificate directory. Serve reported tailnet-only access and ACME issued the expected hostname certificate. Mobile.command logs allowed page and learner request status without query strings or content.
 - Passed .venv/bin/python -m unittest discover -s tests (54 tests) and node tests/sync.browser.cjs against the disposable server. A local proxy simulation read the same snapshot as desktop. Check private/mobile/ingress.log for real phone traffic separately.
+
+## Explicit local speech recovery
+
+- Both live voice endpoints reported Google disabled. Added one-time Thomas playback and a persistent local voice selector. No automatic fallback or provider requests.
+- Passed node tests/local_voice.browser.cjs, node tests/voices.browser.cjs and node tests/repetition.browser.cjs. Real Thomas playback advanced in muted Chrome. Google synthesis was simulated. Physical iPhone playback remains unverified.
