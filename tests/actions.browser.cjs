@@ -38,6 +38,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await send('改成疑问句');assert.match((await result()).text,/Est-ce que vous habitez/);
  assert.equal(await p.locator('#thread table').last().locator('tr').count(),7);
  await p.reload();await p.waitForSelector('#thread table');await screen('homework');
+ await p.click('#rail .archive summary');await p.locator('#rail .record').first().click();
+ assert.equal(await p.locator('dialog table tr').count(),7);
+ await p.keyboard.press('Escape');
  for(const width of [390,1280])for(const lang of ['en','zh-CN']){
   await p.setViewportSize({width,height:844});await p.selectOption('#language',lang);
   await p.waitForTimeout(120);
@@ -61,6 +64,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await send('角色扮演，你是面包师。');await send('Bonjour, une baguette, merci.');
  assert.equal(await p.evaluate(()=>read('learning').threads[0].role.lines.length),3);
  await p.click('#finishRole');assert.equal((await result()).type,'role');
+ for(const [key,count] of [['read',1],['library',2],['listen',3]]){
+  await p.click('[href="#'+key+'"]');
+  const section=p.locator('#'+key+' .archive');
+  await section.locator('summary').click();
+  if(key==='listen')await section.locator('select').selectOption('dialogue');
+  assert.equal(await section.locator('.record').count(),count);
+  await section.locator('.record').first().click();
+  if(key==='listen'){
+   assert.match(await p.innerText('dialog[open]'),/B · Bonjour, une baguette/);
+   await p.keyboard.press('Escape');
+   await section.locator('.record').first().click();
+  }
+  assert.ok(await p.isVisible('dialog .backChat'));await p.keyboard.press('Escape');
+ }
+ await p.click('[href="#chat"]');
  if(!live){
   busy=true;await send('请解释 bonjour');assert.match(await p.innerText('#warning'),/忙/);
   busy=false;wait=true;

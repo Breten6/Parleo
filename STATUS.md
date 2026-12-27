@@ -47,10 +47,10 @@ Branch codex/chat-p0 starts at 559378d. The worktree already contains uncommitte
 
 The private catalog links 40 entries to vocabulary and chapter starts. The student book, workbook and answer scans are present, without a usable student text layer. There are 188 indexed media files. Personal notes are browser-local and keyed by volume, unit and lesson. Keep OCR text, derived indexes, screenshots, prompts and learner state private.
 
-- [ ] P0-02. Index local evidence and verify scope, locators and unsupported queries.
-- [ ] P0-01. Build Chat and verify actions, OCR, generation, role-play and recovery.
-- [ ] P0-03. Link canonical results and histories, migrate existing playback and verify deletion.
-- [ ] Run A1–A12 and independent reviews, fix regressions and record local commits.
+- [x] P0-02. Index local evidence and verify scope, locators and unsupported queries.
+- [x] P0-01. Build Chat and verify actions, OCR, generation, role-play and recovery.
+- [x] P0-03. Link canonical results and histories, migrate existing playback and verify deletion.
+- [x] Run A1–A12 and independent reviews, fix regressions and record local commits.
 
 ### P0-02 retrieval checkpoint
 
@@ -78,3 +78,24 @@ Chat commit 350d592. A shared browser-local record stores the content once. Sect
 History commit f6136b9. The final reviewer identified an English save-prefix collision and a stale vocabulary snapshot in a second tab. Both reproduced before correction. The independent reviewer subsequently verified both corrections. Chrome verified two sequential saves in different tabs with preserved mastery. The controlled busy response and duplicate click used the same retry ID. Reopening retained conversation links without a model call.
 
 The live sample initially repeated article sentences in a conversion. Added overlap rejection, topic cues, speaker checks and a bounded repair. A missing-page question initially triggered a 503 because the model restated an unverified locator. Keep the rejection and strip locator context before asking an independent language question. The identical live request subsequently passed. See docs/chat-review.md for commands, findings and limitations.
+
+### Chat P0 acceptance
+
+Implementation commits in order are 864eab9, 350d592, f6136b9 and 0678d53. No remote changes. The original ten unrelated working files remain outside the commits.
+
+| Scenario | Verification | Observed result |
+| --- | --- | --- |
+| A1 | Live UI | Six groups, interrogative follow-up, recovered thread and homework table |
+| A2 | Live Vision | Pasted synthetic image, edited input, corrected prompt saved |
+| A3 | Simulated corpus | Duplicate lesson numbers in two units, clickable matching excerpt and unchanged progress |
+| A4 | Live local book and Qwen | Missing page declined, separate general supplement returned, no invented locator |
+| A5 | Live Qwen | 72-word basketball article and 70-word dialogue, distinct records and inherited scope |
+| A6 | Live Qwen and fixture UI | Unscoped dialogue and one-turn role responses, explicit finish. Verified archive opening with a fixture |
+| A7 | Live local reader | Lookup left membership unchanged. Explicit save preserved mastery. Section destinations checked with fixtures |
+| A8 | Live local book | Reload, original message, retained result and cleaned backlink without another generation |
+| A9 | Simulated faults | Busy, stop, retry, double click, quota, unavailable storage, draft recovery, concurrent translation and explicit versions |
+| A10 | Live Chrome | Both languages, 390 and 1280 pixels, drawer, IME event, long synthetic tables and safe markup |
+| A11 | Live muted Thomas | Legacy migration, pause, resume, settings, line and time offset. Long article playback passed again |
+| A12 | Live private volume | Matched all cited records for the selected lesson against local evidence and checked vocabulary overlap and French output |
+
+Final checks passed 52 Python unittests, syntax checks, four Node unit suites, all 17 browser scripts and the language browser check. The two-unit corpus and injected failures are synthetic. Six screenshots are stored locally outside Git. See docs/chat-review.md for reproduction and review notes. Remaining quality work includes smoother French, OCR corrections and human listening evaluation. A later free sample contained 56 words and was correctly marked below target. Repeated ideas and register changes remain possible. Next, gather explicit learner feedback on naturalness before considering another model.
