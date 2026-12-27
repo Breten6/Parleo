@@ -45,7 +45,7 @@ function cite(s){
  const b=button(sourceName(s),()=>popup(sourceName(s),el('div',s.text,'bodyText')));
  b.className='cite';return b;
 }
-function evidence(item,q,sources,only){
+function evidence(item,q,sources,only,t){
  const simple=/讲了什么|总结|内容|概括|summary|summari[sz]e|what.*(about|cover)|学了什么|重点/i.test(q);
  const keys=q.toLowerCase().replace(/lesson|unit|volume|page|workbook|summary|summarize|what|about|does|the|cover|pdf/g,'').match(/[a-zà-ÿœ]{3,}/g)||[];
  const quotes=[],refs=[];
@@ -66,20 +66,20 @@ function evidence(item,q,sources,only){
  const glossary=!item.sources.length&&!locator(q)&&!/练习册|workbook/i.test(q)&&item.terms?.length;
  if(glossary){
   const g={kind:'glossary',id:'terms:'+positionKey(item),text:item.terms.join(', ')};
-  refs.push(g);quotes.push(t('仅有本课词表，无法核实正文。','Only a glossary is available.')+'\n'+g.text);
+  refs.push(g);quotes.push(t('仅有本课词表，无法核实正文。','Only a glossary is available.','Seul le lexique est disponible.')+'\n'+g.text);
  }
  const supported=(simple||!!locator(q))&&refs.some(s=>s.kind==='book')&&!/是否|有没有|吗|为什么|is there|does/i.test(q);
  const topics=[
-  [/bonjour|salut|bonsoir/i,t('问候','Greetings')],
-  [/comment allez|ça va/i,t('询问近况','Asking how someone is')],
-  [/je m.appelle|vous appelez/i,t('自我介绍','Introductions')],
-  [/habite|adresse/i,t('居住地','Residence')],
-  [/numéro|téléphone/i,t('电话与号码','Phone numbers')],
-  [/quelle heure|horaires/i,t('时间','Time')],
-  [/restaurant|café/i,t('餐饮','Eating out')]
+  [/bonjour|salut|bonsoir/i,t('问候','Greetings','Salutations')],
+  [/comment allez|ça va/i,t('询问近况','Asking how someone is','Prendre des nouvelles')],
+  [/je m.appelle|vous appelez/i,t('自我介绍','Introductions','Présentations')],
+  [/habite|adresse/i,t('居住地','Residence','Domicile')],
+  [/numéro|téléphone/i,t('电话与号码','Phone numbers','Numéros de téléphone')],
+  [/quelle heure|horaires/i,t('时间','Time','Heure')],
+  [/restaurant|café/i,t('餐饮','Eating out','Au restaurant')]
  ].filter(([re])=>refs.some(x=>x.kind==='book'&&re.test(x.text))).map(x=>x[1]);
- const head=supported?t('本课摘录 · ','Lesson highlights · ')+item.title+'\n'+topics.join(' · '):
- t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.');
+ const head=supported?t('本课摘录 · ','Lesson highlights · ','Extraits du cours · ')+item.title+'\n'+topics.join(' · '):
+ t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.','Ces sources ne permettent pas de vérifier cette affirmation ou cette page.');
  return {text:[head,...quotes].join('\n\n'),sources:refs,supplement:!supported&&!only};
 }
 const types={glossary:['单词表','Word list'],article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
@@ -156,13 +156,15 @@ async function annotateGlossary(r,signal){
 }
 async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
+ const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
+ const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr||en:en;
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const turns=recentTurns(thread,db.results,m.parent);
  const query=columnFollowup(q,thread,db.results,m.parent)||q;
  if(type==='glossary'){
   const {drill}=await api('/tutor/reply',{kind:'glossary',prompt:q,turns},signal);
-  return annotateGlossary({drill,text:t('AI 词表','AI word list')+' · '+drill.length,sources:[]},signal);
+  return annotateGlossary({drill,text:t('AI 词表','AI word list','Liste de mots IA')+' · '+drill.length,sources:[]},signal);
  }
  if(type==='save')return {word:m.word,text:m.word};
  if(type==='lookup'||type==='read'){
@@ -178,7 +180,7 @@ async function solve(m,signal,last){
  }
  if(type==='homework'&&(/\bhabiter\b/i.test(q)||last?.paradigm&&/疑问句|questions?/i.test(q))&&
     !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q)){
-  return {text:habiter(/疑问|question/i.test(q),locale==='en'),paradigm:true};
+  return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true};
  }
  const item=scope&&catalog.find(x=>positionKey(x)===positionKey(scope));
  let sources=[];
@@ -186,14 +188,14 @@ async function solve(m,signal,last){
   const passages=await api('/tutor/passages/'+scope.unit+'/'+scope.number,undefined,signal);
   sources=findEvidence({...item,sources:passages},query,read('courses')||[],m.only);
   if(type==='course'){
-   const practice=columnPractice(query,sources,locale==='en');
+   const practice=columnPractice(query,sources,language==='en',language==='fr');
    if(practice)return practice.drill?annotateGlossary(practice,signal):practice;
-   const answer=evidence({...item,sources:passages},q,sources,m.only);
+   const answer=evidence({...item,sources:passages},q,sources,m.only,t);
    if(answer.supplement){
     try{
-    answer.text+='\n\n'+t('模型补充（非教材）','Model supplement (outside the book)')+'\n'+
-     (await api('/tutor/reply',{kind:'supplement',prompt:q},signal)).text;
-    }catch(e){if(signal.aborted)throw e;answer.text+='\n'+t('模型补充暂不可用。','Supplement unavailable.')}
+    answer.text+='\n\n'+t('模型补充（非教材）','Model supplement (outside the book)','Complément hors manuel')+'\n'+
+     (await api('/tutor/reply',{kind:'supplement',language,prompt:q},signal)).text;
+    }catch(e){if(signal.aborted)throw e;answer.text+='\n'+t('模型补充暂不可用。','Supplement unavailable.','Complément indisponible.')}
    }
    return answer;
   }
@@ -218,7 +220,7 @@ async function solve(m,signal,last){
   }while(result.status==='continue');
   return {...result,topic,original:true,sources:refs};
  }
- return api('/tutor/reply',{kind:type,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:'',turns},signal);
+ return api('/tutor/reply',{kind:type,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:'',turns},signal);
 }
 function checkpoint(m,draft,signal){
  signal.throwIfAborted();
@@ -268,7 +270,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,glossaryId:glossary?.id,threadId,prompt:q,type,scope:scopeOf(item)||null,only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,glossaryId:glossary?.id,threadId,prompt:q,type,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
   word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);

@@ -86,6 +86,15 @@ class TutorTests(unittest.TestCase):
         self.assertEqual(messages[2]["content"],"aller")
 
     @patch('tutor.complete')
+    def test_current_language_overrides_context(self, complete):
+        for code, key in [('fr','Explication'), ('en','English explanation'), ('zh-CN','中文解答')]:
+            complete.return_value=tutor.json.dumps({key:'Explanation', 'example':'Tout va bien.'})
+            response=self.client.post('/tutor/reply',json=dict(kind='chat',prompt='bien',language=code,
+                                                               context='中文',turns=[dict(question='Bonjour',answer='Salut')]))
+            self.assertEqual(response.status_code,200)
+            self.assertIn(key,complete.call_args.args[1]['format']['required'])
+
+    @patch('tutor.complete')
     def test_generated_glossary(self, complete):
         complete.return_value=tutor.json.dumps({"entries":[dict(french="pomme",usage="n.f.",chinese="苹果")]})
         result=self.client.post('/tutor/reply',json=dict(kind='glossary',prompt='fruit vocabulary list'))

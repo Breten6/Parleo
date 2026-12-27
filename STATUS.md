@@ -179,3 +179,8 @@ Passed 63 tests with .venv/bin/python -m unittest discover -s tests. Ran node te
 
 Repaired two owner recordings in place after local backup and listening checks. Both originals were 200 ms low-level noise. Verified cached retrieval against the replacement WAVs. No private recordings are tracked.
 Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new mock covers retry, reservation, cache reuse and rejection after a second weak response. Next, monitor other voices for weak responses. The heuristic cannot detect mispronunciation.
+
+## Chat reply language
+- Resolve explicit language requests, then recognizable Chinese, English or French questions, then the account locale. Store the decision on each turn. Keep examples, role play and voice selection independent.
+- Passed .venv/bin/python -m unittest discover -s tests (65), node tests/intents.test.cjs and isolated Chrome tests context.browser.cjs and language.browser.cjs (mock tutor for routing). Local Qwen returned the requested languages for 请用法语解释 bon, bien and bon 和 bien 有什么区别？ after Chinese history.
+- Next: evaluate mixed-language requests and grammar accuracy. Qwen still occasionally mislabels bon. Dedicated dictionary translations and textbook glosses remain Chinese. Physical phone not tested.

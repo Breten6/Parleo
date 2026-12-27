@@ -34,15 +34,15 @@ function sizeChoice(q,standard,dialogue){
  }
  return dialogue&&standard==='extended'?null:standard;
 }
-function habiter(question,english){
+function habiter(question,english,fr=false){
  const rows=[
  ["J’habite","à Paris"],["Tu habites","près de la gare"],["Il / Elle / On habite","dans un petit village"],
  ["Nous habitons","en France"],["Vous habitez","à Lyon"],["Ils / Elles habitent","près de l’école"]
  ];
- const intro=english?'Regular -er verb. Drop -er and add -e, -es, -e, -ons, -ez, -ent. Elide je before silent h.':
+ const intro=fr?'Verbe régulier en -er. Remplacez -er par -e, -es, -e, -ons, -ez, -ent. Devant le h muet, je devient j’.':english?'Regular -er verb. Drop -er and add -e, -es, -e, -ons, -ez, -ent. Elide je before silent h.':
  'habiter 是规则第一组动词。去掉 -er，依次加 -e、-es、-e、-ons、-ez、-ent。h 不发音，je 省音成 j’。';
- return intro+(question?(english?' Use est-ce que to ask a question.':' 用 est-ce que 提问，元音前写成 est-ce qu’。'):'')+
- '\n'+(english?'Form | Example':'变位 | 例句')+'\n'+rows.map(([form,end])=>{
+ return intro+(question?(fr?' Utilisez est-ce que pour poser une question.':english?' Use est-ce que to ask a question.':' 用 est-ce que 提问，元音前写成 est-ce qu’。'):'')+
+ '\n'+(fr?'Forme | Exemple':english?'Form | Example':'变位 | 例句')+'\n'+rows.map(([form,end])=>{
   const phrase=form.replace(/(Il|Ils) .*? habit/,'$1 habit')+' '+end;
   return form+' | '+(question?'Est-ce '+(/^I/.test(phrase)?"qu’":'que ')+phrase[0].toLowerCase()+phrase.slice(1)+' ?':phrase+'.');
  }).join('\n');
@@ -72,3 +72,21 @@ function columnFollowup(q,thread,results,parent){
  return '';
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{recentTurns,columnFollowup});
+
+// Only the current request can override the account preference.
+function replyLanguage(prompt, fallback){
+ const q=prompt.replace(/“[^”]*”|"[^"]*"|«[^»]*»|「[^」]*」|`[^`]*`/g,' ').trim().toLowerCase();
+ const names={'中文':'zh-CN','汉语':'zh-CN','普通话':'zh-CN','英文':'en','英语':'en','法语':'fr','法文':'fr',english:'en',anglais:'en',french:'fr',français:'fr',chinese:'zh-CN',chinois:'zh-CN'};
+ const requested=q.match(/(?:用|以|换成|切换到|^)(?:简体)?(中文|汉语|普通话|英文|英语|法语|法文)(?=来?\s*(?:答|回答|回复|说|讲|解释|说明|写|输出|解答|介绍|分析|总结|翻译|[，,。！!]|$))/)
+  ||q.match(/(中文|汉语|英文|英语|法语|法文)\s*(?:回答|回复|解答|解释)/)
+  ||q.match(/(?:\b(?:answer|reply|respond|explain|write|réponds?|répondez|explique[rz]?)(?:\s+\w+){0,4}\s+|^|[,，。.!?]\s*)(?:in|en)\s+(english|french|chinese|anglais|français|chinois)\b/);
+ if(requested)return names[requested[1]];
+ if(/^(?:请)?(?:用|以)(?:中文|汉语)[，,：: ]/.test(q))return 'zh-CN';
+ if(/^(?:请)?(?:用|以)(?:英语|英文)[，,：: ]/.test(q))return 'en';
+ if(/^(?:请)?(?:用|以)(?:法语|法文)[，,：: ]/.test(q))return 'fr';
+ if(/\p{Script=Han}/u.test(q))return 'zh-CN';
+ if(/^(?:please |hi,? )?(?:what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:meaning|means|difference between|in english|please|word list)\b/i.test(q))return 'en';
+ if(/^(?:bonjour[, !]+)?(?:qu[’']|quel(?:le)?s?\b|que |qui |pourquoi\b|où\b|quand\b|comment(?=\s)|combien\b|est-ce|peux|pouvez|explique|donne|conjugue|traduis|je |j[’']|c[’']est|ça va|tu |vous |est |fais )/i.test(q)||/\b(?:veux|suis|signifie|veut dire|sont|voudrais)\b.*[?？]/.test(q))return 'fr';
+ return fallback;
+}
+if(typeof module!=='undefined')module.exports.replyLanguage=replyLanguage;

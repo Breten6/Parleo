@@ -68,15 +68,15 @@ function findEvidence(scope,text,notes=[],only=false){
 }
 if(typeof module!=='undefined')module.exports={resolveScope,findEvidence,scopeNumbers,locator};
 
-function columnPractice(q,sources,en){
+function columnPractice(q,sources,en,fr=false){
   if(!locator(q)||!/词表|词汇表|vocabulaire|vocabulary|(?:左|右|left|right).*(?:单词|词汇|words)/i.test(q))return null;
   const side=/左|left/i.test(q)?'left':/右|right/i.test(q)?'right':'both';
   const page=sources[0],cols=page?.vocabulary;
   const rows=side==='both'?(cols?.left&&cols.right?[...cols.left,...cols.right]:null):cols?.[side];
-  if(!rows?.length)return {sources:[],text:en?'No verified glossary for this page and column.':'该页对应栏位还没有核对过的词表。'};
-  const title=(en?{left:'Left',right:'Right',both:'Both columns'}:{left:'左栏',right:'右栏',both:'两栏'})[side];
-  const text=title+' · '+rows.length+(en?' entries':' 个词条')+'\n'+
-    (en?'French | Usage | Chinese':'法语 | 词性或用法 | 中文')+'\n'+rows.map(row=>row.join(' | ')).join('\n');
+  if(!rows?.length)return {sources:[],text:fr?'Aucun lexique vérifié pour cette colonne.':en?'No verified glossary for this page and column.':'该页对应栏位还没有核对过的词表。'};
+  const title=(fr?{left:'Gauche',right:'Droite',both:'Deux colonnes'}:en?{left:'Left',right:'Right',both:'Both columns'}:{left:'左栏',right:'右栏',both:'两栏'})[side];
+  const text=title+' · '+rows.length+(fr?' entrées':en?' entries':' 个词条')+'\n'+
+    (fr?'Français | Usage | Chinois':en?'French | Usage | Chinese':'法语 | 词性或用法 | 中文')+'\n'+rows.map(row=>row.join(' | ')).join('\n');
   return {text,drill:rows,sources:[{...page,vocabulary:undefined,id:page.id+':vocabulary:'+side,text}]};
 }
 if(typeof module!=='undefined')module.exports.columnPractice=columnPractice;

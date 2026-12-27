@@ -25,3 +25,12 @@ const results={a:{type:'course',text:'adresse',drill:[['adresse']],sources:[{pri
 assert.deepEqual(recentTurns(th,results,'b'),[{question:'P31',answer:'adresse'},{question:'Why?',answer:'Because'}]);
 assert.equal(columnFollowup('那右边呢',th,results,'b'),'P31 vocabulary 那右边呢');
 assert.deepEqual(recentTurns(null,results,'b'),[]);
+const {replyLanguage}=require('../web/intents');
+for(const [prompt,expected] of [
+ ['bon','en'],['bien ?','en'],['请用法语解释 bon','fr'],['英文回答，怎么读？','en'],
+ ['Comment ça va ?','fr'],['What does “你好” mean?','en'],['Answer in Chinese: why?','zh-CN'],
+ ['用中文回答，what is bon?','zh-CN'],['Réponds en anglais, pourquoi ?','en'],
+ ['“Answer in French” 是什么意思？','zh-CN'],['bon 和 bien 有什么区别？','zh-CN']
+])assert.equal(replyLanguage(prompt,'en'),expected,prompt);
+assert.equal(replyLanguage('bien','zh-CN'),'zh-CN');
+assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
