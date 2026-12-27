@@ -103,7 +103,7 @@ const bank=(()=>{
     const allowed=pool&&new Set([...pool,...words(pool.join(' '))].map(w=>w.toLowerCase()));
     const filters=['bankAll',...states,...(course.size?['courseScope']:[])].map(key=>{
       const count=key==='courseScope'?course.size:key==='bankAll'?entries.size:list.filter(([,s])=>s===key).length;
-      const b=button(msg(key)+' '+count,()=>{filter=key;draw();});
+      const b=button(msg(key)+' '+count,()=>{filter=key;limit=60;draw();});
       b.dataset.filter=key;
       b.setAttribute('aria-pressed',String(filter===key));
       return b;
@@ -164,6 +164,7 @@ const bank=(()=>{
       $('words').value='';$('bankSearch').value='';filter='bankAll';draw();
     }
   };
+  window.addEventListener('hashchange',()=>{if(location.hash==='#library'&&range.value==='reading')draw()});
   $('bankSearch').oninput=()=>{limit=60;draw()};
   $('sendWords').onclick=()=>{
     const focus=$('storyFocus');

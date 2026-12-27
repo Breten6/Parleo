@@ -75,7 +75,8 @@
   clearTimeout(timer);timer=setTimeout(()=>run(),500);
  });
  window.addEventListener('focus',()=>run());
+ window.addEventListener('online',()=>run());
  document.addEventListener('visibilitychange',()=>run());
  setInterval(()=>run(),15000);
- setTimeout(()=>run(),1500);
+ setTimeout(()=>run(),0);
 })();

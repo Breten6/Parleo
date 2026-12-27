@@ -32,7 +32,7 @@ const studio=(()=>{
  menu.append(label(node('small'),'Alt + 1–6 · Switch sections    /    Ctrl or ⌘ + Enter · Read','Alt + 1–6 切换栏目 · Ctrl 或 ⌘ + Enter 朗读'));
  notice.onclick=()=>menu.showModal();
  function network(){
-  const error=/not synced|未同步/i.test($('syncLearner').textContent+$('historySync').textContent);
+  const error=/not synced|未同步|冲突|sync conflict/i.test($('syncLearner').textContent+$('historySync').textContent);
   notice.hidden=navigator.onLine&&!error;
   notice.textContent=!navigator.onLine?t('Offline · Changes stay on this device','网络断开 · 更改暂存本机'):t('Sync paused · Open settings','同步暂停 · 查看设置');
  }

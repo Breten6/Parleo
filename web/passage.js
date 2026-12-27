@@ -33,10 +33,10 @@ else (()=>{
   const wrap=node('label'),c=node('input');c.type='checkbox';c.checked=checked;c.onchange=()=>fn(c.checked);
   wrap.append(c,label(node('span'),en,zh));parent.append(wrap);return c;
  };
- let list=[],cursor=0,playing=false,analysis,saveTimer,revision=0;
+ let source='',list=[],cursor=0,playing=false,analysis,saveTimer,revision=0;
  const selected=()=>input.value.slice(input.selectionStart,input.selectionEnd).trim();
  function snapshot(){
-  clearTimeout(saveTimer);remember('passage',{text:input.value,cursor});
+  clearTimeout(saveTimer);remember('passage',{text:input.value,cursor:source===input.value?cursor:0});
  }
  const prev=action(bar,'←','←',()=>go(cursor-1),'readPrev');
  bar.append(meter);
@@ -74,7 +74,7 @@ else (()=>{
  });
  function rebuild(value,at=0){
   analysis?.abort();playing=false;revision++;
-  list=splitFrench(value);cursor=Math.min(at,Math.max(0,list.length-1));
+  source=value;list=splitFrench(value);cursor=Math.min(at,Math.max(0,list.length-1));
   rows.replaceChildren();bar.hidden=actions.hidden=rows.hidden=!list.length;
   const frag=document.createDocumentFragment();
   list.forEach(({text,paragraph},i)=>{
@@ -103,7 +103,7 @@ else (()=>{
  $('readNow').onclick=()=>{
   const selection=selected();
   if(selection&&selection.length<=500){playing=false;readerAPI.play(selection);return}
-  if(selection||list.map(x=>x.text).join(' ')!==splitFrench(input.value).map(x=>x.text).join(' '))rebuild(selection||input.value);
+  if(source!==(selection||input.value))rebuild(selection||input.value);
   if(!list.length){localText($('readStatus'),'readLimit');return}
   go(cursor);
  };

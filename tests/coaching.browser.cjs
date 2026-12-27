@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  for(const word of ['vais','vas','va','allons','allez','vont']){
   await p.fill('#recall',word);await p.click('#checkCard');await p.click('#nextCard')
  }
- assert.match(await p.innerText('#practice'),/6 \/ 6/)
+ assert.match(await p.innerText('#recallSession'),/6 \/ 6/)
  await p.click('#endPractice')
  assert.equal(ai.length,0)
  await p.reload();await p.waitForSelector('.launchPractice')

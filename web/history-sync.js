@@ -41,35 +41,43 @@
     .sort((a,b)=>b.created-a.created)[0]?.id;
   return {...db,threads:list,results,active,latest:results[db.latest]?db.latest:latest};
  }
- let busy=false,again=false,timer;
+ let busy=false,again=false,timer,cleanRaw,cleanRevision;
+ function exchangeRequest(revision,changes){
+  return fetch('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'},
+   body:JSON.stringify({revision,changes}),signal:AbortSignal.timeout(15000)});
+ }
  function schedule(){
   clearTimeout(timer);
   timer=setTimeout(sync,250);
  }
  async function exchange(){
   const raw=localStorage.getItem(storageKey('learning'));
-  const db=raw?JSON.parse(raw):empty();
-  const base=db.sync||{revision:0,hashes:{}};
-  const entries=flatten(db),hashes=await fingerprints(entries);
+  const unchanged=raw===cleanRaw;
+  const parse=()=>raw?JSON.parse(raw):empty();
+  const db=unchanged?null:parse();
+  const base=unchanged?{revision:cleanRevision,hashes:{}}:db.sync||{revision:0,hashes:{}};
+  const entries=unchanged?new Map():flatten(db),hashes=unchanged?{}:await fingerprints(entries);
   const changes={};
   for(const [key,value] of entries)if(hashes[key]!==base.hashes[key])changes[key]=value;
   for(const key of Object.keys(base.hashes))if(!entries.has(key))changes[key]=null;
-  const response=await fetch('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'},
-   body:JSON.stringify({revision:base.revision,changes}),signal:AbortSignal.timeout(15000)});
+  const response=await exchangeRequest(base.revision,changes);
   if(response.status===401||response.status===403)location.reload();
   if(!response.ok)throw Error(String(response.status));
   const result=await response.json();
   if(result.revision!==base.revision||Object.keys(changes).length){
+   const current=db||parse();
+   const merged=unchanged?flatten(current):entries;
    for(const [key,value] of Object.entries(result.changes)){
-    if(value===null)entries.delete(key);else entries.set(key,value);
+    if(value===null)merged.delete(key);else merged.set(key,value);
    }
-   const next=assemble(entries,db);
+   const next=assemble(merged,current);
    next.sync={revision:result.revision,hashes:await fingerprints(flatten(next))};
    if(localStorage.getItem(storageKey('learning'))!==raw){again=true;return}
    save('learning',next);
+   cleanRaw=JSON.stringify(next);cleanRevision=result.revision;
    window.dispatchEvent(new CustomEvent('parleo-history-loaded',{detail:{refresh:
     Object.keys(result.changes).some(k=>JSON.stringify(result.changes[k])!==JSON.stringify(changes[k]))}}));
-  }
+  }else{cleanRaw=raw;cleanRevision=base.revision}
   status.textContent=t(' · 个人历史已同步',' · Personal history synced');
  }
  async function sync(){
@@ -87,6 +95,7 @@
  }
  window.addEventListener('parleo-history-change',schedule);
  window.addEventListener('focus',schedule);
+ window.addEventListener('online',schedule);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  setInterval(()=>{if(!document.hidden)sync()},15000);
  sync();

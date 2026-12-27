@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
     const p=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
-    await p.goto('http://127.0.0.1:8765/');
+    await p.goto('http://127.0.0.1:8765/#read');
   await p.selectOption('#language','zh-CN');
   await p.waitForFunction(()=>locale==='zh-CN');
     await p.selectOption('#readerMode','forvo');

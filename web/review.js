@@ -37,7 +37,7 @@ else (()=>{
   avoir:['ai','as','a','avons','avez','ont'],faire:['fais','fais','fait','faisons','faites','font'],
   parler:['parle','parles','parle','parlons','parlez','parlent']
  };
- const dialog=node('dialog');dialog.id='practice';document.body.append(dialog);
+ const dialog=node('dialog');dialog.id='recallSession';document.body.append(dialog);
  const settings=node('div','','tools');settings.id='studyActions';$('filters').before(settings);
  const method=choice([],()=>{});method.id='practiceMode';settings.append(method);
  const act=(root,en,zh,fn,id='')=>{

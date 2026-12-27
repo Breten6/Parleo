@@ -17,10 +17,11 @@
   }
   function edit(){reset()}
   const cache=new Map();
+  const timed=signal=>AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(60000)]):signal;
   async function analyze(action,text,signal){
     const key=action+'|'+text;
     if(cache.has(key))return cache.get(key);
-    const response=await fetch('/reader/'+action,{method:'POST',signal,
+    const response=await fetch('/reader/'+action,{method:'POST',signal:timed(signal),
       body:JSON.stringify({text}),headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
     if(!response.ok)throw Error();
     const {value}=await response.json();
@@ -35,7 +36,7 @@
     localText(status,'readScan');
     try{
       if(file.size>12*1024*1024)throw Error();
-      const response=await fetch('/slides/ocr',{method:'POST',headers:{'X-Parleo':'slides'},body:file,signal});
+      const response=await fetch('/slides/ocr',{method:'POST',headers:{'X-Parleo':'slides'},body:file,signal:timed(signal)});
       if(!response.ok)throw Error();
       const {lines}=await response.json();
       if(signal.aborted)return;
@@ -73,25 +74,24 @@
     const out=$(action);
     localText(out,'readBusy');
     try{
-      const response=action==='speech'?await voices.speech(JSON.parse(body),out,signal,playLocal):{ok:true,headers:new Headers(),json:async()=>({value:await analyze(action,JSON.parse(body).text,signal)})};
-      if(!response||signal.aborted)return;
-      if(response.headers.get('X-Parleo-Speech')==='limit'){localText(out,'cloudLimit');return;}
-      if(!response.ok)throw Error();
-      if(action==='speech'){
-        const blob=await response.blob();
-        if(signal.aborted)return;
-        clearText(out);
-        url=URL.createObjectURL(blob);
-        player.src=url;
-        player.hidden=false;
-        if(autoplay)await player.play().catch(()=>{if(!signal.aborted)localText(out,'tapAudio');});
-      }else{
-        const {value}=await response.json();
+      if(action!=='speech'){
+        const value=await analyze(action,JSON.parse(body).text,signal);
         if(signal.aborted)return;
         clearText(out);
         out.textContent=action==='ipa'?'[ '+value+' ]':value;
         return out.textContent;
       }
+      const response=await voices.speech(JSON.parse(body),out,signal,playLocal);
+      if(!response||signal.aborted)return;
+      if(response.headers.get('X-Parleo-Speech')==='limit'){localText(out,'cloudLimit');return;}
+      if(!response.ok)throw Error();
+      const blob=await response.blob();
+      if(signal.aborted)return;
+      clearText(out);
+      url=URL.createObjectURL(blob);
+      player.src=url;
+      player.hidden=false;
+      if(autoplay)await player.play().catch(()=>{if(!signal.aborted)localText(out,'tapAudio')});
     }catch{
       if(!signal.aborted)localText(out,action==='speech'&&voices.cloud?'cloudFail':action+'Fail');
     }
@@ -168,7 +168,7 @@
     input.setSelectionRange(input.value.length-sample.length,input.value.length);
     window.dispatchEvent(new Event('reader-edit'));
   };
-  player.onplay=()=>{stop();paint();clearText($('speech'));};
+  player.onplay=()=>{storePlayback();stop();paint();clearText($('speech'));};
   window.addEventListener('parleo-play',()=>{autoplay=false;player.pause();});
   $('readNow').onclick=readSelected;
 })();

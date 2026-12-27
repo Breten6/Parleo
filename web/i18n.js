@@ -287,5 +287,5 @@ async function syncLanguage(value){
 }
 languagePicker.onchange=()=>syncLanguage(languagePicker.value);
 window.addEventListener('focus',()=>syncLanguage());
-setInterval(()=>{if(!document.hidden)syncLanguage()},15000);
+setInterval(()=>{if(!document.hidden)syncLanguage()},60000);
 applyLanguage();
