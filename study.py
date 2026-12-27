@@ -1,6 +1,7 @@
 """Local-only study server. No model or cloud credentials required."""
 from fastapi import Request
 from tutor import router as tutor_router
+from learner_sync import router as learner_router
 from starlette.concurrency import run_in_threadpool
 import json
 import subprocess
@@ -16,6 +17,7 @@ from listening import router as listening_router
 
 app = FastAPI(title="Parléo Study")
 app.include_router(reader_router)
+app.include_router(learner_router)
 app.include_router(tutor_router)
 app.include_router(listening_router)
 root = Path(__file__).resolve().parent

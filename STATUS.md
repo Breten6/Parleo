@@ -116,3 +116,9 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 - Build with zsh desktop/build.zsh and open build/Parleo.app. This launcher points to the existing checkout, uses Chrome app mode when available and keeps the loopback server. Rebuild after moving the checkout.
 - Verified plist validation, Launch Services open request, Chrome manifest and icon decoding, and no document overflow at 375 px across five routes. Cold startup and physical phones remain unverified.
 - Next: decide between private device access and a hosted service. Keep the unauthenticated backend private. Phone access needs a reachable secure origin and data sync. The manifest alone does not provide offline operation or native packages.
+
+## Personal mobile access
+
+- Implemented opt-in word bank and lesson sync with per-word three-way merge, revision checks, initial device backup and SQLite history. Dedicated Tailscale Serve launcher and owner-only ingress are documented in docs/private-access.md.
+- Passed 54 Python tests and node tests/sync.browser.cjs against the disposable server, including mobile viewport, two-way edits, conflict choice and deletion. Installed Tailscale and started the dedicated node. It requested interactive login.
+- Pending owner login, HTTPS approval if needed, and physical phone verification over cellular. The local app remains on port 8765. No public listener or commercial multi-tenant deployment.

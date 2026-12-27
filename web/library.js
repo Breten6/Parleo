@@ -149,5 +149,5 @@ const bank=(()=>{
     options($('addState'),$('addState').value);draw();offer(excerpt);
   });
   options($('addState'),'studied');draw();
-  return {add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
+  return {snapshot:()=>[...latestBank()],add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
 })();

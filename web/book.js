@@ -203,5 +203,5 @@ else {
     prompt();
   }
   loadCatalog();
-  window.textbook={refresh,label,current:()=>position};
+  window.textbook={refresh,label,setPosition,current:()=>position};
 }

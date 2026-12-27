@@ -174,7 +174,7 @@ const messages = {
   reset: ["清空练习记录", "Clear history"],
   personalList:["我的个人词表","My personal vocabulary"],
   wordSaved:["已保存","Saved"],
-  footer: ["合成语音 · 词形匹配仅供参考 · 记录保存在当前浏览器", "Synthetic voice · Word matching is approximate · Progress saved in this browser"],
+  footer: ["合成语音 · 词形匹配仅供参考 · 词库与课次可选同步", "Synthetic voice · Word matching is approximate · Optional vocabulary and lesson sync"],
   defaultTitle: ["默认取第一页标题", "Defaults to the first slide title"],
   inputWords: ["粘贴已知法语词形，用空格或逗号分隔", "Paste known French words separated by spaces or commas"],
   inputAnswer: ["输入法语回答", "Answer in French"],
