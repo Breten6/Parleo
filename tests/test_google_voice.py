@@ -70,3 +70,19 @@ class GoogleVoiceTests(unittest.TestCase):
             self.assertEqual(sum(pool.map(attempt, range(4))), 1)
         with patch("google_voice.time.time", return_value=google_voice.time.time()+33*86400):
             self.assertEqual(google_voice.reserve(0), google_voice.LIMIT)
+
+    @patch.dict(os.environ, PARLEO_GCLOUD="/test/cli", PARLEO_GOOGLE_PROJECT="demo")
+    @patch("google_voice._cached", None)
+    @patch("google_voice.subprocess.run")
+    def test_profile_token_cache_and_limits(self, run):
+        self.assertEqual(google_voice.LIMIT, 500_000)
+        self.assertEqual(google_voice.WINDOW, 32 * 86400)
+        run.return_value.stdout = "test-only\n"
+        with patch("google_voice.time.monotonic", return_value=0):
+            self.assertEqual(google_voice.access_token(), "test-only")
+            self.assertEqual(google_voice.access_token(), "test-only")
+            self.assertEqual(run.call_count, 1)
+        with patch("google_voice.time.monotonic", return_value=301):
+            run.return_value.stdout = "next"
+            self.assertEqual(google_voice.access_token(), "next")
+            self.assertEqual(run.call_count, 2)

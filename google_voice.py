@@ -4,6 +4,8 @@ import io
 import os
 import wave
 import sqlite3
+import subprocess
+from threading import Lock
 import time
 from contextlib import closing
 from pathlib import Path
@@ -13,7 +15,7 @@ from fastapi import HTTPException, Response
 
 
 ledger = Path(__file__).resolve().parent / "private" / "speech_usage.sqlite3"
-LIMIT = 900_000
+LIMIT = 500_000
 WINDOW = 32 * 86400
 
 
@@ -38,8 +40,32 @@ def reserve(characters):
         raise HTTPException(503, "Speech ledger unavailable") from exc
 
 
+_refresh = Lock()
+_cached = None
+
+
 def configured():
-    return bool(os.getenv("PARLEO_GOOGLE_TOKEN") and os.getenv("PARLEO_GOOGLE_PROJECT"))
+    return bool(os.getenv("PARLEO_GOOGLE_PROJECT") and
+                (os.getenv("PARLEO_GCLOUD") or os.getenv("PARLEO_GOOGLE_TOKEN")))
+
+
+def access_token():
+    global _cached
+    cli = os.getenv("PARLEO_GCLOUD")
+    if not cli:
+        return os.environ["PARLEO_GOOGLE_TOKEN"]
+    with _refresh:
+        if _cached and time.monotonic() < _cached[1]:
+            return _cached[0]
+        try:
+            token = subprocess.run([cli, "auth", "print-access-token", "--quiet"],
+                                   capture_output=True, text=True, timeout=20, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            raise HTTPException(503, "Google login unavailable") from None
+        if not token:
+            raise HTTPException(503, "Google login unavailable")
+        _cached = (token, time.monotonic() + 300)
+        return token
 
 
 def synthesize(text, voice):
@@ -49,12 +75,15 @@ def synthesize(text, voice):
     with httpx.Client(timeout=35, trust_env=False) as client:
         response = client.post(
             "https://texttospeech.googleapis.com/v1/text:synthesize",
-            headers={"Authorization": "Bearer " + os.environ["PARLEO_GOOGLE_TOKEN"],
+            headers={"Authorization": "Bearer " + access_token(),
                      "x-goog-user-project": os.environ["PARLEO_GOOGLE_PROJECT"]},
             json={"input": {"text": text},
                   "voice": {"languageCode": voice[:5], "name": voice},
                   "audioConfig": {"audioEncoding": "LINEAR16"}},
         )
+    if response.status_code == 401:
+        global _cached
+        _cached = None
     raw = base64.b64decode(response.raise_for_status().json()["audioContent"], validate=True)
     with wave.open(io.BytesIO(raw)) as audio:
         if not any(audio.readframes(audio.getnframes())):

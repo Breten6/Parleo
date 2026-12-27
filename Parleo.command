@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
+source desktop/voice-env.zsh
 url=http://127.0.0.1:8765/
 launch_parleo_window() {
     if [[ ${PARLEO_DESKTOP:-0} == 1 && -d "/Applications/Google Chrome.app" ]]; then

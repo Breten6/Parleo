@@ -1,6 +1,7 @@
 #!/bin/zsh
 set -eu
 cd "${0:A:h}"
+source desktop/voice-env.zsh
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 umask 077
 dir="$PWD/private/mobile"

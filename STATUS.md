@@ -142,3 +142,8 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 
 - Added a persistent 900,000-character rolling 32-day preflight guard and local remaining allowance. Cloud configuration stays off. Restart both services when credentials are provisioned.
 - Passed 56 unittest cases and the voices, local_voice and repetition browser suites. Mocked Google requests only. Google billing and real cloud synthesis remain unverified.
+
+## Personal Chirp activation
+
+- Dedicated billed project enabled with owner approval. The two launchers use the isolated gcloud profile. The new 500,000-character rolling 32-day limit supersedes the earlier limit. It cannot guarantee a zero invoice across shared billing.
+- Passed 57 tests with .venv/bin/python -m unittest discover -s tests. Live Bonjour synthesis produced nonempty WAVs for four voices in each of fr-FR and fr-CA. Muted desktop Chrome playback advanced and the mobile backend reported the same shared allowance after the ninth request. Physical phone playback and the eventual invoice were not verified.
