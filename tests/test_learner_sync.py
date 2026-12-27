@@ -51,3 +51,13 @@ class SyncTests(unittest.TestCase):
                 self.assertEqual(send({}).status_code,403)
             pin.write_text("other")
             self.assertEqual(send({}).json()["changes"],{})
+
+    def test_profile_language(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
+            client = TestClient(mobile.study,headers={"X-Parleo":"sync"})
+            sign_in(client)
+            self.assertEqual(client.get("/learner/language").json()["language"],"en")
+            self.assertEqual(client.put("/learner/language",json={"language":"zh-CN"}).status_code,200)
+            self.assertIn('data-language="zh-CN"',client.get("/").text)
+            self.assertEqual(client.put("/learner/language",json={"language":"xx"}).status_code,422)
+            self.assertEqual(learner_sync.language_for("another"),"en")

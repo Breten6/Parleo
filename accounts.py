@@ -110,7 +110,8 @@ def protect(core):
             if path.startswith("/learner") and request.headers.get("x-profile")!=user[1]:
                 return Response(status_code=403)
             if path=="/":
-                html = (ROOT/"web/index.html").read_text().replace("<html ",f'<html data-profile="{user[1]}" data-name="{user[0]}" ',1)
+                language = await run_in_threadpool(learner_sync.language_for,user[1])
+                html = (ROOT/"web/index.html").read_text().replace("<html ",f'<html data-language="{language}" data-profile="{user[1]}" data-name="{user[0]}" ',1)
                 return HTMLResponse(html,headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
         response = await call_next(request)
         response.headers["Cache-Control"]="private, no-store"

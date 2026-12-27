@@ -229,8 +229,7 @@ const messages = {
 };
 
 const languagePicker = document.getElementById('language');
-let locale='zh-CN';
-try{if(localStorage.getItem('parleo.language')==='en')locale='en'}catch{}
+let locale=document.documentElement.dataset.language||'en';
 function msg(key,...args){
   return messages[key][locale==='en'?1:0].replace(/\{(\d+)\}/g,(_,i)=>args[i]);
 }
@@ -256,10 +255,30 @@ function applyLanguage(){
     el.placeholder=msg(el.dataset.placeholder);
   });
 }
-languagePicker.onchange=()=>{
-  locale=languagePicker.value;
-  try{localStorage.setItem('parleo.language',locale)}catch{}
+function changeLanguage(value){
+  locale=value;
   applyLanguage();
   window.dispatchEvent(new Event('parleo-language'));
-};
+}
+let languageVersion=0;
+async function syncLanguage(value){
+  const owner=document.documentElement.dataset.profile;
+  if(!owner){if(value)changeLanguage(value);return}
+  if(languagePicker.disabled)return;
+  const ticket=++languageVersion;
+  if(value)languagePicker.disabled=true;
+  try{
+    const response=await fetch('/learner/language',{method:value?'PUT':'GET',
+      headers:{'X-Parleo':'sync','X-Profile':owner,'Content-Type':'application/json'},
+      body:value?JSON.stringify({language:value}):undefined,signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw Error();
+    const result=await response.json();
+    if(ticket===languageVersion&&locale!==result.language)changeLanguage(result.language);
+  }catch{
+    if(value){languagePicker.value=locale;alert(locale==='en'?'Language not saved. Please retry.':'语言未保存，请重试。')}
+  }finally{if(value)languagePicker.disabled=false}
+}
+languagePicker.onchange=()=>syncLanguage(languagePicker.value);
+window.addEventListener('focus',()=>syncLanguage());
+setInterval(()=>{if(!document.hidden)syncLanguage()},15000);
 applyLanguage();

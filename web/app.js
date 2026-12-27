@@ -16,6 +16,7 @@ if(profile){
     localStorage.setItem('parleo.sessionChange',Date.now());
     location.reload();
   });
+  window.addEventListener('parleo-language',()=>logout.textContent=document.documentElement.dataset.name+' · '+(locale==='en'?'Sign out':'退出'));
   logout.style.overflowWrap='anywhere';
   document.querySelector('header').append(logout);
   window.addEventListener('storage',event=>{if(event.key==='parleo.sessionChange')location.reload()});

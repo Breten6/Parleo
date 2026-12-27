@@ -107,3 +107,23 @@ def history(request: Request, data: HistoryChanges):
             "SELECT key,body FROM history WHERE learner=? AND revision>? ORDER BY revision,rowid",
             (learner,data.revision))}
     return JSONResponse({"revision":latest,"changes":changes},headers={"Cache-Control":"no-store"})
+
+
+class Language(BaseModel):
+    language: Literal["en", "zh-CN"]
+
+
+def language_for(profile, value=None):
+    with closing(sqlite3.connect(database)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS languages(profile TEXT PRIMARY KEY, language TEXT)")
+        if value:
+            db.execute("INSERT OR REPLACE INTO languages VALUES (?,?)",(profile,value))
+        row = db.execute("SELECT language FROM languages WHERE profile=?",(profile,)).fetchone()
+        return row[0] if row else "en"
+
+
+@router.get("/language")
+@router.put("/language")
+def language(request: Request, data: Language | None = None):
+    profile = owner(request)
+    return {"language":language_for(profile,data.language if request.method=="PUT" and data else None)}
