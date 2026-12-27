@@ -2,8 +2,15 @@
 set -eu
 cd "${0:A:h}"
 url=http://127.0.0.1:8765/
+launch_parleo_window() {
+    if [[ ${PARLEO_DESKTOP:-0} == 1 && -d "/Applications/Google Chrome.app" ]]; then
+        open -na "Google Chrome" --args "--app=$url"
+    else
+        open "$url"
+    fi
+}
 if curl --silent --fail "${url}openapi.json" | grep -q 'Parléo Study'; then
-    open "$url"
+    launch_parleo_window
     exit 0
 fi
 if [[ ! -x .venv/bin/python ]]; then
@@ -16,7 +23,7 @@ fi
 (
     for attempt in {1..30}; do
         if curl --silent --fail "${url}openapi.json" | grep -q 'Parléo Study'; then
-            open "$url"
+            launch_parleo_window
             break
         fi
         sleep 0.3

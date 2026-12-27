@@ -110,3 +110,9 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 - Decision: keep reviewed rows in ignored private/p0/layout/student/<pdf>.json (printed, pdf, left and right arrays of French, usage and Chinese triples). No model fallback or mastery changes for column drills.
 - Verified: .venv/bin/python -m unittest discover -s tests (53 passed), node tests/grounding.test.cjs, node tests/intents.test.cjs and node tests/columns_live.browser.cjs (Chrome, print 31 / PDF 33, left 19 and right 18, no model calls, unchanged lesson). Reproduce with "Practice textbook P31 vocabulary left column".
 - Next: only print 31 has manually checked columns on this machine. Extract bounding boxes and verify additional pages before enabling their drills. Recheck offsets if replacing the edition.
+
+## Local desktop launcher and mobile manifest
+
+- Build with zsh desktop/build.zsh and open build/Parleo.app. This launcher points to the existing checkout, uses Chrome app mode when available and keeps the loopback server. Rebuild after moving the checkout.
+- Verified plist validation, Launch Services open request, Chrome manifest and icon decoding, and no document overflow at 375 px across five routes. Cold startup and physical phones remain unverified.
+- Next: decide between private device access and a hosted service. Keep the unauthenticated backend private. Phone access needs a reachable secure origin and data sync. The manifest alone does not provide offline operation or native packages.
