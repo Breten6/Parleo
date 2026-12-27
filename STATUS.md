@@ -276,3 +276,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Added Reader handoff, saved range repeat, line dictation, individual reveals, meaning matching and conversation prompts. Chrome played only lines two and three with simulated WAV data. Fixed source attribution for imported text.
 
 - Passed 168 Chrome layout combinations, 40 additional content and contrast layouts, offline edit and reopen, session isolation and concurrent history. Reused unchanged history snapshots, shortened initial sync and added reconnect handling. Verified local Qwen and Thomas in Reader with the Falco sentence.
+
+- Local gateway simulation passed for missing configuration, network errors, upstream outages, API error separation and normal sign-in. The worker and network permissions were left unchanged in production.
