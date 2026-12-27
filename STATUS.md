@@ -284,3 +284,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Matched explicit mastery against the current lesson on Today. Re-ran the layout matrix and practice tests and checked the 390px Google voice selection visually.
 
 - Completed this local release cycle with 73 Python tests, 8 Node suites, 38 local Chrome scripts and one anonymous production check passing. Kept the preview isolated and used simulated Google audio. See UPGRADE_REPORT.md for reproduction and limitations. Next, verify physical mobile playback and design cross-device draft conflict handling before deployment.
+
+- Completed automatic sign-in and temporary sessions on the upgrade branch. Kept the 30-day default and strict cookies. Added an optional 12-hour session cookie, external link recovery, and server-side revocation tests. Passed python -m unittest discover -s tests (75), node --check web/app.js and Chrome remember, accounts and recovery suites with disposable databases. Next, check session restoration on physical mobile browsers. Production remains unchanged.

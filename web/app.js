@@ -13,7 +13,7 @@ if(profile){
   const logout=button(document.documentElement.dataset.name+' · '+(locale==='en'?'Sign out':'退出'),async()=>{
     const response=await fetch('/account/logout',{method:'POST',headers:{'X-Parleo':'account'}}).catch(()=>null);
     if(!response?.ok){alert(locale==='en'?'Sign out failed':'退出失败，请重试');return}
-    localStorage.setItem('parleo.sessionChange',Date.now());
+    try{localStorage.setItem('parleo.sessionChange',Date.now())}catch{}
     location.reload();
   });
   window.addEventListener('parleo-language',()=>logout.textContent=document.documentElement.dataset.name+' · '+(locale==='en'?'Sign out':'退出'));

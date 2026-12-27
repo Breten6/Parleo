@@ -9,12 +9,13 @@ from contextlib import closing
 from pathlib import Path
 
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 import learner_sync
 
 ROOT = Path(__file__).resolve().parent
 TTL = 30 * 86400
+TEMPORARY_TTL = 12 * 3600
 COOKIE = "parleo_session"
 
 
@@ -46,6 +47,10 @@ def current(request):
 
 
 def authenticate(request, mode, fields):
+    remember = fields.get("remember", True)
+    if not isinstance(remember, bool):
+        raise HTTPException(400)
+    lifetime = TTL if remember else TEMPORARY_TTL
     name = fields.get("name","")
     password = fields.get("password","")
     proof = fields.get("invite","") if mode == "register" else password
@@ -81,9 +86,9 @@ def authenticate(request, mode, fields):
         db.execute("DELETE FROM attempts WHERE rowid=?",(attempt,))
         db.execute("DELETE FROM sessions WHERE expires<=? OR token=?",(now,token_hash(request)))
         token = secrets.token_urlsafe(32)
-        db.execute("INSERT INTO sessions VALUES(?,?,?)",(hashlib.sha256(token.encode()).hexdigest(),name,now+TTL))
+        db.execute("INSERT INTO sessions VALUES(?,?,?)",(hashlib.sha256(token.encode()).hexdigest(),name,now+lifetime))
     response = JSONResponse({"name":name})
-    response.set_cookie(COOKIE,token,max_age=TTL,httponly=True,samesite="strict",
+    response.set_cookie(COOKIE,token,max_age=TTL if remember else None,httponly=True,samesite="strict",
                         secure=request.url.hostname not in ("localhost","127.0.0.1","testserver","::1"))
     return response
 
@@ -93,6 +98,7 @@ INVITES = "CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires IN
 
 def protect(core):
     app = FastAPI(openapi_url=None)
+    login_page = (ROOT / "login.html").read_text().replace("<html ", "<html data-session-options ", 1)
 
     @app.middleware("http")
     async def gate(request: Request, call_next):
@@ -112,7 +118,12 @@ def protect(core):
             user = await run_in_threadpool(current,request)
             if not user:
                 if path=="/":
-                    return FileResponse(ROOT/"login.html",headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
+                    headers = {"Cache-Control":"no-store","X-Frame-Options":"DENY"}
+                    # A Strict cookie may be withheld on the initial external navigation.
+                    page = login_page
+                    if request.headers.get("sec-fetch-site") == "cross-site":
+                        page = page.replace("<html ", "<html data-resume ", 1)
+                    return HTMLResponse(page, headers=headers)
                 return Response(status_code=401)
             request.state.profile = user[1]
             if path.startswith("/learner") and request.headers.get("x-profile")!=user[1]:
@@ -128,6 +139,10 @@ def protect(core):
     @app.get("/health")
     def health():
         return {"title":"Parléo Study"}
+
+    @app.get("/account/session")
+    def session():
+        return Response(status_code=204)
 
     @app.post("/account/logout")
     def logout(request: Request):
