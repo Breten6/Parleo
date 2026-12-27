@@ -1,0 +1,41 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome'});
+ try{
+  const p=await b.newPage({viewport:{width:375,height:800}});
+  p.setDefaultTimeout(9000);
+  await p.goto('http://127.0.0.1:18766/#chat');
+  await p.fill('[name=name]','owner');
+  await p.fill('[name=password]','disposable-test');
+  await p.click('form button');
+  await p.waitForFunction(()=>document.getElementById('scope')?.options.length>1&&textbook.current());
+  await p.click('#fresh');await p.click('#chooseScope');
+  await p.getByText('Clear all',{exact:true}).click();
+  if(!await p.isVisible('#pick-1-1'))await p.locator('summary').filter({hasText:'Unit 1'}).first().click({position:{x:14,y:20}});
+  await p.check('#pick-1-1');await p.click('#applyScope');
+  let models=0;
+  await p.route('**/tutor/reply',route=>{models++;return route.abort()});
+  const q='练习册 P7 第1. 2题';
+  await p.fill('#ask',q);await p.press('#ask','Enter');
+  const answer=p.locator('#thread .answer').last();
+  await answer.waitFor();
+  const result=await p.evaluate(()=>Object.values(read('learning').results).at(-1));
+  assert.equal(result.scope.number,'3');
+  assert.equal(result.sources[0].printed,7);assert.equal(result.sources[0].pdf,10);
+  assert.match(result.text,/Complétez/);assert.match(result.text,/Transformez/);
+  assert.doesNotMatch(result.text,/Soulignez|暂不可用/);
+  assert.ok((await p.innerText('#chooseScope')).includes('L1'));
+  assert.equal(await answer.locator('details').getAttribute('open'),null);
+  await answer.locator('summary').click();
+  assert.match(await answer.innerText(),/âge[\s\S]*numéro[\s\S]*autrichien/);
+  assert.equal(await answer.locator('a').getAttribute('href'),'/textbook/assets/workbook.pdf#page=10');
+  await p.click('#expandChat');
+  await p.evaluate(()=>$('thread').scrollTop=0);
+  await p.screenshot({path:'private/p0/screens/workbook-p7.png'});
+  await p.fill('#ask','给我答案');await p.press('#ask','Enter');
+  await p.waitForFunction(()=>document.querySelectorAll('#thread .answer details').length===2&&document.querySelector('#thread>div:last-child .answer details[open]'));
+  assert.match(await answer.innerText(),/autrichien/);
+  assert.equal(models,0);
+  console.log('PASS workbook P7 questions 1 and 2 with L1 selected and model offline');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -57,6 +57,29 @@ def student_pages(item):
         yield dict(pdf=pdf, printed=pdf - 2)
 
 
+def workbook_pages(item):
+    for source, start, offset, count in pages(item):
+        if source == "workbook":
+            for printed in range(start, start + count):
+                yield dict(printed=printed, pdf=printed + offset)
+
+
+def workbook_layout(pdf, printed):
+    path = root / "p0/layout/workbook" / f"{pdf}.json"
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get("pdf") != pdf or data.get("printed") != printed:
+        return {}
+    exercises = data.get("exercises")
+    if not isinstance(exercises, dict) or not all(
+            k.isdigit() and isinstance(v, dict) and all(isinstance(v.get(field), str) and v[field].strip()
+            for field in ("question", "answer")) for k, v in exercises.items()):
+        return {}
+    return dict(exercises=exercises, answerPdf=data.get("answerPdf"), answerPrinted=data.get("answerPrinted"))
+
+
 def vocabulary(source, pdf, printed):
     path = root / "p0/layout" / source / f"{pdf}.json"
     try:
@@ -83,15 +106,16 @@ def passages(item):
                 page = pdf - 2
             columns = vocabulary(source, pdf, page)
             text = path.read_text().strip() if path.is_file() else ""
-            if text or columns:
+            layout = workbook_layout(pdf, page) if source == "workbook" else {}
+            if text or columns or layout:
                 yield dict(id=f"v1:{source}:{pdf}", kind="book", source=source,
-                           printed=page, pdf=pdf, text=text, vocabulary=columns)
+                           printed=page, pdf=pdf, text=text, vocabulary=columns, **layout)
 
 
 @router.get("/catalog")
 def directory(request: Request):
     local(request)
-    return JSONResponse([dict(x, studentPages=list(student_pages(x))) for x in catalog()], headers={"Cache-Control":"no-store"})
+    return JSONResponse([dict(x, studentPages=list(student_pages(x)), workbookPages=list(workbook_pages(x))) for x in catalog()], headers={"Cache-Control":"no-store"})
 
 
 @router.get("/passages/{unit}/{lesson}")

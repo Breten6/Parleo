@@ -201,3 +201,7 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 ## Larger Chat workspace
 - Chat uses the available viewport, with an expandable composer, a single row of shortcuts, and a full-screen toggle (Escape to exit). Other panels retain their original width.
 - Passed node tests/chat_space.browser.cjs and node tests/scope.browser.cjs with the disposable account server. Measured Chrome at 1366x768, 820x900 and 375x800 with simulated messages. Desktop thread grew from 668x280 to 1102x370, or 1358x536 expanded. Physical mobile keyboards remain unverified.
+
+## Workbook exercise lookup
+- Explicit workbook print/PDF pages resolve independently of the active lesson. With textbook context enabled, ask for workbook P7 exercises 1 and 2, then request answers. Verified P7 exercises 1–4 against PDF 10 and the answer key on printed page 212. Local data lives in private/p0/layout/workbook/10.json outside Git. Other pages fall back to page OCR and the original page when the reference viewer is installed.
+- Passed 68 Python tests, node tests/grounding.test.cjs and isolated Chrome workbook.browser.cjs and context.browser.cjs. Workbook test used the local private edition, L1 selection and disabled tutor inference. Next: review more exercise layouts. No physical phone test.

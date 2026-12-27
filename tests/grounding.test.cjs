@@ -33,3 +33,16 @@ assert.deepEqual(requestedLessons('U1 + U2 L6',book),[...book.slice(0,4),book[5]
 assert.deepEqual(requestedLessons('U1 L1-L8',book),[]);
 assert.equal(bankRequest('把u1 l1-l3的单词表录入词汇表'),true);
 for(const q of ['不要导入所选单词表到词库','怎么把所选单词表录入词汇表','把 bon 加入词汇表','如何导入词表到词库？'])assert.equal(bankRequest(q),false,q);
+const {exerciseNumbers,workbookReply}=require('../web/grounding');
+const wb={...two,workbookPages:[{printed:7,pdf:10}]};
+for(const q of ['练习册 P7 第1. 2题','练习册第七页第1、2题','Workbook PDF page 10 exercises 1 and 2']){
+ assert.equal(resolveScope(q,[one,wb],one,one),wb);
+ assert.deepEqual(exerciseNumbers(q),['1','2']);
+}
+assert.equal(resolveScope('练习册 P99',[one,wb],one,one),null);
+assert.deepEqual(exerciseNumbers('练习册 P7 第1-3题'),['1','2','3']);
+const source={exercises:{1:{question:'First',answer:'A'},2:{question:'Second',answer:'B'}}};
+const exercise=workbookReply('练习册 P7 第2题',source,'zh-CN');
+assert.match(exercise.text,/Second/);assert.doesNotMatch(exercise.text,/First/);
+assert.doesNotMatch(JSON.stringify(exercise.sources),/First/);
+assert.equal(exercise.reveal,false);

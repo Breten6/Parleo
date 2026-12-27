@@ -33,9 +33,10 @@ function resolveScope(text,lessons,reference,current){
     for(let i=possible.length-1;i>=0;i--)if(possible[i].unit==='0')possible.splice(i,1);
   }
   const loc=locator(text);
-  if(loc&&!loc.work){
-    const hits=possible.filter(x=>x.studentPages?.some(y=>y[loc.pdf?'pdf':'printed']===loc.page));
+  if(loc){
+    const hits=possible.filter(x=>x[loc.work?'workbookPages':'studentPages']?.some(y=>y[loc.pdf?'pdf':'printed']===loc.page));
     if(hits.length===1)return hits[0];
+    if(loc.work)return null;
   }
   if(possible.length===1)return possible[0];
   if(!base)return null;
@@ -44,9 +45,9 @@ function resolveScope(text,lessons,reference,current){
   return same.find(x=>x.number===base.number)||null;
 }
 function locator(text){
-  const match=text.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?(?:page|\bp\.?)\s*(\d+)/i);
+  const match=text.normalize('NFKC').match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?(?:page|\bp\.?|pdf)\s*(\d+)/i);
   if(!match)return null;
-  return {pdf:/pdf/i.test(match[0]),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook/i.test(text)};
+  return {pdf:/pdf/i.test(text),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook/i.test(text)};
 }
 function findEvidence(scope,text,notes=[],only=false){
   if(!scope)return [];
@@ -113,3 +114,44 @@ function bankRequest(q){
   !/左栏|右栏|左边|右边|只要|仅限|部分|除了|排除|第.{1,3}个词|\b(?:except|only|exclude)\b/i.test(q);
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{requestedLessons,bankRequest});
+
+function exerciseNumbers(text){
+ const n='[0-9零一二三四五六七八九十]+';
+ const sequence=n+'(?:\\s*(?:[.、,，和及与&–—-]|and|to|至|到)\\s*第?\\s*'+n+')*';
+ const input=text.normalize('NFKC').replace(/第?([0-9一二三四五六七八九十]+)题(?=[、,，和及与])/g,'第$1');
+ const matched=input.match(new RegExp('(?:第\\s*)?('+sequence+')\\s*(?:道)?题|(?:exercises?|questions?|ex\\.)\\s*('+sequence+')','i'));
+ if(!matched)return [];
+ const parts=(matched[1]||matched[2]).split(/\s*([.、,，和及与&–—至到-]|and|to)\s*第?\s*/i);
+ const ids=[Number(ordinal(parts[0]))];
+ for(let i=1;i<parts.length;i+=2){
+  const end=Number(ordinal(parts[i+1]));
+  if(/^[–—至到-]$|^to$/i.test(parts[i])&&end-ids.at(-1)<100)
+   for(let k=ids.at(-1)+1;k<end;k++)ids.push(k);
+  ids.push(end);
+ }
+ return [...new Set(ids.map(String))];
+}
+function workbookReply(query,page,language){
+ const zh=language==='zh-CN',fr=language==='fr';
+ const requested=exerciseNumbers(query);
+ const available=page?.exercises||{};
+ const keys=requested.length?requested:Object.keys(available);
+ const sections=[],solutions=[],missing=[];
+ for(const number of keys){
+  const row=available[number];
+  if(!row){missing.push(number);continue}
+  const title=zh?'第 '+number+' 题':(fr?'Exercice ':'Exercise ')+number;
+  sections.push([title,fr?'':zh?row.zh:row.en,row.question].filter(Boolean).join('\n'));
+  solutions.push([title,row.answer,fr?'':zh?row.hintZh:row.hintEn].filter(Boolean).join('\n'));
+ }
+ if(!page)return {text:zh?'没有找到该练习册页面，请核对印刷页码或 PDF 页码。':'Workbook page not found. Check the print or PDF page number.',sources:[]};
+ if(missing.length||!sections.length){
+  sections.push((zh?'尚无逐题校对的文本，请查看练习册原页。':'Open the original workbook page for exercises without a verified transcription.')+
+    (missing.length?' ('+missing.join(', ')+')':''));
+  if(!solutions.length&&page.text)sections.push('OCR\n'+page.text);
+ }
+ const {exercises,vocabulary,...source}=page;
+ return {text:sections.join('\n\n'),solutions:solutions.join('\n\n'),reveal:/答案|解答|answers?|solutions?/i.test(query),
+  sources:[{...source,text:solutions.length?sections.join('\n\n'):page.text}]};
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{exerciseNumbers,workbookReply});
