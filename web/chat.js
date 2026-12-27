@@ -663,6 +663,7 @@ function setQuote(text){
  remove.setAttribute('aria-label',t('移除引用','Remove quote'));
  quoteBox.replaceChildren(el('blockquote',text),remove);
 }
+window.studyChat={attach,side:openSide};
 function attach(text){
  const next=[quote,text].filter(Boolean).join('\n\n');
  if(next.length>12000){alert(t('引用最长 12000 字符。','Quotes can contain up to 12,000 characters.'));return}
@@ -735,13 +736,19 @@ document.addEventListener('selectionchange',()=>{
  if(!selection.rangeCount||selection.isCollapsed)return;
  const range=selection.getRangeAt(0);
  const parent=range.commonAncestorContainer;
- const host=(parent.nodeType===1?parent:parent.parentElement)?.closest('#thread,#lines,#excerpt,#bookNotes,#chapterTerms,#bankRows,.wordExample,#sideLog,dialog,#draftView');
+ const host=(parent.nodeType===1?parent:parent.parentElement)?.closest('#thread,#lines,#readLines,#excerpt,#bookNotes,#chapterTerms,#bankRows,.wordExample,#sideLog,dialog,#draftView');
  if(!host||host.closest('#selectionBar'))return;
  const text=selection.toString().trim();
  if(!text)return;
  const rect=range.getBoundingClientRect();
  (host.closest('dialog[open]')||document.body).append(selectionBar);
  selectionBar.replaceChildren(...quoteActions(text));selectionBar.hidden=false;
+ if(text.length<=500&&host.closest('#read,#listen')){
+  selectionBar.append(button(t('翻译','Translate'),()=>{
+   selectionBar.hidden=true;getSelection().removeAllRanges();
+   window.translateSelection(text);
+  }));
+ }
  const w=selectionBar.offsetWidth,h=selectionBar.offsetHeight;
  selectionBar.style.left=Math.max(4,Math.min(innerWidth-w-4,rect.left))+'px';
  selectionBar.style.top=Math.max(4,rect.top>h+8?rect.top-h-6:Math.min(innerHeight-h-4,rect.bottom+6))+'px';

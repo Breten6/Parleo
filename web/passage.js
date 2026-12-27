@@ -1,0 +1,149 @@
+'use strict';
+function splitFrench(raw){
+ const segments=[];
+ const tokenizer=typeof Intl.Segmenter==='function'?new Intl.Segmenter('fr',{granularity:'sentence'}):null;
+ for(const [paragraph,line] of raw.normalize().split(/\r?\n/).entries()){
+  const parts=tokenizer?[...tokenizer.segment(line)].map(x=>x.segment):line.split(/(?<=[.!?…])\s+/);
+  let prefix='';
+  for(let i=0;i<parts.length;i++){
+   let text=(prefix+parts[i]).trim();prefix='';
+   if(!text)continue;
+   if(i+1<parts.length&&/\b(M|Mme|Dr|Mlle|Prof)\.$/.test(text)&&text.length<100){prefix=text+' ';continue}
+   while(text.length>500){
+    const boundary=text.slice(0,500).search(/[\s,;:][^\s,;:]*$/);
+    const end=boundary>0?boundary+1:500;
+    segments.push({text:text.slice(0,end).trim(),paragraph});text=text.slice(end).trim();
+   }
+   if(text)segments.push({text,paragraph});
+  }
+ }
+ return segments;
+}
+if(typeof module!=='undefined')module.exports=splitFrench;
+else (()=>{
+ const {t,node,label,remember}=studio;
+ const input=$('sourceText'),player=$('readAudio'),rows=$('readLines'),output=$('readOutput');
+ const bar=node('div','','tools'),actions=node('div','','tools'),meter=node('small'),controls=node('div','','tools');
+ bar.id='passageBar';actions.id='passageActions';meter.id='readPosition';
+ output.before(bar);rows.before(actions);$('excerpt').before(controls);
+ const action=(parent,en,zh,fn,id)=>{
+  const b=label(button('',fn),en,zh);b.id=id;parent.append(b);return b;
+ };
+ const check=(parent,en,zh,fn,checked=false)=>{
+  const wrap=node('label'),c=node('input');c.type='checkbox';c.checked=checked;c.onchange=()=>fn(c.checked);
+  wrap.append(c,label(node('span'),en,zh));parent.append(wrap);return c;
+ };
+ let list=[],cursor=0,playing=false,analysis,saveTimer,revision=0;
+ const selected=()=>input.value.slice(input.selectionStart,input.selectionEnd).trim();
+ function snapshot(){
+  clearTimeout(saveTimer);remember('passage',{text:input.value,cursor});
+ }
+ const prev=action(bar,'←','←',()=>go(cursor-1),'readPrev');
+ bar.append(meter);
+ const next=action(bar,'→','→',()=>go(cursor+1),'readNext');
+ prev.setAttribute('aria-label','Previous / 上一句');next.setAttribute('aria-label','Next / 下一句');
+ const continuous=check(bar,'Continue','连续',()=>{},true);
+ const repeat=check(bar,'Repeat','单句循环',()=>{});
+ action(bar,'Stop','停止',()=>{playing=false;readerAPI.cancel();mark()},'stopReading');
+ for(const [key,en,zh] of [['excerpt','French','原文'],['ipa','IPA','音标'],['translation','Chinese','中文']]){
+  const visible=read('visible.'+key)!==false;
+  $(key).hidden=!visible;
+  check(controls,en,zh,v=>{$(key).hidden=!v;remember('visible.'+key,v)},visible);
+ }
+ function mark(){
+  meter.textContent=(cursor+1)+' / '+list.length;
+  prev.disabled=!cursor;next.disabled=cursor>=list.length-1;
+  for(const el of rows.querySelectorAll('.reading'))el.classList.remove('reading');
+  const el=rows.children[cursor];if(!el)return;
+  el.classList.add('reading');
+  if(playing){
+   const top=el.offsetTop-rows.offsetTop;
+   if(top<rows.scrollTop||top+el.offsetHeight>rows.scrollTop+rows.clientHeight)rows.scrollTop=Math.max(0,top-16);
+  }
+ }
+ function go(i){
+  if(!list[i])return;
+  cursor=i;playing=$('readerMode').value!=='forvo';
+  mark();snapshot();readerAPI.play(list[i].text,true);
+ }
+ player.addEventListener('ended',()=>{
+  if(!playing||$('read').hidden)return;
+  if(repeat.checked){player.currentTime=0;player.play().catch(()=>localText($('speech'),'tapAudio'))}
+  else if(continuous.checked&&list[cursor+1])go(cursor+1);
+  else playing=false;
+ });
+ function rebuild(value,at=0){
+  analysis?.abort();playing=false;revision++;
+  list=splitFrench(value);cursor=Math.min(at,Math.max(0,list.length-1));
+  rows.replaceChildren();bar.hidden=actions.hidden=rows.hidden=!list.length;
+  const frag=document.createDocumentFragment();
+  list.forEach(({text,paragraph},i)=>{
+   const row=node('div','','sentence'),b=button('▶ '+(i+1),()=>go(i));
+   b.setAttribute('aria-label',t('Play sentence ','朗读第 ')+(i+1));
+   const body=node('span',text,'sentenceText');body.lang='fr';
+   row.append(b,body);
+   if(i&&paragraph!==list[i-1].paragraph)row.classList.add('paragraph');
+   row.onclick=e=>{if(e.target===row&&getSelection().isCollapsed)go(i)};
+   frag.append(row);
+  });
+  rows.append(frag);mark();
+  clearTimeout(saveTimer);saveTimer=setTimeout(snapshot,250);
+ }
+ let undo='';
+ input.addEventListener('input',()=>rebuild(input.value));
+ $('clearReader').addEventListener('click',()=>rebuild(''));
+ const restore=action(input.parentElement,'Undo scan','撤销识别',()=>{
+  input.value=undo;input.dispatchEvent(new Event('input'));restore.hidden=true;
+ },'undoScan');
+ input.after(restore);restore.hidden=true;
+ window.addEventListener('reader-edit',e=>{
+  if(e.detail?.scan){undo=e.detail.before;restore.hidden=false}
+  rebuild(input.value);
+ });
+ $('readNow').onclick=()=>{
+  const selection=selected();
+  if(selection&&selection.length<=500){playing=false;readerAPI.play(selection);return}
+  if(selection||list.map(x=>x.text).join(' ')!==splitFrench(input.value).map(x=>x.text).join(' '))rebuild(selection||input.value);
+  if(!list.length){localText($('readStatus'),'readLimit');return}
+  go(cursor);
+ };
+ const compare=action(actions,'Bilingual view','逐句对照',async()=>{
+  if(analysis){analysis.abort();return}
+  const controller=new AbortController(),version=revision;analysis=controller;
+  compare.textContent=t('Cancel','取消');
+  try{
+   for(const [i,{text}] of list.entries()){
+    const row=rows.children[i];
+    if(row.querySelector('small'))continue;
+    compare.textContent=t('Stop','停止')+' · '+(i+1)+'/'+list.length;
+    const value=await readerAPI.analyze('translation',text,controller.signal);
+    if(version!==revision||controller.signal.aborted)return;
+    row.append(node('small',value));
+   }
+  }catch{if(!controller.signal.aborted)localText($('readStatus'),'translationFail')}
+  finally{if(analysis===controller){analysis=null;compare.textContent=t('Bilingual view','逐句对照')}}
+ },'compareRead');
+ const focusText=()=>selected()||list[cursor]?.text||'';
+ action(actions,'Save sentence','收藏句子',()=>{
+  const saved=read('savedSentences')||[],text=focusText();
+  if(text&&remember('savedSentences',[...new Set([text,...saved])])){
+   $('readStatus').textContent=t('Saved for review','已收藏，稍后复习');window.dispatchEvent(new Event('practice-change'));
+  }
+ },'saveSentence');
+ action(actions,'Ask Chat','发送到对话',()=>window.studyChat.attach(focusText()),'passageChat');
+ action(actions,'Side chat','侧边提问',()=>window.studyChat.side(focusText()),'passageSide');
+ window.addEventListener('pagehide',snapshot);
+ window.addEventListener('hashchange',()=>{if($('read').hidden){playing=false;analysis?.abort();readerAPI.cancel()}});
+ window.addEventListener('parleo-term',()=>playing=false);
+ window.translateSelection=async text=>{
+  const modal=node('dialog'),result=node('p'),controller=new AbortController();
+  const close=button('×',()=>modal.close());
+  modal.append(close,node('h3',text),result);document.body.append(modal);
+  modal.onclose=()=>{controller.abort();modal.remove()};
+  modal.showModal();result.textContent='…';
+  try{result.textContent=(await Promise.all(['ipa','translation'].map(a=>readerAPI.analyze(a,text,controller.signal)))).join(' · ')}
+  catch{localText(result,'translationFail')}
+ };
+ const old=read('passage');
+ input.value=old?.text||'';rebuild(input.value,old?.cursor||0);
+})();

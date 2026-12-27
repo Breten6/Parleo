@@ -14,6 +14,7 @@ const assert=require('node:assert/strict');
     p.on('request',req=>requests.push(req.url()));
     await p.evaluate(()=>{window.open=(...args)=>{window.destination=args;};});
     await p.click('#exampleRead');
+    await p.click('#readNow');
     await p.waitForFunction(()=>document.querySelector('#ipa').innerText.includes('vuz'));
     assert(!requests.some(url=>url.includes('forvo.com')||url.endsWith('/speech')));
     await p.getByText('Vous êtes ↗',{exact:true}).click();
@@ -32,7 +33,7 @@ const assert=require('node:assert/strict');
     await p.fill('#sourceText','');
     if(process.argv[2]){
       await p.setInputFiles('#readImage',process.argv[2]);
-      await p.locator('#readLines button').filter({hasText:/Bonjour/i}).first().click({timeout:45000});
+      await p.locator('#readLines .sentence').filter({hasText:/Bonjour/i}).first().locator('button').click({timeout:45000});
       assert.match(await p.innerText('#excerpt'),/Bonjour/i);
       await p.waitForFunction(()=>document.querySelector('#readAudio').currentTime>0);
       console.log(await p.innerText('#excerpt'));

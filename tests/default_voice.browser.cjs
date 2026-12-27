@@ -35,6 +35,7 @@ const assert=require('node:assert/strict');
   assert.equal(await p.inputValue('#readerMode'),'forvo');
   assert.equal(await p.evaluate(()=>voices.current),'fr-CA-Chirp3-HD-Aoede');
   await p.click('#exampleRead');
+  await p.click('#readNow');
   await p.waitForSelector('#forvoLinks button');
   assert.equal(calls.length,before+1);
   await p.selectOption('#readerMode','thomas');

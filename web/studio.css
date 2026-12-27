@@ -54,3 +54,15 @@ html.night{color-scheme:dark;--paper:#101e1c;--panel:#192c29;--rule:#39524d;--in
 .night #sections a[aria-current] span{color:white!important}
 .night ::placeholder{color:#b1c6bf}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+#reader #readLines{display:block;max-height:54dvh;overflow:auto;overscroll-behavior:contain;position:relative}
+#readLines .sentence{display:grid;grid-template-columns:48px 1fr;gap:8px;align-items:baseline;padding:6px 8px;border-radius:12px}
+#readLines .paragraph{margin-top:14px}
+#readLines .reading{background:var(--glow);box-shadow:inset 3px 0 var(--accent)}
+.sentenceText{font:20px/1.65 Georgia,serif;cursor:text}
+#readLines .sentence button{padding:6px;border:0;background:transparent;color:var(--ink);font-size:13px}
+.sentence small{grid-column:2;line-height:1.75;font-size:16px}
+#reader :is(#passageBar,#passageActions,#readOutput .tools){display:flex;flex-wrap:wrap;margin:14px 0;align-items:center;gap:6px}
+#reader :is(#passageBar,#passageActions,#readOutput .tools)>*{width:auto;flex:0 1 auto;font-size:14px}
+#reader .tools label{display:inline-flex;align-items:center;gap:4px;min-height:42px;cursor:pointer}
+#reader #readPosition{font-variant-numeric:tabular-nums}
+#readOutput audio{width:100%}

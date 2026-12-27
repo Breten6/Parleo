@@ -15,21 +15,21 @@
     clearText(status);
     return task.signal;
   }
-  function edit(){
-    reset();
-    const rows=$('readLines');
-    rows.replaceChildren();
-    if(!input.value.includes('\n'))return;
-    for(const match of input.value.matchAll(/[^\n]+/g)){
-      if(!/[a-zà-öø-ÿœ]/i.test(match[0]))continue;
-      const b=button(match[0],()=>{
-        input.focus();
-        input.setSelectionRange(match.index,match.index+match[0].length);
-        readSelected();
-      });
-      rows.append(b);
-    }
+  function edit(){reset()}
+  const cache=new Map();
+  async function analyze(action,text,signal){
+    const key=action+'|'+text;
+    if(cache.has(key))return cache.get(key);
+    const response=await fetch('/reader/'+action,{method:'POST',signal,
+      body:JSON.stringify({text}),headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
+    if(!response.ok)throw Error();
+    const {value}=await response.json();
+    signal.throwIfAborted();
+    if(cache.size>=200)cache.delete(cache.keys().next().value);
+    cache.set(key,value);
+    return value;
   }
+  window.readerAPI={play:readSelected,analyze,cancel:reset};
   async function scan(file){
     const signal=reset();
     localText(status,'readScan');
@@ -40,14 +40,15 @@
       const {lines}=await response.json();
       if(signal.aborted)return;
       if(!lines.length)throw Error();
-      const start=input.value.length;
+      const before=input.value,start=before.length;
       input.value+=(start?'\n':'')+lines.join('\n');
       edit();
+      window.dispatchEvent(new CustomEvent("reader-edit",{detail:{scan:true,before}}));
       input.focus();
       input.setSelectionRange(start?start+1:0,input.value.length);
       localText(status,'readCheck');
     }catch{
-      if(!signal.aborted)localText(status,'readFail');
+      if(!signal.aborted){localText(status,'readFail');status.append(button(locale==='en'?'Retry':'重试',()=>scan(file)))}
     }
   }
   $('pickRead').onclick=()=>$('readImage').click();
@@ -72,9 +73,8 @@
     const out=$(action);
     localText(out,'readBusy');
     try{
-      const response=action==='speech'?await voices.speech(JSON.parse(body),out,signal,playLocal):await fetch('/reader/'+action,{method:'POST',signal,body,
-        headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
-      if(!response)return;
+      const response=action==='speech'?await voices.speech(JSON.parse(body),out,signal,playLocal):{ok:true,headers:new Headers(),json:async()=>({value:await analyze(action,JSON.parse(body).text,signal)})};
+      if(!response||signal.aborted)return;
       if(response.headers.get('X-Parleo-Speech')==='limit'){localText(out,'cloudLimit');return;}
       if(!response.ok)throw Error();
       if(action==='speech'){
@@ -136,7 +136,7 @@
     readSelected(event.detail);
     $('reader').scrollIntoView({block:'start'});
   });
-  function readSelected(term){
+  function readSelected(term,passage=false){
     const text=typeof term==='string'?term:(input.value.slice(input.selectionStart,input.selectionEnd)||input.value).normalize().trim();
     const signal=reset();
     if(text.length>500||!/[A-Za-zÀ-ÖØ-öø-ÿŒœ]/.test(text)||/[^A-Za-zÀ-ÖØ-öø-ÿŒœŸ0-9\s'’‘".,;:?!…«»()/–—%€&-]/.test(text)){
@@ -157,7 +157,7 @@
     }
     Promise.all(['ipa','translation'].map(action=>run(action,body,signal))).then(values=>{
       if(signal.aborted||!values.every(Boolean))return;
-      if(!window.learning?.archive({type:typeof term==='string'?'lookup':'read',
+      if(!window.learning?.archive({type:!passage&&typeof term==='string'?'lookup':'read',
         word:text,title:text.slice(0,60),prompt:text,text:[text,...values].join('\n')}))localText(status,'storageFail');
     });
   }
@@ -166,7 +166,7 @@
     input.value+=(input.value?'\n':'')+sample;
     edit();
     input.setSelectionRange(input.value.length-sample.length,input.value.length);
-    readSelected();
+    window.dispatchEvent(new Event('reader-edit'));
   };
   player.onplay=()=>{stop();paint();clearText($('speech'));};
   window.addEventListener('parleo-play',()=>{autoplay=false;player.pause();});

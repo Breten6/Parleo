@@ -52,6 +52,14 @@
   popup.replaceChildren(close,title);
   glossaryPlayer.render(popup,{id:crypto.randomUUID(),text:'',drill:[[term,'','']]});
   refresh();popup.append(add);
+  const grammar=button(t('分析词性、性别和原形','Check part of speech, gender and lemma'),()=>{
+   popup.close();
+   window.studyChat.side(term);
+   const ask=document.querySelector('#sideChat textarea');
+   ask.value=t('请解释该词的词性、适用的阴阳性、动词原形和例句。存在歧义请列出可能性。','Explain the part of speech, gender or infinitive where applicable. Give an example and flag ambiguous forms.');
+   ask.focus();
+  });
+  popup.append(grammar);
   if(!popup.open)popup.showModal();
  }
  function atPoint(x,y){
@@ -71,7 +79,7 @@
  document.addEventListener('click',e=>{
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!e.detail||!getSelection().isCollapsed)return;
   const target=e.target;
-  if(!target.closest('.bodyText,.bubble,.wordExample,#excerpt,#bookNotes,#trackName,#lines .row,#draftView [lang=fr],#player h1,dialog p,dialog h3,.answer td'))return;
+  if(!target.closest('.bodyText,.bubble,.wordExample,.sentenceText,#excerpt,#bookNotes,#trackName,#lines .row,#draftView [lang=fr],#player h1,dialog p,dialog h3,.answer td'))return;
   if(target.closest('input,select,textarea,a,summary,[contenteditable],#lines span,#lines small,button:not(.row)'))return;
   const term=atPoint(e.clientX,e.clientY);
   if(!term)return;
