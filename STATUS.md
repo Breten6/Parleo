@@ -99,3 +99,7 @@ Implementation commits in order are 864eab9, 350d592, f6136b9 and 0678d53. No re
 | A12 | Live private volume | Matched all cited records for the selected lesson against local evidence and checked vocabulary overlap and French output |
 
 Final checks passed 52 Python unittests, syntax checks, four Node unit suites, all 17 browser scripts and the language browser check. The two-unit corpus and injected failures are synthetic. Six screenshots are stored locally outside Git. See docs/chat-review.md for reproduction and review notes. Remaining quality work includes smoother French, OCR corrections and human listening evaluation. A later free sample contained 56 words and was correctly marked below target. Repeated ideas and register changes remain possible. Next, gather explicit learner feedback on naturalness before considering another model.
+
+### Model-backed homework repair
+
+The initial habiter exercise bypassed the model. A general Chat request reproduced HTTP 503 after 49 seconds. Replaced the generic payload for Chat and homework with structured teaching fields and separate subject fields for conjugation practice. Verified the actual failed aller request in the original browser thread with all six forms, examples and recall prompts. The local API returned HTTP 200 for both a general question and the exercise. Passed 53 tests with .venv/bin/python -m unittest discover -s tests. Model wording can still vary. Next, expand live homework checks across tenses.

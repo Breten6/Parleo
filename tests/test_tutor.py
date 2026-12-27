@@ -67,3 +67,12 @@ class TutorTests(unittest.TestCase):
     def test_supplement_ignores_source_metadata(self):
         self.assertEqual(tutor.language_question('Lesson 3 PDF page 999? Explain ordinateur.'),'Explain ordinateur.')
         self.assertEqual(tutor.language_question('第999页有吗？请解释 ordinateur。'),'请解释 ordinateur')
+
+    @patch('tutor.complete')
+    def test_model_homework_fields(self, complete):
+        complete.return_value=tutor.json.dumps(dict(je='vais',tu='vas',il='va',nous='allons',
+            vous='allez',ils='vont',exemple='Je vais à Paris.',中文解答='现在时'))
+        r=self.client.post('/tutor/reply',json=dict(kind='homework',prompt='复习，背诵并默写aller变位'))
+        self.assertIn('Nous | allons',r.json()['text'])
+        self.assertIn('Je ___',r.json()['text'])
+        self.assertIn('vous',complete.call_args.args[1]['format']['required'])
