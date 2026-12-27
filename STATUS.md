@@ -272,3 +272,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Practice: passed review rules and Chrome accent correction, repeat and reload checks. No automatic mastery. Saved practice records use the existing account history.
 
 - Verified first-N lesson selection, printed page mapping and original page links. Added Chat practice, edit actions and long-thread paging. Node grounding, book and intent checks passed. Chrome answered six aller questions and restored the thread without a model request.
+
+- Added Reader handoff, saved range repeat, line dictation, individual reveals, meaning matching and conversation prompts. Chrome played only lines two and three with simulated WAV data. Fixed source attribution for imported text.

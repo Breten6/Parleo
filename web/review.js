@@ -183,6 +183,11 @@ else (()=>{
   act(lessonActions,'Review','复习',()=>start(terms()));
   act(lessonActions,'Dictate','听写',()=>start(terms(),'listen'));
   act(lessonActions,'Fill gaps','填空',()=>start(terms(),'cloze'));
+  if(errors.length)act(settings,'Listen to mistakes','错词听力',()=>{
+   $('storyFocus').value=errors.slice(0,12).join(' ');
+   $('storyTopic').value=t('An A1 story using these difficult words','用这些易错词写一篇 A1 故事');
+   location.hash='listen';$('storyTopic').focus();
+  });
   const pos=textbook.current(),text=read('passage'),favorites=read('savedSentences')||[];
   home.replaceChildren();
   const lead=node('article','','daily'),line=node('div','','tools');

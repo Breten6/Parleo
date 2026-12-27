@@ -50,6 +50,7 @@ const messages = {
   composeNow:["生成文章和音频","Create story & audio"],
   restoreStory:["载入上次生成的文章","Load last story"],
   forgetStory:["删除上次文章","Delete last story"],
+  importVoice:["阅读导入 · {0} 合成朗读","Reader · {0} synthesis"],
   storyVoice:["本机 Qwen 生成 · {0} 合成朗读 · 中文机译","Local Qwen · {0} synthesis · Chinese translation"],
   storyWait:["本机正在写作并核对词表，最多尝试 3 次…","Writing and checking locally, up to 3 attempts…"],
   localVoice:["改用本机 Thomas","Switch to local Thomas"],

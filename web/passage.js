@@ -132,6 +132,21 @@ else (()=>{
  },'saveSentence');
  action(actions,'Ask Chat','发送到对话',()=>window.studyChat.attach(focusText()),'passageChat');
  action(actions,'Side chat','侧边提问',()=>window.studyChat.side(focusText()),'passageSide');
+ action(actions,'Listen to passage','转到听力',()=>{
+  if(!list.length)return;
+  const lines=list.map(({text},i)=>[text,rows.children[i].querySelector('small')?.textContent||'']);
+  const tokens=words(lines.map(x=>x[0]).join(' ')),known=new Set(bank.mastered());
+  const hits=tokens.filter(w=>known.has(w)).length,total=tokens.length,forms=[...new Set(tokens)];
+  const metrics={hits,total,coverage:total?hits/total:0,known_forms:forms.filter(w=>known.has(w)),unknown_forms:forms.filter(w=>!known.has(w)),missing_targets:[]};
+  const topic=lines[0][0].slice(0,64);
+  const latest=read('learning');
+  const previous=latest?.results?.[latest.latest];
+  const saved=previous?.origin==='Reader'&&JSON.stringify(previous.lines)===JSON.stringify(lines)?previous:
+   window.learning.archive({type:'article',origin:'Reader',title:topic,topic,prompt:topic,lines,metrics},true);
+  if(!saved){$('readStatus').textContent=msg('storageFail');return}
+  playing=false;readerAPI.cancel();snapshot();
+  location.hash='listen';showPanel();window.openListening(saved);
+ },'sendListening');
  window.addEventListener('pagehide',snapshot);
  window.addEventListener('hashchange',()=>{if($('read').hidden){playing=false;analysis?.abort();readerAPI.cancel()}});
  window.addEventListener('parleo-term',()=>playing=false);

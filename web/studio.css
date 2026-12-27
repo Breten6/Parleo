@@ -87,3 +87,7 @@ html.night{color-scheme:dark;--paper:#101e1c;--panel:#192c29;--rule:#39524d;--in
 #practice strong{font:600 18px system-ui;letter-spacing:normal}
 #thread pre{max-width:100%;overflow:auto;padding:12px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
 #thread [id^=msg-]>button{margin:8px 6px 0 0}
+#rangeLoop[aria-pressed=true]{background:#fce19a;color:#163e33}
+#player .tools{flex-wrap:wrap}
+#player label select{margin-inline-start:4px}
+#lines .row{overflow-wrap:anywhere}

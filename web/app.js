@@ -70,7 +70,12 @@ function read(key){
   catch(error){if(key==='learning')throw error;return null}
 }
 const save = (key, value) => localStorage.setItem(storageKey(key), JSON.stringify(value));
-let lesson, line, pass, hidden=false, translated=false;
+let lesson, line, pass, hidden=false, translated=false, interval=null;
+const revealed=new Set();
+function advanceLine(){
+  if(interval&&line>=interval.end)return interval.start;
+  return (line+1)%lesson.lines.length;
+}
 let audio, timer, deadline, remaining, mode='idle', generation=0;
 
 for (let n=1;n<=10;n++){
@@ -88,7 +93,7 @@ function storePlayback(){
   if(!lesson?.data?.id||mode==='loading')return;
   const playback={line,pass,time:mode==='waiting'||mode==='finished'?0:(audio?.currentTime??lesson.data.playback?.time??0)};
   for(const key of ['speed','repeat','gap'])playback[key]=$(key).value;
-  playback.loop=$('loop').checked;
+  playback.loop=$('loop').checked;playback.interval=interval;
   lesson.data.playback=playback;
   window.learning?.progress(lesson.data.id,playback);
 }
@@ -108,7 +113,7 @@ function wait(ms){
   timer=setTimeout(()=>{
     if(token!==generation || mode!=='waiting')return;
     if(pass<+$('repeat').value)pass++;
-    else {pass=1;line=(line+1)%lesson.lines.length;}
+    else {pass=1;line=advanceLine();}
     start(line);
   },ms);
 }
@@ -150,7 +155,7 @@ async function start(index){
   audio.onended=()=>{
     if(token!==generation)return;
 
-    if(line===lesson.lines.length-1 && pass>=+$('repeat').value && !$('loop').checked){
+    if(!interval && line===lesson.lines.length-1 && pass>=+$('repeat').value && !$('loop').checked){
       stop();mode='finished';paint();$('progress').value=1;return;
     }
     wait(+$('gap').value);
@@ -167,9 +172,13 @@ $('play').onclick=()=>{
   }else{if(mode==='finished'){line=0;pass=1;}start(line);}
   storePlayback();paint();
 };
-function jump(i){if(lesson.data)delete lesson.data.playback;line=i;pass=1;start(i);}
-$('prev').onclick=()=>jump(Math.max(0,line-1));
-$('next').onclick=()=>jump((line+1)%lesson.lines.length);
+function jump(i){
+ if(interval&&(i<interval.start||i>interval.end)){
+  interval=null;window.dispatchEvent(new Event('listen-reset'));
+ }
+ if(lesson.data)delete lesson.data.playback;line=i;pass=1;start(i);}
+$('prev').onclick=()=>jump(Math.max(interval?.start||0,line-1));
+$('next').onclick=()=>jump(advanceLine());
 $('speed').onchange=()=>{if(audio)audio.playbackRate=+$('speed').value;};
 $('repeat').onchange=()=>{stop();pass=1;paint();};
 function render(){
@@ -177,9 +186,10 @@ function render(){
     const b=button('',()=>jump(i));
     b.className='row';
     const n=document.createElement('span');
-    n.textContent=(['dialogue','role'].includes(lesson.data?.type)?(i%2?'B · ':'A · '):'')+'0'+(i+1);
-    b.append(n,hidden?'•••':fr);
-    if(translated&&!hidden){const t=document.createElement('small');t.textContent=zh;b.append(t);}
+    n.textContent=(['dialogue','role'].includes(lesson.data?.type)?(i%2?'B · ':'A · '):'')+String(i+1).padStart(2,'0');
+    const visible=!hidden||revealed.has(i);
+    b.append(n,visible?fr:'•••');
+    if(translated&&visible){const t=document.createElement('small');t.textContent=zh;b.append(t);}
     return b;
   }));
   localText($('translate').firstElementChild,'storyZh');
@@ -187,7 +197,7 @@ function render(){
   $('translate').classList.toggle('active',translated);
   paint();
 }
-$('blind').onclick=()=>{hidden=!hidden;render();};
+$('blind').onclick=()=>{revealed.clear();hidden=!hidden;render();};
 $('translate').onclick=()=>{translated=!translated;hidden=false;render();};
 function vocabulary(){
   if(!lesson)return;
@@ -210,7 +220,7 @@ for(const key of ['speed','repeat','gap','loop'])$(key).addEventListener('change
 window.onpagehide=()=>{storePlayback();stop()};
 function activate(next){
   stop();
-  lesson=next;line=0;pass=1;
+  lesson=next;line=0;pass=1;interval=null;revealed.clear();
   $('listeningPlayer').hidden=!lesson;
   clearText($('error'));clearText($('credit'));
   $('lines').replaceChildren();$('tokens').replaceChildren();
@@ -221,8 +231,11 @@ function activate(next){
     line=Math.min(mark.line,lesson.lines.length-1);pass=mark.pass;
     for(const key of ['speed','repeat','gap'])$(key).value=mark[key];
     $('loop').checked=mark.loop;
+    const r=mark.interval;
+    if(r&&Number.isInteger(r.start)&&Number.isInteger(r.end)&&r.start>=0&&r.start<=line&&line<=r.end&&r.end<lesson.lines.length)interval=r;
   }
-  localText($('caption'),'storyVoice',lesson.voice||'Thomas');
+  window.dispatchEvent(new Event('listen-reset'));
+  localText($('caption'),lesson.data?.origin==='Reader'?'importVoice':'storyVoice',lesson.voice||'Thomas');
   render();vocabulary();
 }
 window.addEventListener('parleo-language',()=>{
