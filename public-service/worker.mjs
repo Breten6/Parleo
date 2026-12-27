@@ -8,7 +8,7 @@ async function serve(request,env){
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
  if(request.method==='GET'&&url.pathname==='/api/status')return json({online:true});
  if(request.method!=='POST'||request.headers.get('Origin')!==url.origin||request.headers.get('Content-Type')!=='application/json')return fail('Same-origin requests only.',403);
- if(!request.headers.has('Content-Length')||Number(request.headers.get('Content-Length'))>8000)return fail('Request too large.',413);
+ if(!request.headers.has('Content-Length')||Number(request.headers.get('Content-Length'))> (url.pathname==='/api/state'?500000:24000))return fail('Request too large.',413);
  const data=await request.json().catch(()=>null);
  if(!data||typeof data!=='object')return fail('Invalid request.');
  const day=new Date().toISOString().slice(0,10);
@@ -20,6 +20,22 @@ async function serve(request,env){
    .bind(day+':'+name,day,max).first();
   if(row?.hits===1)await db.prepare('DELETE FROM limits WHERE day < ?').bind(day).run();
   return !!row;
+ }
+ if(url.pathname==='/api/study'){
+  const rules=new Map([
+   ['read','Return plain text in three lines: standard France French IPA between slashes with mandatory liaison (subject pronoun + vowel-initial verb) and silent letters omitted, translation, then a short example in French with its translation.'],
+   ['chat','Answer the last question in the same language as asked. Explain French with concrete examples and translations. Use prior messages for follow-ups.'],
+   ['story','Write only a natural A1-A2 French story. Continue the supplied passage without repeating it. Advance the plot. Use supplied vocabulary where natural. Follow the requested word count. No headings or translations.']
+  ]);
+  if(!rules.has(data.task)||typeof data.input!=='string'||!data.input.trim()||data.input.length>9000)return fail('Check your input length.');
+  if(!await allow('study:'+ip,35)||!await allow('site',100))return fail('Daily AI limit reached. Resets at midnight UTC.',429);
+  const result=await env.AI.run(model,{messages:[
+   {role:'system',content:'You are a French teacher. '+rules.get(data.task)+' Plain text only. Default explanation language: '+(data.zh?'Chinese':'English')},
+   {role:'user',content:data.input}
+  ],max_tokens:data.task==='story'?1100:850,chat_template_kwargs:{enable_thinking:false}});
+  const output=result?.choices?.[0]?.message?.content??result?.response;
+  if(typeof output!=='string'||!output.trim()||/<think>/i.test(output))return fail('Please retry.',503);
+  return json({text:output.trim()});
  }
  if(url.pathname==='/api/ask'){
   const {question,line,previous=''}=data;
@@ -47,6 +63,19 @@ async function serve(request,env){
   await db.prepare('DELETE FROM learners WHERE id=?').bind(id).run();
   return json({deleted:true});
  }
+ if(url.pathname==='/api/state'){
+  if('state' in data){
+   if(!Number.isSafeInteger(data.rev)||data.rev<0||!data.state||typeof data.state!=='object')return fail('Invalid update.');
+   if(!await allow('save:'+ip,500))return fail('Daily update limit reached.',429);
+   const updated=await db.prepare("UPDATE learners SET words=json_set(words,'$.profile',json(?),'$.revision',?) WHERE id=? AND coalesce(json_extract(words,'$.revision'),0)=? RETURNING id")
+    .bind(JSON.stringify(data.state),data.rev+1,id,data.rev).first();
+   return updated?json({rev:data.rev+1}):fail('Sync conflict. Export your local changes before reloading.',409);
+  }
+  const account=await db.prepare('SELECT words,lesson FROM learners WHERE id=?').bind(id).first();
+  if(!account)return fail('Unknown sync key.',401);
+  const {profile,revision=0,...legacy}=JSON.parse(account.words);
+  return json({state:profile,rev:revision,legacy,lesson:account.lesson});
+ }
  if(url.pathname!=='/api/sync')return fail('Not found.',404);
  let query=db.prepare('SELECT words,lesson FROM learners WHERE id=?').bind(id);
  if('word' in data||'lesson' in data){
@@ -60,9 +89,9 @@ async function serve(request,env){
  }
  const row=await query.first();
  if(!row)return fail('Unknown sync key.',401);
- const words=Object.entries(JSON.parse(row.words)).filter(([,v])=>v===1).map(([k])=>Number(k));
+ const words=Object.entries(JSON.parse(row.words)).filter(([k,v])=>valid(Number(k))&&v===1).map(([k])=>Number(k));
  return json({words,lesson:row.lesson});
 }
 export default {async fetch(request,env){
- try{return await serve(request,env)}catch{return fail('Cloud service unavailable. Try guided practice.',503)}
+ try{return await serve(request,env)}catch{return fail('Cloud service unavailable. Please retry.',503)}
 }};

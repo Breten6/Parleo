@@ -232,3 +232,8 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Decision: five AI attempts per network and 100 global attempts per UTC day. Account subscription lookup returned 403. This is an application limit, not a dollar guarantee. Check actual plan and usage before increasing traffic.
 - Passed node tests/showcase/service.mjs with SQLite and mock AI. Passed node tests/showcase/cloud.cjs and node tests/showcase/smoke.cjs against the public Worker URL with two isolated Chrome sessions, temporary account deletion, a real Qwen answer, four viewport widths and simulated speech. See public-service/README.md for commands.
 - Next: check physical mobile speech and keyboards, add key rotation and review usage. There is no password recovery or cloud chat history in this edition.
+
+## Public study app
+- Replaced showcase assets with a dedicated Worker app for contextual Chat, Reader, editable lessons, vocabulary status and listening. No desktop credentials or textbook files are deployed.
+- Passed Wrangler dry run, node tests/showcase/service.mjs and live node public-service/check.cjs with mobile Chrome layout, Qwen, sign-in key migration, two contexts, stale-write rejection and playback controls.
+- Next: improve IPA reliability, verify actual phone audio and long stories, implement image input and private library integration with explicit consent.
