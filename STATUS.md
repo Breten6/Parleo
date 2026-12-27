@@ -219,3 +219,9 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Reproduction: run .venv/bin/python -m unittest discover -s tests, node on tests/*.test.cjs, node --check on web/*.js and tests/*.cjs, coverage_demo.py and playback_demo.py. Use the local catalog, workbook, layouts, rendered audio and long story fixtures. Run Chrome scripts individually on disposable servers. Use tests/account_server.py for 18766 and tests/sync_server.py for 18765 or substitute its temporary port for 8765 in legacy scripts. Run live inference serially.
 - Passed after fixes: 70 Python tests, five JS suites including the browser language check, both demos, syntax checks and all 30 tracked browser scenarios. Verified PDF range bytes, local Qwen supplement, story generation and Thomas playback. Google synthesis was simulated. The optional local reference player passed separately and remains outside this change.
 - Next: check physical phone selection, keyboard and remote connectivity. No paid cloud calls or personal data in the release.
+
+## Public practice demo
+
+- Live at https://breten6.github.io/Parleo/ with HTTPS. The standalone gh-pages tree (28470c7) contains only the five files from showcase/. Keep the study backend, learner data and private course material out of this branch. Changes to main do not automatically deploy.
+- Three original A1 dialogues, 43 selectable terms, IPA, English glosses, browser speech, local saved words, quizzes and guided explanations. Optional device AI requires a compatible browser and explicit activation. No hosted model or Google Cloud credentials.
+- Passed node --check showcase/app.js and node tests/showcase/smoke.cjs https://breten6.github.io/Parleo/ with Chrome and Playwright. Verified the public build at four viewport widths, word selection, quiz controls, persistence and looping with simulated speech events. Next: verify real device AI responses, installed French voices and physical phones.
