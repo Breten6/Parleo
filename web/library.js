@@ -75,7 +75,7 @@ const bank=(()=>{
     $('sendWords').disabled=!selected.size;
   }
   const order=document.createElement('select'),range=document.createElement('select');
-  const more=button('',()=>{limit+=60;draw()});
+  const more=button('',()=>{limit+=60;draw()});more.id='moreWords';
   let limit=60;
   $('bankSearch').after(range,order);$('bankRows').after(more);
   function labels(){

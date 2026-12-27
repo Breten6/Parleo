@@ -230,21 +230,24 @@ async function solve(m,signal,last){
   const passages=await api('/tutor/passages/'+scope.unit+'/'+scope.number,undefined,signal);
   sources=findEvidence({...item,sources:passages},query,read('courses')||[],m.only);
   const target=locator(query);
+  const independentQuestion=target&&q.split(/[?!？。！\n]/u).find(part=>!locator(part)&&/(解释|什么意思|翻译|explain|define|mean|définir)/i.test(part)&&/[a-zà-ÿ]{3}/i.test(part));
+  let unavailable;
   if(target&&!sources.length){
    const section=target.work?'workbook':'student';
    const page=item[section+'Pages']?.find(p=>p[target.pdf?'pdf':'printed']===target.page);
-   return {text:t('没有核对过的文字，请查看原页。','No verified text available. Check the original page.'),
+   unavailable={text:page?t('没有核对过的文字，请查看原页。','No verified text available. Check the original page.'):
+    t('无法确认该页，请核对印刷页码或 PDF 页码。','Page unavailable. Check the printed or PDF page number.'),supplement:!m.only,
      sources:page?[{...page,id:section+page.pdf,source:section,kind:'book',text:''}]:[]};
   }
   if(type==='course'){
-   if(locator(query)?.work)return workbookReply(query,sources[0],language);
-   const practice=columnPractice(query,sources,language==='en',language==='fr');
+   if(!unavailable&&target?.work)return workbookReply(query,sources[0],language);
+   const practice=!unavailable&&columnPractice(query,sources,language==='en',language==='fr');
    if(practice)return practice.drill?annotateGlossary(practice,signal):practice;
-   const answer=evidence({...item,sources:passages},q,sources,m.only,t);
-   if(answer.supplement&&!target){
+   const answer=unavailable||evidence({...item,sources:passages},q,sources,m.only,t);
+   if(answer.supplement&&(!target||independentQuestion)){
     try{
     answer.text+='\n\n'+t('模型补充（非教材）','Model supplement (outside the book)','Complément hors manuel')+'\n'+
-     (await api('/tutor/reply',{kind:'supplement',language,prompt:q},signal)).text;
+     (await api('/tutor/reply',{kind:'supplement',language,prompt:independentQuestion||q},signal)).text;
     }catch(e){if(signal.aborted)throw e;answer.text+='\n'+t('模型补充暂不可用。','Supplement unavailable.','Complément indisponible.')}
    }
    return answer;
@@ -627,10 +630,11 @@ const histories={};
 for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogues'],['read','阅读历史','Reading history'],['library','查询历史','Lookup history'],['textbook','学习记录','Learning history'],['chat','作业历史','Homework history']]){
  const root=el('details','','archive'),head=el('summary'),search=el('input'),rows=el('div');
  const filter=el('select');
+ let visible=40;
  root.append(head,search);
  if(['listen','textbook'].includes(key))root.append(filter);
  root.append(rows);
- filter.onchange=()=>refresh();
+ filter.onchange=()=>{visible=40;refresh()};
  if(key==='chat')$('rail').append(root);else $(key).prepend(root);
  const refresh=()=>{
   const chosen=filter.value;
@@ -647,15 +651,17 @@ for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogue
     if(key==='listen'&&filter.value)return (r.type==='role'?'dialogue':r.type)===filter.value;
     return true;
    })
-   .filter(r=>[r.title,label(r.scope),content(r)].join(' ').toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>b.created-a.created);
+   .filter(r=>!search.value||[r.title,label(r.scope),content(r)].join(' ').toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>b.created-a.created);
   search.placeholder=t('搜索','Search');
   head.textContent=t(zh,en)+' · '+list.length;
-  rows.replaceChildren(...list.map(r=>{
+  rows.replaceChildren(...list.slice(0,visible).map(r=>{
    const b=button(name(r.type)+' · '+r.title,()=>openResult(r));
    b.className='record';b.append(el('small',new Date(r.created).toLocaleString()+' · '+r.origin+' '+label(r.scope)));return b;
   }));
+  if(list.length>visible)rows.append(button(t('显示更多','Show more'),()=>{visible+=40;refresh()}));
  };
- search.oninput=histories[key]=refresh;
+ search.oninput=()=>{visible=40;refresh()};
+ histories[key]=refresh;
 }
 function openThread(key){
  cancel();setQuote('');if(!update(d=>{d.active=key}))return;

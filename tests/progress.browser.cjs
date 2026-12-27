@@ -25,7 +25,17 @@ const {chromium}=require('playwright');
   await p.selectOption('#language','zh-CN');
   await p.waitForFunction(()=>locale==='zh-CN');
  await p.click('[data-filter=courseScope]');
- const count=await p.locator('#bankRows select').count();
+ async function countAll(){
+  const rows=p.locator('#bankRows select');
+  while(await p.isVisible('#moreWords')){
+   const before=await rows.count();await p.click('#moreWords');
+   assert.ok(await rows.count()>before);
+  }
+  const total=await rows.count();
+  assert.equal(total,await p.evaluate(()=>new Set(words([...chapterTermsSet].join(' '))).size));
+  return total;
+ }
+ const count=await countAll();
  assert(count>0);
  assert.equal(await p.locator('#bankRows select').first().inputValue(),'unrated');
  await p.click('a[href="#listen"]');
@@ -43,7 +53,7 @@ const {chromium}=require('playwright');
  await p.click('a[href="#textbook"]');await p.click('#advance');
  await p.click('a[href="#library"]');
  await p.click("[data-filter=courseScope]");
- assert(await p.locator('#bankRows select').count()>count);
+ assert(await countAll()>count);
  await p.click('a[href="#listen"]');
  assert.match(await p.innerText('#chapterLabel'),/Correspondants/);
  assert.deepEqual(errors,[]);

@@ -50,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await p.waitForTimeout(700);
  assert.deepEqual(await p.evaluate(()=>Object.values(read('learning').results).filter(r=>r.type==='read').map(r=>r.word)),['Salut']);
  const blocked=await browser.newPage();
- blocked.on('pageerror',e=>errors.push(e.message));
+ blocked.on('pageerror',e=>errors.push(e.stack||e.message));
  await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('denied')}}));
  await blocked.goto(origin+'#chat');await blocked.fill('#ask','Bonjour');await blocked.click('#submitChat');
  await blocked.waitForSelector('#warning:not(:empty)');assert.equal(await blocked.inputValue('#ask'),'Bonjour');

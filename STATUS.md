@@ -278,3 +278,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Passed 168 Chrome layout combinations, 40 additional content and contrast layouts, offline edit and reopen, session isolation and concurrent history. Reused unchanged history snapshots, shortened initial sync and added reconnect handling. Verified local Qwen and Thomas in Reader with the Falco sentence.
 
 - Local gateway simulation passed for missing configuration, network errors, upstream outages, API error separation and normal sign-in. The worker and network permissions were left unchanged in production.
+
+- Full local Python discovery now passed all 73 tests including audio. Chrome covered OCR, blocked storage, practice, real workbook ranges, French lookup, live short listening, an existing 1,010-word recording queue and article recovery. Paged vocabulary regression checks now count every row and compare against the complete expected set. Page-only questions without evidence decline, while independent language questions can receive a labelled supplement.

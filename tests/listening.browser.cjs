@@ -34,6 +34,7 @@ const {chromium}=require('playwright');
     assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
     await p.check('#loop');
     await p.selectOption('#gap','500');
+    await p.evaluate(()=>voices.select('Thomas'));
     await p.click('#play');
     await p.waitForFunction(()=>document.querySelector('#progress').value>0);
     await p.click('#play');

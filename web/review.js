@@ -30,7 +30,10 @@ if(typeof module!=='undefined')module.exports=memoryRules;
 else (()=>{
  const {node,t,home,label,choice,remember}=studio;
  const {normalize,calendar,plan,grade}=memoryRules;
- const records=()=>Object.values(read('learning')?.results||{});
+ const records=()=>{
+  try{return Object.values(read('learning')?.results||{})}
+  catch{return []}
+ };
  const unique=items=>[...new Set(items.map(normalize).filter(Boolean))];
  const verbs={
   aller:['vais','vas','va','allons','allez','vont'],être:['suis','es','est','sommes','êtes','sont'],
@@ -193,7 +196,12 @@ else (()=>{
   const lead=node('article','','daily'),line=node('div','','tools');
   lead.append(node('small',new Intl.DateTimeFormat(locale,{weekday:'long',month:'long',day:'numeric'}).format(new Date())),
    node('h1',t('Today','今天')),node('p',t(due.length+(due.length===1?' word':' words')+' to review',due.length+' 个待复习单词')),line);
-  act(line,'Quick review','快速复习',()=>start(due,'cards',5),'quickStart').disabled=!due.length;
+  const quick=act(line,'Quick review','快速复习',()=>start(due,'cards',5),'quickStart');
+  if(!due.length){
+   const available=window.currentLessonTerms?.length;
+   quick.textContent=available?t('Practise this lesson','复习本课'):t('Start reading','开始阅读');
+   quick.onclick=()=>{if(available)start(window.currentLessonTerms,'cards',5);else location.hash='read'};
+  }
   act(line,'Open words','打开词库',()=>location.hash='library');
   home.append(lead);
   const grid=node('div','','dailyGrid');home.append(grid);
@@ -202,7 +210,7 @@ else (()=>{
   }
   tile(t('Reader','阅读'),text?.text?t('Sentence ','第 ')+(text.cursor+1)+' · '+text.text.slice(0,56):t('Paste French or scan a page','粘贴法语或扫描图片'),()=>location.hash='read');
   tile(t('Lesson','教材'),pos?textbook.label(pos)+' '+(window.lessonTitle||''):t('Choose a lesson','选择课次'),()=>location.hash='textbook');
-  tile(t('Listening','听力'),read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
+  tile(t('Listening','听力'),lesson?.title||read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
   tile(t('Mistakes','易错词'),errors.slice(0,5).join(' · ')||t('No mistakes recorded','暂无错题'),()=>start(errors,'write'));
   const weekText=week.length?week.filter(x=>x==='correct').length+' / '+week.length:t('No attempts yet','暂无记录');
   home.append(node('p',t('Last 7 days · Correct first attempts · ','近七天 · 首次答对 · ')+weekText));

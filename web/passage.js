@@ -139,7 +139,8 @@ else (()=>{
   const hits=tokens.filter(w=>known.has(w)).length,total=tokens.length,forms=[...new Set(tokens)];
   const metrics={hits,total,coverage:total?hits/total:0,known_forms:forms.filter(w=>known.has(w)),unknown_forms:forms.filter(w=>!known.has(w)),missing_targets:[]};
   const topic=lines[0][0].slice(0,64);
-  const latest=read('learning');
+  let latest;
+  try{latest=read('learning')}catch{localText($('readStatus'),'storageFail');return}
   const previous=latest?.results?.[latest.latest];
   const saved=previous?.origin==='Reader'&&JSON.stringify(previous.lines)===JSON.stringify(lines)?previous:
    window.learning.archive({type:'article',origin:'Reader',title:topic,topic,prompt:topic,lines,metrics},true);

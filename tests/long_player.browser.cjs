@@ -10,6 +10,7 @@ const story=JSON.parse(require('node:fs').readFileSync('private/long-test.json',
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto('http://127.0.0.1:8765/#listen');
+  await p.evaluate(()=>voices.select('Thomas'));
   await p.click('#restoreStory');
   await p.waitForFunction(()=>!document.querySelector('#storyFields').disabled,null,{timeout:240000});
   assert(await p.isVisible('#player'),await p.innerText('#storyMessage'));
