@@ -61,7 +61,14 @@ const voices=(()=>{
     }
     return {voice:current,cloud_consent:true};
   }
-  return {approve,update,get cloud(){return current!=='Thomas';}};
+  function select(value){
+    current=value;sync();save('voice',current);
+    window.dispatchEvent(new Event('parleo-voice'));
+  }
+  window.addEventListener('parleo-voice',()=>{
+    document.querySelectorAll('.glossary select').forEach(el=>el.value=current);
+  });
+  return {approve,update,select,names,get current(){return current},get cloud(){return current!=='Thomas';}};
 })();
 
 (()=>{

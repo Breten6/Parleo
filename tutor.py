@@ -101,9 +101,19 @@ class PriorTurn(BaseModel):
     answer: str = Field(max_length=2400)
 
 
+class GlossaryEntry(BaseModel):
+    french: str = Field(min_length=1,max_length=90)
+    usage: str = Field(min_length=1,max_length=60)
+    chinese: str = Field(min_length=1,max_length=150)
+
+
+class Glossary(BaseModel):
+    entries: list[GlossaryEntry] = Field(min_length=1,max_length=50)
+
+
 class Turn(BaseModel):
     turns: list[PriorTurn] = Field(default_factory=list,max_length=8,exclude=True)
-    kind: Literal["chat", "role", "dialogue", "homework", "supplement"]
+    kind: Literal["glossary", "chat", "role", "dialogue", "homework", "supplement"]
     prompt: str = Field(min_length=1,max_length=6000)
     context: str = Field(default="",max_length=12000)
     practice: str = Field(default="",max_length=500)
@@ -213,6 +223,19 @@ def teach(item, body):
                           required=keys,additionalProperties=False)
     body["options"].update(num_predict=650,temperature=.2)
     with httpx.Client(trust_env=False,timeout=90) as client:
+        if item.kind=="glossary":
+            body["messages"][0]["content"] += (
+                " Create a French vocabulary list on the requested topic. Use one French word or phrase "
+                "per entry, its part of speech in usage and its Simplified Chinese meaning in chinese. "
+                "No IPA, numbering, markup, duplicates or extra notes. Default to ten entries.")
+            body["format"]=Glossary.model_json_schema()
+            body["options"]["num_predict"]=3500
+            items=Glossary.model_validate_json(complete(client,body))
+            rows = {}
+            for entry in items.entries:
+                word = Reading(text=entry.french).text
+                rows.setdefault(word.casefold(),[word,entry.usage,entry.chinese])
+            return {"drill":list(rows.values())}
         if not subjects:
             body["format"] = dict(type="object",properties={"answer":{"type":"string"},"example":{"type":"string"}},required=["answer","example"])
             reply = json.loads(complete(client,body))
@@ -249,6 +272,7 @@ def reply(item: Turn, request: Request):
                        "Use direct speech, natural short questions and answers. No narration. "
                        f"Total French words between {item.length[0]} and {item.length[1]}. Include a coherent ending.",
             "supplement":"Answer as general knowledge only. Do not attribute anything to a book or give page numbers.",
+            "glossary":"Create a vocabulary list.",
             "chat":"Answer the latest question in the user's language. Use concise French examples when appropriate.",
             "homework":"Teach French. Give correct forms, short examples and explanations in the learner's language. Use pipe tables for paradigms."
         }[item.kind]
@@ -259,7 +283,7 @@ def reply(item: Turn, request: Request):
                     messages=[dict(role="system",content=system),
                               dict(role="user",content=json.dumps(item.model_dump(),ensure_ascii=False))],
                     options={"temperature":0.35,"num_predict":1500})
-        if item.kind in ("chat", "homework"):
+        if item.kind in ("chat", "homework", "glossary"):
             return teach(item, body)
         if item.kind=="dialogue":
             body["messages"][0]["content"] += (" Use the practice words literally and include some provided terms. "

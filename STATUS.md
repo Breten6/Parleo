@@ -164,3 +164,8 @@ Next, sign in from any remaining legacy browser and a physical phone. The server
 
 Completed private recording history and bounded context for chat and homework (eight prior exchanges within a character budget). Glossary IPA follow-ups reuse the previous drill, including variants and printed pronunciation hints. Earlier answers stay intact.
 Verified 60 tests via .venv/bin/python -m unittest discover -s tests and node tests/intents.test.cjs. With PYTHONPATH=. .venv/bin/python tests/account_server.py, node tests/context.browser.cjs passed the local P31 left column, 19 IPA rows, right column and mobile recording panel checks. The local Qwen tutor recovered aller and nous allons after an intervening topic. Cloud synthesis was mocked for cache and isolation checks. No live cloud request. Next, verify real playback on a physical phone.
+
+## Interactive Chat vocabulary
+
+English is the default. Account language is loaded at sign-in and checked on focus and every 15 seconds. Chat glossary rows show reference IPA, voice selection and playback. Saved recordings are matched before asking for consent. Repeat playback reuses object URLs until stopped. No playback changes mastery.
+Passed 62 tests with .venv/bin/python -m unittest discover -s tests. Ran node tests/context.browser.cjs then node tests/glossary.browser.cjs against PYTHONPATH=. .venv/bin/python tests/account_server.py. Verified P31, profile language on two browsers, mobile layout, simulated speech reuse and wrapping from item 20 to item 1. Local Qwen returned structured fruit entries. Next, check actual Google audio and iOS playback on device. No live cloud calls were made.

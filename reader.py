@@ -128,3 +128,18 @@ def recording(identifier: int, request: Request):
             if row:
                 return Response(row[0],media_type="audio/wav")
     raise HTTPException(404)
+
+
+class RecordingQuery(BaseModel):
+    items: list[Reading] = Field(min_length=1,max_length=200)
+
+
+@router.post("/recordings/match")
+def match_recordings(query: RecordingQuery, request: Request):
+    from contextlib import closing
+    if request.headers.get("x-parleo")!="reader" or request.headers.get("x-profile")!=request.state.profile:
+        raise HTTPException(403)
+    with closing(google_voice.archive()) as db:
+        return [(db.execute("SELECT id FROM recordings WHERE profile=? AND voice=? AND phrase=?",
+                            (request.state.profile,item.voice,item.text)).fetchone() or (None,))[0]
+                for item in query.items]

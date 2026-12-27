@@ -49,3 +49,15 @@ dialog>button:first-child{float:right}
 .archive select{margin-bottom:8px}
 .archive .record{white-space:normal}
 #chat button{white-space:normal}
+.glossary{margin:12px 0;overflow-wrap:anywhere}
+.glossary .tools{margin:9px 0;gap:6px;flex-wrap:wrap}
+.glossary select{max-width:100%;min-width:0;font-size:14px}
+.glossary button{padding:7px 10px;font-size:14px;min-height:40px}
+.glossary small{display:block;color:#235747}
+.wordRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 4px;border-bottom:1px solid #dce6df}
+.wordRow.playing{background:#e2f4de}
+.wordRow button{color:#12533e;background:#f1f7f2;border:1px solid #bcd6c8;max-width:100%;overflow-wrap:anywhere}
+.wordIpa{color:#236448;font-size:17px;margin-right:6px}
+.wordRow div{flex:1 1 145px;font-size:14px}
+.glossary strong{font:600 16px system-ui;letter-spacing:0}
+.glossary .tools{position:sticky;top:0;background:white;padding:5px 0;z-index:1}

@@ -82,9 +82,9 @@ function evidence(item,q,sources,only){
  t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.');
  return {text:[head,...quotes].join('\n\n'),sources:refs,supplement:!supported&&!only};
 }
-const types={article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
+const types={glossary:['单词表','Word list'],article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
 const name=k=>types[k]?t(...types[k]):'Chat';
-const destination=r=>({article:'listen',dialogue:'listen',role:'listen',course:'textbook',lookup:'library',save:'library',read:'read',homework:'chat'})[r.type];
+const destination=r=>({glossary:'library',article:'listen',dialogue:'listen',role:'listen',course:'textbook',lookup:'library',save:'library',read:'read',homework:'chat'})[r.type];
 
 function formatted(text){
  const wrap=el('div','','bodyText');
@@ -138,9 +138,10 @@ function priorGlossary(q,thread,parent){
  }
 }
 async function annotateGlossary(r,signal){
+ if(r.ipa)return {drill:r.drill,ipa:r.ipa,sources:r.sources,text:r.text};
  const ipa=[],rows=[];
  for(const [word,usage,meaning] of r.drill){
-  const variants=word.includes('(')?[word.replace(/\(.*?\)/g,''),word.replace(/[()]/g,'')]:[word];
+  const variants=glossaryPlayer.variants(word);
   const values=new Set();
   for(const text of variants){
    const hint=usage.match(/^\[([^\]]+)\]/)?.[1];
@@ -159,6 +160,10 @@ async function solve(m,signal,last){
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const turns=recentTurns(thread,db.results,m.parent);
  const query=columnFollowup(q,thread,db.results,m.parent)||q;
+ if(type==='glossary'){
+  const {drill}=await api('/tutor/reply',{kind:'glossary',prompt:q,turns},signal);
+  return annotateGlossary({drill,text:t('AI 词表','AI word list')+' · '+drill.length,sources:[]},signal);
+ }
  if(type==='save')return {word:m.word,text:m.word};
  if(type==='lookup'||type==='read'){
   const [ipa,zh]=await Promise.all(['ipa','translation'].map(path=>api('/reader/'+path,{text:m.word},signal)));
@@ -182,7 +187,7 @@ async function solve(m,signal,last){
   sources=findEvidence({...item,sources:passages},query,read('courses')||[],m.only);
   if(type==='course'){
    const practice=columnPractice(query,sources,locale==='en');
-   if(practice)return practice;
+   if(practice)return practice.drill?annotateGlossary(practice,signal):practice;
    const answer=evidence({...item,sources:passages},q,sources,m.only);
    if(answer.supplement){
     try{
@@ -242,7 +247,11 @@ function submit(retry,chosen,version){
  if(!retry&&type==='course'&&!followup&&!locator(q)&&!$('only').checked&&
     !/教材|课|页|练习册|lesson|book|unit|page/i.test(q))type='chat';
  const glossary=!retry&&!imported&&!c?.role&&priorGlossary(q,c,prev?.id);
- if(glossary)type='course';
+ if(!retry&&!imported&&!c?.role&&!$('only').checked&&!locator(q)&&!followup&&
+    !/教材|练习册|本课|课本|lesson|textbook|workbook/i.test(q)&&
+    /单词表|词汇表|词单|词表|(?:给我|列出|整理|生成).*个(?:法语)?(?:单词|词汇)|word list|vocabulary list|(?:list|give me) .*words/i.test(q)&&
+    !/不要|不想|怎么|如何|how to/i.test(q)&&!['article','dialogue'].includes(type))type='glossary';
+ if(glossary)type=glossary.type;
  const generation=['article','dialogue'].includes(type);
  const word=retry?.word||extractFrench(q,last);
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
@@ -322,14 +331,25 @@ function localPlayback(box,r){
   }catch{box.append(el('small',msg('speechFail')))}
  }),audio);
 }
+const legacyIpa=new Map();
+let ipaQueue=Promise.resolve();
+modal.addEventListener('close',glossaryPlayer.stop);
 function renderResult(r,inside){
  const box=el('div','','answer');
  box.append(el('small',[name(r.type),label(r.scope),r.original?t('原创练习','Original practice'):''].filter(Boolean).join(' · ')));
  if(r.metrics&&r.size)box.append(el('small',({short:'20–45',long:'60–100',extended:'1000–1200'})[r.size]+' · '+Math.round(100*r.metrics.coverage||0)+'% '+t('已掌握词覆盖','known coverage')));
  if(r.metrics)box.append(el('div',r.metrics.total+' '+t('词','words')+' · '+(r.strict?t('严格','Strict'):t('自由','Free'))+
   (r.status==='needs_revision'?t(' · 未达标',' · Constraints unmet'):'')));
- box.append(formatted(content(r)));
+ if(!r.drill?.length)box.append(formatted(content(r)));
  if(r.drill?.length){
+  const showIpa=glossaryPlayer.render(box,r);
+  if(!r.ipa){
+   if(!legacyIpa.has(r.id)){
+    const work=ipaQueue.then(()=>annotateGlossary(r));
+    legacyIpa.set(r.id,work);ipaQueue=work.catch(()=>legacyIpa.delete(r.id));
+   }
+   legacyIpa.get(r.id).then(result=>showIpa(result.ipa)).catch(()=>showIpa(r.drill.map(()=>'—')));
+  }
   const show=(i,reveal=false)=>{
    const [word,usage,meaning]=r.drill[i];
    const last=i===r.drill.length-1;
@@ -529,7 +549,10 @@ function draw(){
   imported=false;$('ask').value=t(zh,en)+(i===1?'':' ');$('ask').focus();
  })));
  Object.values(histories).forEach(f=>f());
- thread.scrollTop=thread.scrollHeight;
+ glossaryPlayer.afterDraw();
+ const latest=thread.lastElementChild;
+ if(latest?.querySelector('.glossary'))thread.scrollTop=latest.offsetTop-thread.offsetTop;
+ else thread.scrollTop=thread.scrollHeight;
 }
 $('fresh').onclick=()=>openThread(null);
 $('drawer').onclick=()=>$('rail').classList.toggle('shown');

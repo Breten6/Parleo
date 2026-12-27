@@ -84,3 +84,9 @@ class TutorTests(unittest.TestCase):
         messages=complete.call_args.args[1]["messages"]
         self.assertEqual([m["role"] for m in messages],["system","user","assistant","user","assistant","user"])
         self.assertEqual(messages[2]["content"],"aller")
+
+    @patch('tutor.complete')
+    def test_generated_glossary(self, complete):
+        complete.return_value=tutor.json.dumps({"entries":[dict(french="pomme",usage="n.f.",chinese="苹果")]})
+        result=self.client.post('/tutor/reply',json=dict(kind='glossary',prompt='fruit vocabulary list'))
+        self.assertEqual(result.json(),{"drill":[["pomme","n.f.","苹果"]]})
