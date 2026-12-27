@@ -54,7 +54,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const d=await result();assert.equal(d.type,'dialogue');assert.notEqual(a.id,d.id);
  assert.deepEqual(d.scope,a.scope);assert.equal(d.strict,a.strict);
  assert.match(await p.innerText('#thread'),/B ·/);
- if(live)console.log('conversion',d.status,d.metrics.total,d.lines.map(x=>x[0]).join(' '));
+ if(live){
+  console.log('conversion',d.status,d.metrics.total,d.lines.map(x=>x[0]).join(' '));
+  assert.ok(d.lines.some(([fr])=>/basket/i.test(fr)));
+  assert.notDeepEqual(d.lines.map(x=>x[0]),a.lines.map(x=>x[0]));
+  for(const r of [a,d]){
+   assert.equal(r.status,'ready');assert.ok(r.metrics.total>=60&&r.metrics.total<=100);
+  }
+ }
  await go('listen');await p.click('#listen .archive summary');await p.locator('#listen .record').last().click();await p.click('dialog .backChat');
  assert.equal(await p.evaluate(()=>location.hash),'#chat');
  assert.deepEqual(errors,[]);

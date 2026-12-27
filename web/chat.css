@@ -40,3 +40,12 @@ dialog>button:first-child{float:right}
 .bodyText tr:first-child{background:#e8f3ed;font-weight:600}
 #rail>div>button:first-child{display:none}
 @media(max-width:660px){#rail>div>button:first-child{display:block;width:auto}}
+.answer>small{display:block}
+#rail .active small{color:white}
+#rail small{display:block}
+#deleteThread,#deleteResult{color:#883914;margin-top:15px}
+#composer .chatbar{font-size:14px}
+#composer .chatbar button{padding:7px 10px}
+.archive select{margin-bottom:8px}
+.archive .record{white-space:normal}
+#chat button{white-space:normal}

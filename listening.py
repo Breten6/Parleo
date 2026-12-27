@@ -80,6 +80,11 @@ class LocalStory:
             instruction += "\n请写15句，每句约12个法语单词，约150词。每句必须附中文翻译。推进故事，不要重复上一段。"
         if not append and not self.continuation and request.word_count==(60,100):
             instruction += "\nWrite 10 complete sentences of 8 words each. Start with a concrete scene, include an obstacle and a resolution. Only use relevant optional words. Keep the same setting and characters until the final sentence. Stay on topic throughout. Resolve the problem in the last sentence."
+            instruction += ("\nSujet principal : " + request.topic +
+                            ". Raconte une seule scène concrète avec deux amis. "
+                            "Début : un objectif commun. Milieu : un obstacle et une solution. "
+                            "Fin : le résultat de leur action. Utilise des connecteurs simples. "
+                            "Ignore les mots hors sujet et garde le même lieu. Pas de liste de faits.")
         if append:
             instruction += (f"\n只返回接在前文后的 1 至 2 句法语和对应中文，不要重复原文。"
                             f"共 {max(3, request.word_count[0]-len(tokens))} 到 {room} 个法语单词。"

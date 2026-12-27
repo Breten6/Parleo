@@ -31,6 +31,17 @@ const bank=(()=>{
     select.replaceChildren(...states.map(key=>new Option(msg(key),key)));
     select.value=value;
   }
+  function latestBank(){
+    return new Map(read('wordBank')??entries);
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key!=='parleo.wordBank')return;
+    const latest=latestBank();
+    entries.clear();
+    for(const [word,state] of latest)entries.set(word,state);
+    draw();offer(excerpt);
+    window.dispatchEvent(new Event('parleo-bank'));
+  });
   function persist(next){
     try{save('wordBank',[...next]);}
     catch{localText(note,'storageFail');return false;}
@@ -42,9 +53,9 @@ const bank=(()=>{
     return true;
   }
   function add(terms,state='studied',target=note){
-    const next=new Map(entries);
+    const next=latestBank(),before=next.size;
     for(const w of words(terms.join(' ')))if(!next.has(w))next.set(w,state);
-    const count=next.size-entries.size;
+    const count=next.size-before;
     if(!persist(next)){localText(target,'storageFail');return false;}
     localText(target,'addedTerms',count);
     return true;
@@ -87,10 +98,10 @@ const bank=(()=>{
       }
       select.dataset.state=state;select.setAttribute('aria-label',term);
       select.onchange=()=>{
-        if(!persist(new Map(entries).set(term,select.value)))select.value=state;
+        if(!persist(latestBank().set(term,select.value)))select.value=state;
       };
       const remove=button('×',()=>{
-        const next=new Map(entries);next.delete(term);
+        const next=latestBank();next.delete(term);
         if(persist(next)){selected.delete(term);selection();}
       });
       remove.setAttribute('aria-label',msg('removeTerm')+' '+term);

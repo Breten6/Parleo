@@ -13,3 +13,9 @@ assert.equal(intent('What happens when I write a story?'),'chat');
 assert.equal(sizeChoice('写一篇500个单词的文章','short'),null);
 assert.equal(sizeChoice('write a two hundred word story','short'),null);
 assert.ok(require('../web/intents').inheritedScope('改成两人对话',{scope:null}));
+for(const q of ['saveur','addiction','addition','savez-vous','reading']){
+ assert.equal(intent(q),'chat');
+ assert.equal(extractFrench(q),q);
+}
+assert.equal(intent('save bonjour'),'save');
+assert.equal(extractFrench('save: bonjour'),'bonjour');

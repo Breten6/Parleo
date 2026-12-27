@@ -3,10 +3,10 @@ function intent(q,last,role,imported){
  if(imported)return 'homework';
  if(role)return 'turn';
  if(/怎么|怎样|what happens|how would|如何|功能|怎么生成|怎么写|怎么保存|how (?:can|do|should|would|to|does)|不要|别帮|不想|what is the/i.test(q))return 'chat';
- if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|save|add)\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
+ if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$))\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
  /^(?:请)?把\s*(?:这个词|它|[\p{Script=Latin}’'-]+)\s*(?:加入词库|存入词库|保存到词库)[。！!]?$/iu.test(q))return 'save';
- if(/^(请|帮我|请帮我)?(查询|查一下|查词|查|lookup|look up)\s*[:：]?/i.test(q))return 'lookup';
- if(/^(请|帮我|请帮我)?(翻译|朗读|读一下|读|translate|read)\s*[:：]?/i.test(q))return 'read';
+ if(/^(请|帮我|请帮我)?(查询|查一下|查词|查|(?:lookup|look up)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'lookup';
+ if(/^(请|帮我|请帮我)?(翻译|朗读|读一下|读|(?:translate|read)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'read';
  if(/角色扮演|role[ -]?play|陪我练习对话/i.test(q))return 'turn';
  if(/作业|默写|变位|homework|conjugat/i.test(q))return 'homework';
  if(/对话|dialogue|dialog\b/i.test(q)&&/生成|改成|写|create|generate|write|convert|make/i.test(q))return 'dialogue';
@@ -16,7 +16,7 @@ function intent(q,last,role,imported){
  return 'chat';
 }
 function extractFrench(q,last){
- const text=q.replace(/^(?:请帮我|请|帮我)?(?:翻译|朗读|读一下|读|查询|查一下|查词|查|translate|read|lookup|look up|保存|收藏|加入词库|save|add|把)\s*[:：]?\s*/i,'')
+ const text=q.replace(/^(?:请帮我|请|帮我)?(?:翻译|朗读|读一下|读|查询|查一下|查词|查|(?:translate|read)(?=\s|[:：]|$)|(?:lookup|look up)(?=\s|[:：]|$)|保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$)|把)\s*[:：]?\s*/i,'')
   .replace(/(?:加入词库|存入词库|保存到词库|到词库)?[。！]?$/,'').trim();
  if(!text||/^(这个词|它|this word)$/i.test(text))return last?.word||'';
  return text;

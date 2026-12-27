@@ -72,3 +72,9 @@ Chat commit 350d592. A shared browser-local record stores the content once. Sect
 
 - Independent review found early draft cleanup, missing delete confirmation, lost playback time, drifting manual lesson scope and retry overwriting an unrelated input. Added regressions and fixed all five. Confirmed tests/history.browser.cjs, tests/actions.browser.cjs, tests/listening.browser.cjs and tests/recovery.browser.cjs in isolated Chrome. Verified denied storage, failed writes, resumable sections, concurrent reads and retained results without dangling backlinks. Muted playback passed a sentence-offset check.
 - Live chapter conversion now uses direct turns, but one sample missed the length target (55 words). Next, check generation quality, rerun all suites and review the complete branch.
+
+### Cross-feature review and final regression
+
+History commit f6136b9. The final reviewer identified an English save-prefix collision and a stale vocabulary snapshot in a second tab. Both reproduced before correction. The independent reviewer subsequently verified both corrections. Chrome verified two sequential saves in different tabs with preserved mastery. The controlled busy response and duplicate click used the same retry ID. Reopening retained conversation links without a model call.
+
+The live sample initially repeated article sentences in a conversion. Added overlap rejection, topic cues, speaker checks and a bounded repair. A missing-page question initially triggered a 503 because the model restated an unverified locator. Keep the rejection and strip locator context before asking an independent language question. The identical live request subsequently passed. See docs/chat-review.md for commands, findings and limitations.

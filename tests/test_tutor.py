@@ -33,3 +33,37 @@ class TutorTests(unittest.TestCase):
         post.return_value=httpx.Response(200,request=httpx.Request('POST','http://localhost'),
             json={'message':{'content':tutor.json.dumps({'fr':'A: Bonjour !\nB: Salut !'})}})
         self.assertEqual(self.client.request('POST','/tutor/reply',json=dict(kind='role',prompt='hello')).status_code,503)
+
+    @patch('tutor.httpx.Client.post')
+    def test_dialogue_repair_and_speaker_order(self, post):
+        import httpx
+        def pairs(a,b):
+            return tutor.json.dumps({'lines':[dict(fr=a,zh='甲'),dict(fr=b,zh='乙')]})
+        def response(content):
+            return httpx.Response(200,request=httpx.Request('POST','http://localhost'),
+                                  json={'message':{'content':content}})
+        post.side_effect=[response(pairs("A: Salut !","B: Bonjour !")),
+                          response(pairs("A: Bonjour, tu veux aller au cinéma avec nous ce soir ?",
+                                         "B: Oui, je veux bien, mais je dois rentrer avant minuit."))]
+        args=dict(kind='dialogue',prompt='cinema',length=[20,45])
+        data=self.client.request('POST','/tutor/reply',json=args).json()
+        self.assertEqual(data['status'],'ready')
+        self.assertEqual(post.call_count,2)
+        with self.assertRaises(ValueError):
+            tutor.assess_dialogue(tutor.Turn(**args),pairs('A: Bonjour !','A: Salut !'))
+
+    def test_conversion_cannot_copy_narration(self):
+        text=['Mon ami joue au basket sur le terrain.','Je marche avec lui sous la pluie.']
+        context=' '.join(text)
+        content=tutor.json.dumps({'lines':[dict(fr=s,zh='测试') for s in text]})
+        with self.assertRaisesRegex(ValueError,'Copied narration'):
+            tutor.assess_dialogue(tutor.Turn(kind='dialogue',prompt='convert',context=context),content)
+
+    @patch('tutor.complete',return_value='{"explanation":"See page 999."}')
+    def test_model_cannot_claim_unverified_page(self, complete):
+        r=self.client.post('/tutor/reply',json=dict(kind='supplement',prompt='Where?'))
+        self.assertEqual(r.status_code,503)
+
+    def test_supplement_ignores_source_metadata(self):
+        self.assertEqual(tutor.language_question('Lesson 3 PDF page 999? Explain ordinateur.'),'Explain ordinateur.')
+        self.assertEqual(tutor.language_question('第999页有吗？请解释 ordinateur。'),'请解释 ordinateur')
