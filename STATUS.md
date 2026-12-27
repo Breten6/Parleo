@@ -197,3 +197,7 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 ## Tap to look up French words
 - Tap a word in Chat, Reader output, examples or listening lines to play or save it. Tap the line number to jump to a sentence.
 - Passed node tests/lookup.browser.cjs and node tests/lookup_live.browser.cjs against tests/account_server.py. Verified real Qwen for maison, 94 examples, simulated Google reuse across capitalization and language switching. Mobile Chrome viewport only. External PDFs, images and editable fields are outside this interaction.
+
+## Larger Chat workspace
+- Chat uses the available viewport, with an expandable composer, a single row of shortcuts, and a full-screen toggle (Escape to exit). Other panels retain their original width.
+- Passed node tests/chat_space.browser.cjs and node tests/scope.browser.cjs with the disposable account server. Measured Chrome at 1366x768, 820x900 and 375x800 with simulated messages. Desktop thread grew from 668x280 to 1102x370, or 1358x536 expanded. Physical mobile keyboards remain unverified.

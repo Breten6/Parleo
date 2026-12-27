@@ -5,7 +5,7 @@ const el=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textCo
 const id=()=>crypto.randomUUID();
 const link=el('a','Chat');link.href='#chat';$('sections').append(link);
 const panel=el('section','','panel');panel.id='chat';$('read').before(panel);
-panel.innerHTML='<div class="desk"><aside id="rail"></aside><div class="column"><div class="chatbar"><button id="drawer">☰</button><select hidden id="scope"></select><button id="chooseScope" aria-haspopup="dialog"></button><button id="fresh">＋</button></div><div id="thread" aria-live="polite"></div><div id="composer"><div id="ideas"></div><textarea rows="2" id="ask" maxlength="6000"></textarea><div class="chatbar"><label><input type="checkbox" id="only"><span id="onlyText"></span></label><button id="finishRole" hidden></button><button id="stopChat" hidden></button><button id="submitChat" class="primary"></button></div><div role="status" id="warning"></div></div></div></div>';
+panel.innerHTML='<div class="desk"><aside id="rail"></aside><div class="column"><div class="chatbar"><button id="drawer">☰</button><select hidden id="scope"></select><button id="chooseScope" aria-haspopup="dialog"></button><button id="fresh">＋</button><button id="expandChat" aria-pressed="false">⛶</button></div><div id="thread" aria-live="polite"></div><div id="chatComposer"><div id="ideas"></div><textarea rows="2" id="ask" maxlength="6000"></textarea><div class="chatbar"><label><input type="checkbox" id="only"><span id="onlyText"></span></label><button id="finishRole" hidden></button><button id="stopChat" hidden></button><button id="submitChat" class="primary"></button></div><div role="status" id="warning"></div></div></div></div>';
 const modal=el('dialog');document.body.append(modal);
 function popup(title,...nodes){
  modal.replaceChildren(button('×',()=>modal.close()),el('h2',title),...nodes);
@@ -574,6 +574,22 @@ function openThread(key){
  if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');imported=false;$('ask').value='';warn('');draw();
 }
 const list=el('div');$('rail').prepend(list);
+function expandChat(expanded){
+ panel.classList.toggle('expanded',expanded);
+ $('rail').classList.remove('shown');
+ const control=$('expandChat');
+ control.setAttribute('aria-pressed',String(expanded));
+ control.textContent=expanded?'↙':'⛶';
+ control.title=expanded?t('退出全屏','Exit full screen'):t('全屏对话','Full screen chat');
+ control.setAttribute('aria-label',control.title);
+}
+$('expandChat').onclick=()=>expandChat(!panel.classList.contains('expanded'));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&panel.classList.contains('expanded')&&!document.querySelector('dialog[open]'))expandChat(false);
+});
+window.addEventListener('hashchange',()=>{if(panel.hidden)expandChat(false)});
+window.addEventListener('parleo-language',()=>expandChat(panel.classList.contains('expanded')));
+expandChat(false);
 function draw(){
  const c=current(),s=c?.scope||textbook.current();
  $('scope').replaceChildren(new Option(t('本课','Lesson'),''),...catalog.map(x=>new Option(label(x),positionKey(x))));
@@ -620,7 +636,10 @@ function draw(){
  else thread.scrollTop=thread.scrollHeight;
 }
 $('fresh').onclick=()=>openThread(null);
-$('drawer').onclick=()=>$('rail').classList.toggle('shown');
+$('drawer').onclick=()=>{
+ if(panel.classList.contains('expanded')&&!matchMedia('(max-width:660px)').matches)expandChat(false);
+ else $('rail').classList.toggle('shown');
+};
 function selectedLessons(c){
  if(c?.selection)return catalog.filter(x=>c.selection.includes(positionKey(x)));
  const active=c?.scope||textbook.current();

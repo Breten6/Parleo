@@ -1,5 +1,5 @@
 #sections{grid-template-columns:repeat(5,minmax(0,1fr))}
-.desk{display:flex;position:relative;height:calc(100dvh - 194px);min-height:410px;background:white;border:1px solid #d9e2d9;border-radius:20px;overflow:hidden}
+.desk{display:flex;position:relative;flex:1;min-height:0;background:white;border:1px solid #d9e2d9;border-radius:20px;overflow:hidden}
 #rail{width:218px;flex-shrink:0;padding:14px;background:#ecf2eb;overflow:auto}
 #rail.shown{display:none}
 #rail button,.record{display:block;text-align:left;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
@@ -10,11 +10,11 @@
 #thread{overflow:auto;flex:1;padding:18px;scroll-padding:15px}
 .bubble{background:#dfefe4;padding:10px 16px;border-radius:16px 16px 3px 16px;margin:12px 0 16px auto;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
 .bodyText{white-space:pre-wrap;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
-#composer{padding:10px;border-top:1px solid #e2ebe2}
+#chatComposer{padding:10px;border-top:1px solid #e2ebe2}
 #ask{resize:none;display:block}
 #ideas{margin-bottom:8px}
-#composer .chatbar{padding:7px 0 0;border:none}
-#composer label{margin-right:auto}
+#chatComposer .chatbar{padding:7px 0 0;border:none}
+#chatComposer label{margin-right:auto}
 #ideas button,.actions button{font-size:13px;padding:5px 9px;min-height:34px}
 #ideas button,.cite{background:#eff6ef;border-color:transparent}
 #warning{color:#a33716}
@@ -29,8 +29,8 @@ dialog>button:first-child{float:right}
 #sections a{overflow-wrap:anywhere}
 #rail{display:none;position:absolute;inset:0 auto 0 0;width:78%;box-shadow:6px 0 18px #103d3022;z-index:2}
 #rail.shown{display:block}
-.desk{height:calc(100dvh - 175px)}
-#ideas{display:grid;grid-template-columns:1fr 1fr}
+
+
 #ideas button{padding:4px}
 #thread{padding:12px}
 }
@@ -44,8 +44,8 @@ dialog>button:first-child{float:right}
 #rail .active small{color:white}
 #rail small{display:block}
 #deleteThread,#deleteResult{color:#883914;margin-top:15px}
-#composer .chatbar{font-size:14px}
-#composer .chatbar button{padding:7px 10px}
+#chatComposer .chatbar{font-size:14px}
+#chatComposer .chatbar button{padding:7px 10px}
 .archive select{margin-bottom:8px}
 .archive .record{white-space:normal}
 #chat button{white-space:normal}
@@ -86,4 +86,66 @@ dialog>button:first-child{float:right}
 @media(max-width:420px){
  html[lang="en"] #sections{grid-template-columns:1.12fr 1.18fr 1.4fr 1fr .65fr}
  html[lang="en"] #sections a{font-size:clamp(10px,3vw,12px);padding-inline:0}
+}
+
+/* Give Chat the remaining viewport after the account and navigation rows. */
+main:has(>#chat:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(315px,1fr) auto;max-width:1680px;height:100dvh;min-height:540px;padding:8px clamp(8px,1.6vw,28px) 10px}
+main:has(>#chat:not([hidden]))>header{grid-area:1/1/2/3;margin-right:12px}
+main:has(>#chat:not([hidden])) #syncLearner{grid-area:1/3}
+main:has(>#chat:not([hidden])) #historySync{grid-area:2/3;align-self:center;text-align:right}
+main:has(>#chat:not([hidden])) #voiceUsage{grid-area:2/1/3/3}
+main:has(>#chat:not([hidden])) #sections,#chat,main:has(>#chat:not([hidden]))>small:not(#historySync){grid-column:1/-1}
+main:has(>#chat:not([hidden]))>small:not(#historySync){font-size:12px}
+main:has(>#chat:not([hidden])) #sections{margin:4px 0 10px}
+main:has(>#chat:not([hidden])) #sections a{padding-block:8px}
+main:has(>#chat:not([hidden])) header strong{font-size:29px}
+#chat{display:flex;flex:1;min-height:0;flex-direction:column}
+#chat .column{min-height:0}
+#chat .column>.chatbar{padding:7px 12px}
+#thread{min-height:0;font-size:16px;padding:16px clamp(12px,2vw,34px)}
+#chatComposer{padding:9px 14px 10px}
+#chat #ideas{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;margin-bottom:7px}
+#chat #ideas button{flex:none;white-space:nowrap;padding:5px 10px}
+#chat #ask{field-sizing:content;width:100%;font-size:17px;line-height:1.5;min-height:104px;max-height:30dvh;margin:0;padding:12px 14px;overflow-y:auto}
+#expandChat{font:22px/1 system-ui;padding:6px;min-width:42px}
+#chat.expanded{position:fixed;inset:0;padding:3px;z-index:20;background:#f4f5ef}
+#chat.expanded #rail{display:none}
+#chat.expanded .desk{border-radius:14px}
+@media(max-width:960px){
+ #rail{width:175px;padding:8px}
+ #chat #ask{min-height:86px;font-size:16px}
+ #chatComposer{padding:7px 9px}
+}
+@media(max-width:660px){
+ main:has(>#chat:not([hidden])){padding:4px 5px max(5px,env(safe-area-inset-bottom))}
+ main:has(>#chat:not([hidden])) header{gap:5px;grid-column:1/-1;margin:0}
+ main:has(>#chat:not([hidden])){grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto minmax(240px,1fr) auto}
+ main:has(>#chat:not([hidden])) #syncLearner{grid-area:2/1;padding:4px 8px;min-height:32px;font-size:13px}
+ main:has(>#chat:not([hidden])) #historySync{grid-area:2/2;font-size:12px}
+ main:has(>#chat:not([hidden])) #voiceUsage{grid-area:3/1/4/-1}
+ main:has(>#chat:not([hidden]))>small:not(#historySync){font-size:11px}
+ main:has(>#chat:not([hidden])) header :is(button,select){min-height:34px;padding:5px 7px;font-size:13px}
+ main:has(>#chat:not([hidden])) header strong{font-size:25px}
+ #chat .column>.chatbar{padding:5px;gap:4px}
+ #chat .column>.chatbar button{padding:6px 9px;min-height:38px}
+ #chat #chooseScope{white-space:nowrap}
+ #chat #ideas{scrollbar-width:none}
+ #thread{padding:10px}
+ #chat.expanded #rail.shown{display:block;width:78%}
+ #rail{width:78%}
+}
+@media(max-height:650px){
+ #chat #ideas{display:none}
+}
+@media(min-width:961px){
+ #chatComposer{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+ #chatComposer #ideas,#chatComposer #warning{grid-column:1/-1}
+ #chatComposer .chatbar{flex-direction:column;align-items:stretch;justify-content:space-between;flex-wrap:nowrap;padding:0}
+ #chatComposer label{margin:auto 0}
+}
+@media(max-width:660px){
+ #chat #ask{min-height:96px}
+}
+@media(max-height:650px){
+ #chat #ask{min-height:64px}
 }
