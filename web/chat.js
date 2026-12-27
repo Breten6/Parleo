@@ -27,7 +27,18 @@ function update(fn){
 try{load()}catch{warn(msg('storageFail'))}
 const label=s=>s?'U'+s.unit+' · L'+s.number+' '+(s.title||''):'';
 const scopeOf=s=>s&&({unit:s.unit,number:s.number,volume:s.volume,title:s.title});
-async function api(path,data,signal){
+// The local tutor accepts one generation at a time across both composers.
+let tutorQueue=Promise.resolve();
+function api(path,data,signal){
+ if(path!=='/tutor/reply')return requestJSON(path,data,signal);
+ const task=tutorQueue.then(()=>{
+  signal?.throwIfAborted();
+  return requestJSON(path,data,signal);
+ });
+ tutorQueue=task.catch(()=>{});
+ return task;
+}
+async function requestJSON(path,data,signal){
  const service=path.split('/')[1];
  const res=await fetch(path,{headers:{'X-Parleo':service,...(data&&service!=='slides'?{'Content-Type':'application/json'}:{})},
   method:data?'POST':'GET',body:service==='slides'?data:JSON.stringify(data),signal});
@@ -163,6 +174,7 @@ async function solve(m,signal,last){
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};
  const turns=recentTurns(history,db.results,m.parent);
  const followup=columnFollowup(q,history,db.results,m.parent);
+ if(m.quote)return api('/tutor/reply',{kind:'chat',detailed:true,language,prompt:q,context:m.quote,turns},signal);
  const rows=(m.scopes||[scope]).filter(Boolean).map(x=>catalog.find(y=>positionKey(y)===positionKey(x))).filter(Boolean);
  const terms=[...new Set(rows.flatMap(x=>x.terms))];
  const material=rows.map(x=>label(x)+' · '+x.terms.join(', ')).join('\n');
@@ -173,7 +185,7 @@ async function solve(m,signal,last){
  if(type==='course'&&rows.length&&!locator(q)&&!followup&&
     (rows.length>1||/单词表|词表|词汇表|word list|vocabulary list/i.test(q))){
   if(/词表|单词表|词汇表|word list|vocabulary list/i.test(q)||m.only)return {text:material,cardTerms:terms,sources:[]};
-  return api('/tutor/reply',{kind:'chat',language,prompt:q,context:material,turns},signal);
+  return api('/tutor/reply',{kind:'chat',detailed:true,language,prompt:q,context:material,turns},signal);
  }
  const query=m.workbookQuery||followup||q;
  if(type==='glossary'){
@@ -235,7 +247,7 @@ async function solve(m,signal,last){
   }while(result.status==='continue');
   return {...result,topic,original:true,sources:refs};
  }
- return api('/tutor/reply',{kind:type,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:material,turns},signal);
+ return api('/tutor/reply',{kind:type,detailed:true,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:material,turns},signal);
 }
 function checkpoint(m,draft,signal){
  signal.throwIfAborted();
@@ -247,7 +259,7 @@ function checkpoint(m,draft,signal){
  draw();
 }
 function cancel(){
- if(job?.prompt&&!$('ask').value)$('ask').value=job.prompt;
+ if(job?.prompt&&!$('ask').value){$('ask').value=job.prompt;if(job.quote&&!quote)setQuote(job.quote)}
  job?.abort();job=null;draw();
 }
 function submit(retry,chosen,version){
@@ -255,9 +267,9 @@ function submit(retry,chosen,version){
  if(!catalog.length&&!editingReady){ready.then(()=>submit(retry,chosen,version));return}
  const c=current(),threadId=c?.id||id();
  const picked=selectedLessons(c);
- const independent=c?.selection?.length===0||freeTopic($('ask').value);
+ const independent=!!quote||c?.selection?.length===0||freeTopic($('ask').value);
  const pending=c?.messages.at(-1);
- if(!retry&&!version&&pending&&!pending.answer&&!pending.resultId&&pending.prompt===$('ask').value.trim())retry=pending;
+ if(!quote&&!retry&&!version&&pending&&!pending.answer&&!pending.resultId&&pending.prompt===$('ask').value.trim())retry=pending;
  const q=retry?.prompt||$('ask').value.trim();
  const prev=retry?c?.messages.find(x=>x.id===retry.parent):c?.messages.slice().reverse().find(x=>x.resultId||x.answer);
  const history=c&&{...c,messages:c.messages.slice(c.contextStart||0)};
@@ -276,7 +288,7 @@ function submit(retry,chosen,version){
  const units=new Set(picked.map(x=>x.unit));
  const range=shorthand&&units.size===1?'U'+picked[0].unit+' '+q:q;
  const requested=!imported&&!c?.role&&!independent?requestedLessons(range,catalog):null;
- const importing=!retry&&!imported&&!c?.role&&bankRequest(q);
+ const importing=!quote&&!retry&&!imported&&!c?.role&&bankRequest(q);
  if(!retry&&requested?.length===0){warn(t('请检查单元和课号。','Check the unit and lesson numbers.'));return}
  if(importing){
   if(independent||shorthand&&!requested||!(requested||picked).length||locator(q)){
@@ -291,6 +303,7 @@ function submit(retry,chosen,version){
   ?'Workbook P'+priorPage.printed+' '+(exerciseNumbers(q).length?q:last.prompt+' '+q):null;
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
+ if(quote&&!retry)type='chat';
  const generation=['article','dialogue'].includes(type);
  const word=retry?.word||extractFrench(q,last);
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
@@ -320,7 +333,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,glossaryId:glossary?.id,threadId,prompt:q,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,glossaryId:glossary?.id,threadId,prompt:q,quote,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
   word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -333,7 +346,8 @@ function submit(retry,chosen,version){
   if(requested&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
  }))return;
  const ctrl=job=new AbortController();
- ctrl.prompt=q;
+ ctrl.prompt=q;ctrl.quote=m.quote;
+ if(!retry)setQuote('');
  if($('ask').value.trim()===q){$('ask').value='';imported=false}
  warn('');draw();
  solve(m,ctrl.signal,last).then(answer=>{
@@ -369,7 +383,7 @@ function submit(retry,chosen,version){
   }
  }).catch(e=>{
   if(job!==ctrl)return;
-  if(!$('ask').value)$('ask').value=q;
+  if(!$('ask').value){$('ask').value=q;if(m.quote&&!quote)setQuote(m.quote)}
   warn(e.message==='429'?t('模型忙，请重试。','Model busy. Retry.'):e.message==='storage'?msg('storageFail'):t('暂未完成，请检查输入或重试。','Incomplete. Check input or retry.'));
  }).finally(()=>{if(job===ctrl){job=null;draw()}});
 }
@@ -454,6 +468,7 @@ function renderResult(r,inside){
    link.target='_blank';link.rel='noopener';bar.append(link);
   }
  }
+ if(content(r))bar.append(...quoteActions(content(r)));
  bar.append(button(t('复制','Copy'),()=>navigator.clipboard.writeText(content(r))));
  if(inside&&r.original)bar.append(button(t('重新生成','Regenerate'),()=>{
   if(job)return;
@@ -507,7 +522,7 @@ function removeThread(){
   for(const r of Object.values(d.results))if(r.threadId===c.id){delete r.threadId;delete r.messageId}
   d.active=null;
  })){
-  $('ask').value='';imported=false;draw();
+  setQuote('');$('ask').value='';imported=false;draw();
  }
 }
 function archive(result,latest=false){
@@ -593,10 +608,143 @@ for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogue
  search.oninput=histories[key]=refresh;
 }
 function openThread(key){
- cancel();if(!update(d=>{d.active=key}))return;
+ cancel();setQuote('');if(!update(d=>{d.active=key}))return;
  if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');imported=false;$('ask').value='';warn('');draw();
 }
 const list=el('div');$('rail').prepend(list);
+const quoteBox=el('div'),selectionBar=el('div'),side=el('aside');
+quoteBox.id='chatQuote';selectionBar.id='selectionBar';side.id='sideChat';
+$('ask').before(quoteBox);
+document.body.append(selectionBar,side);
+side.hidden=selectionBar.hidden=quoteBox.hidden=true;
+let quote='',sideThread,sideJob;
+const sideHeader=el('div'),sideTitle=el('strong'),sideQuote=el('blockquote'),sideLog=el('div'),sideAsk=el('textarea'),sideStatus=el('small'),sideButtons=el('div');
+sideLog.id='sideLog';sideLog.setAttribute('aria-live','polite');
+sideAsk.id='sideAsk';sideAsk.rows=2;sideAsk.maxLength=6000;
+const sideClose=button('×',closeSide),sideSend=button('',sendSide),sideAdd=button('',()=>attach(sideThread.quote));
+sideSend.id='sideSend';sideSend.className='primary';
+const sideDelete=button('',()=>{
+ if(!confirm(t('删除这条侧边对话？','Delete this side chat?')))return;
+ if(update(d=>{d.threads=d.threads.filter(x=>x.id!==sideThread.id)})){
+  closeSide();sideThread=null;sideAsk.value='';drawRail();
+ }
+});
+sideHeader.append(sideTitle,sideDelete,sideClose);sideButtons.append(sideAdd,sideSend);
+side.append(sideHeader,sideQuote,sideLog,sideStatus,sideAsk,sideButtons);
+function sideLabels(){
+ sideDelete.hidden=!sideThread?.messages.length;
+ sideDelete.textContent=t('删除','Delete');
+ sideTitle.textContent=t('侧边对话','Side Chat');
+ sideAsk.placeholder=t('针对选文提问…','Ask about the selection…');
+ sideClose.setAttribute('aria-label',t('关闭侧边对话','Close side chat'));
+ sideSend.textContent=sideJob?t('停止','Stop'):t('发送','Send');
+ sideAdd.textContent=t('添加到主对话','Add to Chat');
+}
+function setQuote(text){
+ quote=text;quoteBox.hidden=!text;
+ const remove=button('×',()=>setQuote(''));
+ remove.setAttribute('aria-label',t('移除引用','Remove quote'));
+ quoteBox.replaceChildren(el('blockquote',text),remove);
+}
+function attach(text){
+ const next=[quote,text].filter(Boolean).join('\n\n');
+ if(next.length>12000){alert(t('引用最长 12000 字符。','Quotes can contain up to 12,000 characters.'));return}
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(!side.hidden)closeSide();
+ location.hash='chat';showPanel();setQuote(next);$('ask').focus();
+}
+function closeSide(){
+ sideJob?.abort();sideJob=null;side.hidden=true;
+ document.body.classList.remove('sideOpen');
+}
+function paintSide(){
+ sideLabels();
+ sideQuote.textContent=sideThread.quote;
+ sideLog.replaceChildren();
+ for(const m of sideThread.messages){
+  sideLog.append(el('div',m.prompt,'bubble'),formatted(m.answer.text));
+ }
+ sideLog.scrollTop=sideLog.scrollHeight;
+}
+function openSide(text,existing){
+ if(text.length>12000){alert(t('请选择较短的段落。','Select a shorter passage.'));return}
+ if(sideThread&&sideThread.id!==existing?.id&&(sideAsk.value.trim()||sideJob)&&
+    !confirm(t('放弃侧边对话中未发送的问题或正在生成的回复？','Discard the side draft or pending reply?')))return;
+ closeSide();
+ $('rail').classList.remove('shown');
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ if(existing?.id!==sideThread?.id||!existing)sideAsk.value='';
+ sideThread=existing||{id:id(),started:Date.now(),side:true,quote:text,selection:[],messages:[]};
+ sideStatus.textContent='';side.hidden=false;document.body.classList.add('sideOpen');
+ paintSide();sideAsk.focus();
+}
+async function sendSide(){
+ if(sideJob){sideJob.abort();sideJob=null;sideStatus.textContent='';sideLabels();return}
+ const prompt=sideAsk.value.trim();
+ if(!prompt)return;
+ const ctrl=sideJob=new AbortController(),th=sideThread;
+ const parent=th.messages.at(-1)?.id,language=replyLanguage(prompt,locale);
+ sideLabels();sideStatus.textContent=t('Qwen 正在回答…','Qwen is answering…');
+ try{
+  const answer=await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,
+   turns:recentTurns(th,{},parent)},ctrl.signal);
+  if(ctrl.signal.aborted)return;
+  const message={id:id(),threadId:th.id,parent,prompt,answer,type:'chat',replyLanguage:language};
+  if(!update(d=>{
+   let stored=d.threads.find(x=>x.id===th.id);
+   if(!stored){if(parent)return false;stored={...th,messages:[]};d.threads.unshift(stored)}
+   stored.messages.push(message);
+  }))throw Error('storage');
+  sideThread=db.threads.find(x=>x.id===th.id);
+  if(sideAsk.value.trim()===prompt)sideAsk.value='';
+  sideStatus.textContent='';paintSide();drawRail();
+ }catch(e){
+  if(!ctrl.signal.aborted)sideStatus.textContent=e.message==='storage'?msg('storageFail'):
+    e.message==='429'?t('模型忙，请稍后重试。','Model busy. Try again shortly.'):t('未能完成，请重试。','Unable to answer. Try again.');
+ }finally{if(sideJob===ctrl){sideJob=null;sideLabels()}}
+}
+sideAsk.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!sideJob)sendSide()}
+};
+window.addEventListener('parleo-language',sideLabels);
+function quoteActions(text){
+ const act=fn=>()=>{selectionBar.hidden=true;getSelection().removeAllRanges();fn(text)};
+ return [button(t('添加到主对话','Add to Chat'),act(attach)),button(t('侧边提问','Ask in Side Chat'),act(openSide))];
+}
+selectionBar.onpointerdown=e=>e.preventDefault();
+document.addEventListener('selectionchange',()=>{
+ const selection=getSelection();
+ selectionBar.hidden=true;
+ if(!selection.rangeCount||selection.isCollapsed)return;
+ const range=selection.getRangeAt(0);
+ const parent=range.commonAncestorContainer;
+ const host=(parent.nodeType===1?parent:parent.parentElement)?.closest('#thread,#lines,#excerpt,#bookNotes,#chapterTerms,#bankRows,.wordExample,#sideLog,dialog,#draftView');
+ if(!host||host.closest('#selectionBar'))return;
+ const text=selection.toString().trim();
+ if(!text)return;
+ const rect=range.getBoundingClientRect();
+ (host.closest('dialog[open]')||document.body).append(selectionBar);
+ selectionBar.replaceChildren(...quoteActions(text));selectionBar.hidden=false;
+ const w=selectionBar.offsetWidth,h=selectionBar.offsetHeight;
+ selectionBar.style.left=Math.max(4,Math.min(innerWidth-w-4,rect.left))+'px';
+ selectionBar.style.top=Math.max(4,rect.top>h+8?rect.top-h-6:Math.min(innerHeight-h-4,rect.bottom+6))+'px';
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ if(!selectionBar.hidden){selectionBar.hidden=true;e.stopImmediatePropagation()}
+ else if(!side.hidden){closeSide();e.stopImmediatePropagation()}
+},true);
+
+function drawRail(){
+ const c=current();
+ list.replaceChildren(button('×',()=>$('rail').classList.toggle('shown')),button('＋ '+$('fresh').title,()=>openThread(null)),...db.threads.map(x=>{
+  const b=button((x.side?'↗ ':'')+(x.messages[0]?.prompt.slice(0,32)||t('新对话','New chat')),
+   ()=>x.side?openSide(x.quote,x):openThread(x.id));
+  if(x.messages.some(m=>m.draft))b.append(el('small',t('草稿','Draft')));
+  if(x===c)b.className='active';return b;
+ }));
+ if(c){const del=button(t('删除对话','Delete conversation'),removeThread);del.id='deleteThread';list.append(del)}
+}
 function expandChat(expanded){
  panel.classList.toggle('expanded',expanded);
  $('rail').classList.remove('shown');
@@ -630,16 +778,11 @@ function draw(){
  $('ask').placeholder=t('问法语问题，或粘贴作业截图…','Ask in French or paste a screenshot…');
  $('scope').setAttribute('aria-label',t('对话课次','Chat lesson'));
  $('fresh').title=t('新对话','New chat');$('drawer').title=t('对话列表','Conversations');
- list.replaceChildren(button('×',()=>$('rail').classList.toggle('shown')),button('＋ '+$('fresh').title,()=>openThread(null)),...db.threads.map(x=>{
-  const b=button(x.messages[0]?.prompt.slice(0,32)||t('新对话','New chat'),()=>openThread(x.id));
-  if(x.messages.some(m=>m.draft))b.append(el('small',t('草稿','Draft')));
-  if(x===c)b.className='active';return b;
- }));
- if(c){const del=button(t('删除对话','Delete conversation'),removeThread);del.id='deleteThread';list.append(del)}
+ drawRail();
  const thread=$('thread');thread.replaceChildren();
  if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
  for(const m of c?.messages||[]){
-  const row=el('div');row.id='msg-'+m.id;row.append(el('div',m.prompt,'bubble'));
+  const row=el('div');row.id='msg-'+m.id;if(m.quote)row.append(el('blockquote',m.quote));row.append(el('div',m.prompt,'bubble'));
   const r=db.results[m.resultId]||m.answer;
   if(r)row.append(renderResult(r,true));
   else if(job&&m===c.messages.at(-1))row.append(el('p','Qwen … '+(m.draft?.metrics.total||'')));

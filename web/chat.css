@@ -149,3 +149,23 @@ main:has(>#chat:not([hidden])) header strong{font-size:29px}
 @media(max-height:650px){
  #chat #ask{min-height:64px}
 }
+#selectionBar{position:fixed;z-index:120;display:flex;gap:4px;background:#153e35;border-radius:13px;padding:4px;box-shadow:0 6px 26px #143d3540;max-width:calc(100vw - 8px)}
+#selectionBar button{color:white;background:transparent;border:0;padding:6px 10px;font-size:14px;min-height:36px}
+#selectionBar button:hover{background:#346258}
+#chatQuote,#sideChat>div:first-child,#sideChat>div:last-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#chatQuote{grid-column:1/-1;margin-bottom:6px}
+#thread blockquote,#chatQuote blockquote,#sideChat blockquote{white-space:pre-wrap;overflow:auto;line-height:1.5;border-left:3px solid #478166;background:#eff5ed;padding:8px 12px;margin:0;max-height:100px;overflow-wrap:anywhere}
+#chatQuote blockquote{max-height:64px;flex:1}
+#sideChat{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:white;z-index:30;display:flex;flex-direction:column;gap:10px;box-shadow:-6px 0 25px #1844351a;padding:16px;border-left:1px solid #c9dbd2}
+#sideChat strong{font:600 20px system-ui;letter-spacing:normal}
+#sideLog{flex:1;overflow:auto;min-height:0;font-size:16px;overscroll-behavior:contain}
+#sideAsk{margin:0;max-height:26dvh;field-sizing:content}
+#sideChat small:empty{display:none}
+@media(min-width:1100px){
+ body.sideOpen{padding-right:420px}
+ body.sideOpen #chat.expanded{right:420px}
+}
+@media(max-width:600px){
+ #sideChat{top:auto;height:80dvh;border-radius:22px 22px 0 0;padding:14px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -12px 40px #123e3540}
+}
+#sideChat strong{margin-right:auto}

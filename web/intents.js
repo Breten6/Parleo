@@ -56,7 +56,7 @@ function recentTurns(thread,results,parent){
   const m=thread.messages[i],answer=results[m.resultId]||m.answer;
   if(!answer)continue;
   const text=answer.text||answer.lines?.map(row=>row.join(' ')).join('\n');
-  if(text)turns.unshift({question:m.prompt.slice(0,600),answer:text.slice(0,turns.length?900:2400)});
+  if(text)turns.unshift({question:(m.prompt.slice(0,450)+(m.quote?'\nQuote: '+m.quote.slice(0,140):'')).slice(0,600),answer:text.slice(0,turns.length?900:2400)});
  }
  return turns;
 }

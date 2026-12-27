@@ -205,3 +205,10 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 ## Workbook exercise lookup
 - Explicit workbook print/PDF pages resolve independently of the active lesson. With textbook context enabled, ask for workbook P7 exercises 1 and 2, then request answers. Verified P7 exercises 1–4 against PDF 10 and the answer key on printed page 212. Local data lives in private/p0/layout/workbook/10.json outside Git. Other pages fall back to page OCR and the original page when the reference viewer is installed.
 - Passed 68 Python tests, node tests/grounding.test.cjs and isolated Chrome workbook.browser.cjs and context.browser.cjs. Workbook test used the local private edition, L1 selection and disabled tutor inference. Next: review more exercise layouts. No physical phone test.
+
+## Selection and side conversations
+
+- Done: select text in Chat or supported study views to quote it in the main composer or ask in an independent conversation. Reopen saved side threads with the arrow in history. Both composers queue local requests on the same page.
+- Decision: use detailed explanations for ordinary tutor questions unless brevity is requested. Use a reviewed address contrast for the recurring ton/ta error. Keep the model outside trusted textbook retrieval.
+- Verified: .venv/bin/python -m unittest discover -s tests (70 passed), node tests/grounding.test.cjs and node tests/intents.test.cjs passed. Chrome side.browser.cjs (mock replies including queue cancellation), context.browser.cjs, workbook.browser.cjs and chat_space.browser.cjs passed with disposable accounts. Live local Qwen ran in Chrome with bon et bien selected and a Chinese comparison question. The small model still occasionally mixes languages or repeats a translation. Exact trailing translation duplicates are now stripped.
+- Next: test physical mobile selection and cross-device continuity. Reproduce by selecting part of an answer, asking twice in Side Chat, reopening via history and adding the excerpt to a main draft. Separate tabs can still compete for the model.
