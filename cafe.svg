@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 290">
+<defs>
+<pattern id="awning" width="60" height="70" patternUnits="userSpaceOnUse"><path fill="#fff6dc" d="M0 0h60v70H0z"/><path fill="#b74532" d="M0 0h30v70H0z"/></pattern>
+<g id="tree"><path stroke="#6e5239" stroke-width="6" d="M0 0v-94"/><ellipse cy="-101" rx="28" ry="55" fill="#617b4c"/><path fill="#315944" d="M0-156Q57-58-9-48Q19-78 0-156"/><path fill="#b8583a" d="M-24-36H24L16 0H-16z"/></g>
+<g id="chair" stroke="#753f2e" stroke-width="4" fill="none"><path d="M0 0l-15-59q-2-14 18-14h8L25 0M-6-29H30L5 0"/><path stroke="#ce8240" stroke-width="12" d="M-12-55H12"/></g>
+</defs>
+<circle cx="240" cy="174" r="165" fill="#edcc91"/>
+<path d="M132 290V23H445V290" fill="#efd7ab"/>
+<path d="M134 35H445V274H134z" fill="#204e43"/>
+<path d="M148 114H302V252H148zM326 114H425V252H326z" fill="#89a79a" stroke="#d4ab62" stroke-width="5"/>
+<path fill="#3f6a5c" d="M148 244V133l154 111M326 244V136l99 108"/>
+<path stroke="#214b40" stroke-width="7" d="M147 147H426M200 114V256M250 114V256M375 114V256"/>
+<text x="289" y="65" text-anchor="middle" font-family="Georgia" font-size="21" letter-spacing="5" fill="#fff4d6">CAFÉ PARLÉO</text>
+<path d="M134 74H445L474 120V129H104V120z" fill="url(#awning)"/>
+<path d="M104 129H474" stroke="#843626" stroke-width="3"/>
+<path d="M12 271H500" stroke="#a89270" stroke-width="3"/>
+<use href="#tree" x="92" y="270"/><use href="#tree" x="467" y="270"/>
+<use href="#chair" x="146" y="270"/><use href="#chair" transform="translate(314 270) scale(-1 1)"/>
+<path d="M230 213V268M209 268H251" stroke="#413e31" stroke-width="6"/>
+<rect x="182" y="208" width="96" height="8" rx="4" fill="#fff1d4"/>
+<path d="M210 193H235Q235 209 222 208Q211 208 210 193M235 195Q247 194 235 203" fill="white"/>
+<path d="M221 188q-8-8 0-16" stroke="#fff" fill="none" stroke-width="2"/>
+<path d="M19 68q10-3 18 5q3-12 15-12M56 36q9-1 13 5q6-8 14-7" fill="none" stroke="#224839" stroke-width="3"/>
+</svg>
