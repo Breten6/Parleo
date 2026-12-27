@@ -10,6 +10,8 @@ Require a matching French form, usable license, provenance and any necessary sen
 
 ## Local reader and player
 
+New browser profiles default to synthetic speech with Google Chirp 3 HD Aoede (fr-FR). Explicit voice and Forvo choices persist locally per profile. Selecting Forvo never triggers automatic synthesis. The existing consent, quota and recording cache apply to Google playback including archived words.
+
 Thomas on macOS produces local WAV speech. Reader rates are 100, 120 and 145. The listening app requests 120 and supports browser playback rates of 0.75, 0.9 and 1. eSpeak NG runs in a subprocess for reference IPA. Ollama generates Chinese translations locally. Vision OCR accepts PNG or JPEG up to 12 MB and 32 megapixels. When OCR fails, type or paste text.
 
 Saved stories and partial drafts expose a player. A click requests the current line. Thomas prefetches the next line. A failed line can be retried or skipped. Pause interrupts a gap, and generation counters discard stale callbacks. Changing articles releases temporary URLs. Translation is visual only. Test screen locking and background playback on real hardware before relying on them.

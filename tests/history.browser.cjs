@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const story={topic:'Old lesson',lines:[['Une jolie maison au bord de la mer.','房子'],['Le soleil brille dans le ciel.','太阳']],metrics:{total:14,hits:0,coverage:0,known_forms:[],unknown_forms:[],missing_targets:[]},status:'ready'};
  await p.route('**/listening',r=>{calls++;return r.fulfill({json:story})});
  await p.goto('http://127.0.0.1:8765/#listen');
+ await p.evaluate(()=>voices.select('Thomas'));
  await p.evaluate(x=>save('lastStory',x),story);await p.reload();
  await p.click('#restoreStory');await p.selectOption('#repeat','2');await p.check('#loop');
  await p.click('#next');await p.waitForFunction(()=>mode==='playing'&&audio.currentTime>0.35);

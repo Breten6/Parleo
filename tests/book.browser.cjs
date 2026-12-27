@@ -30,6 +30,7 @@ const assert=require('node:assert/strict');
   await p.selectOption('#chapterScope','fresh');
   assert.equal(await p.innerText('#chapterTerms'),'lait');
   await p.click('a[href="#read"]');
+  await p.selectOption('#readerMode','forvo');
   await p.fill('#sourceText','Mon brouillon');
   await p.click('a[href="#textbook"]');
   await p.click('#chapterTerms button');

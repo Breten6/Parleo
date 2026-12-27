@@ -396,16 +396,33 @@ function jumpBack(r){
  openThread(th.id);location.hash='chat';modal.close();
  requestAnimationFrame(()=>$('msg-'+r.messageId)?.scrollIntoView({block:'center'}));
 }
-function localPlayback(box,r){
- const audio=el('audio');audio.controls=true;audio.hidden=true;
- box.append(button(t('本机朗读','Play locally'),async()=>{
+function wordPlayback(box,r){
+ const audio=el('audio'),status=el('small');
+ audio.controls=true;audio.hidden=true;
+ let controller;
+ const play=button(t('朗读','Play'),async()=>{
+  controller?.abort();
+  controller=new AbortController();
+  const {signal}=controller;
+  audio.pause();
+  clearText(status);
   try{
-   const res=await fetch('/reader/speech',{method:'POST',headers:{'X-Parleo':'reader','Content-Type':'application/json'},body:JSON.stringify({text:r.word,voice:'Thomas'})});
+   const res=await voices.speech({text:r.word},status,signal);
+   if(!res)return;
+   if(res.headers.get('X-Parleo-Speech')==='limit'){localText(status,'cloudLimit');return}
    if(!res.ok)throw Error();
+   const data=await res.blob();
+   signal.throwIfAborted();
    if(audio.src)URL.revokeObjectURL(audio.src);
-   audio.src=URL.createObjectURL(await res.blob());audio.hidden=false;await audio.play();
-  }catch{box.append(el('small',msg('speechFail')))}
- }),audio);
+   audio.src=URL.createObjectURL(data);audio.hidden=false;
+   await audio.play().catch(()=>localText(status,'tapAudio'));
+  }catch{if(!signal.aborted)localText(status,voices.cloud?'cloudFail':'speechFail')}
+ });
+ modal.addEventListener('close',()=>{
+  controller?.abort();audio.pause();
+  if(audio.src)URL.revokeObjectURL(audio.src);
+ },{once:true});
+ box.append(play,audio,status);
 }
 const legacyIpa=new Map();
 let ipaQueue=Promise.resolve();
@@ -447,7 +464,7 @@ function renderResult(r,inside){
   answers.append(el('summary',t('参考答案与讲解','Answers and explanations')+(page?' · '+t('答案册第 '+page+' 页','Answer key p. '+page):'')),formatted(r.solutions));
   box.append(answers);
  }
- if(r.word&&r.type!=='save')localPlayback(box,r);
+ if(r.word&&r.type!=='save')wordPlayback(box,r);
  if(r.type==='save')box.append(el('small',t('已执行存词','Word saved at that time')));
  if(r.status==='needs_revision'){
   const m=r.metrics,missing=m.missing_targets||[];

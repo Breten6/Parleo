@@ -106,7 +106,8 @@
     localText($('readNow'),human?'forvoAction':'readNow');
     localText($('readOutput').lastElementChild,human?'forvoCredit':voices.cloud?'googleCredit':'readCredit');
   }
-  mode.onchange=refreshMode;
+  mode.value=read('readerSource')==='forvo'?'forvo':'thomas';
+  mode.onchange=()=>{refreshMode();save('readerSource',mode.value)};
   window.addEventListener('parleo-voice',refreshMode);
   refreshMode();
 

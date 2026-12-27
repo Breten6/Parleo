@@ -18,7 +18,7 @@ Object.assign(messages,{
 });
 const voices=(()=>{
   const names=['Aoede','Charon','Kore','Puck'];
-  let current=read('voice')||'Thomas',ready=false,usage,version=0;
+  let current=read('voice')||'fr-FR-Chirp3-HD-Aoede',ready=false,usage,version=0;
   const meter=document.createElement('details'),summary=document.createElement('summary'),info=document.createElement('div');
   meter.id='voiceUsage';
   meter.style.cssText='font-size:13px;color:#245444;margin:6px 0;overflow-wrap:anywhere';

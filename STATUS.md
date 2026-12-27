@@ -252,3 +252,6 @@ All signed-in accounts can read course materials. The personal starting position
 
 ## Invitation handoff
 The owner can copy a link or code. Registration removes invisible whitespace and checks code format. Passed node tests/accounts.browser.cjs on disposable data and node tests/online.browser.cjs for live mobile prefill and anonymous isolation. No production invitation was redeemed by these checks. The original mismatched submission was not retained.
+
+## Default synthesis
+Use Google Chirp 3 HD Aoede (fr-FR) by default, respecting saved overrides. Archived words use the shared speech flow. Passed tests/default_voice.browser.cjs with tests/account_server.py (simulated speech, consent, cache and explicit choices) and eight tests via .venv/bin/python -m unittest tests.test_google_voice. No live synthesis or audio quality check.

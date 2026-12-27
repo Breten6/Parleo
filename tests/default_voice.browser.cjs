@@ -1,0 +1,47 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844}});
+  p.setDefaultTimeout(9000);
+  const errors=[],calls=[];
+  p.on('pageerror',e=>errors.push(e.message));
+  await p.route('**/reader/translation',r=>r.fulfill({json:{value:'Hello'}}));
+  await p.route('**/reader/speech',r=>{calls.push(r.request().postDataJSON());return r.continue()});
+  await p.goto('http://127.0.0.1:18766/#read');
+  await p.fill('[name=name]','owner');
+  await p.fill('[name=password]','disposable-test');
+  await p.click('form button');
+  await p.waitForSelector('#readVoice select:first-child');
+  const expected='fr-FR-Chirp3-HD-Aoede';
+  assert.equal(await p.evaluate(()=>voices.current),expected);
+  assert.equal(await p.inputValue('#storyVoice select:first-child'),'fr-FR');
+  assert.equal(await p.inputValue('#readerMode'),'thomas');
+  assert.equal(calls.length,0);
+  await p.fill('#sourceText','Bonjour');
+  p.once('dialog',d=>d.accept());
+  await p.click('#readNow');
+  await p.waitForSelector('#readAudio:not([hidden])');
+  assert.ok(calls.some(x=>x.cloud_consent&&x.daily));
+  assert.ok(calls.every(x=>x.voice===expected));
+  const before=calls.length;
+  const cached=p.waitForResponse(r=>r.url().endsWith('/reader/speech')&&r.headers()['x-parleo-speech']==='saved');
+  await p.click('#readNow');await cached;
+  assert.equal(calls.length,before+1);
+  await p.selectOption('#readVoice select:first-child','fr-CA');
+  await p.selectOption('#readerMode','forvo');
+  await p.reload();
+  assert.equal(await p.inputValue('#readerMode'),'forvo');
+  assert.equal(await p.evaluate(()=>voices.current),'fr-CA-Chirp3-HD-Aoede');
+  await p.click('#exampleRead');
+  await p.waitForSelector('#forvoLinks button');
+  assert.equal(calls.length,before+1);
+  await p.selectOption('#readerMode','thomas');
+  await p.selectOption('#readVoice select:first-child','Thomas');
+  await p.reload();
+  assert.equal(await p.evaluate(()=>voices.current),'Thomas');
+  assert.deepEqual(errors,[]);
+  console.log('PASS simulated Google default, daily consent, cache, explicit Canada, Forvo and Thomas');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

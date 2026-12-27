@@ -111,7 +111,7 @@
       requests.set(index,task);
       try{return await task;}finally{requests.delete(index);}
     }
-    loaded={data,original,controller,voice:voices.cloud?read('voice'):undefined,urls,sound,
+    loaded={data,original,controller,voice:voices.cloud?voices.current:undefined,urls,sound,
       lines:data.lines,title:data.topic,metrics:data.metrics};
     hidden=false;translated=false;
     activate(loaded);
