@@ -27,7 +27,34 @@ if(profile){
         const response=await fetch('/account/invite',{method:'POST',headers:{'X-Parleo':'account'}});
         if(!response.ok)throw Error();
         const {code}=await response.json();
-        prompt(locale==='en'?'Copy this single-use code. It expires in 24 hours.':'复制此邀请码，仅限注册一次，24 小时内有效。',code);
+        const en=locale==='en', dialog=document.createElement('dialog');
+        dialog.style.cssText='width:min(92vw,410px);border:0;border-radius:18px;padding:22px;color:#193f37';
+        const title=document.createElement('h3'), hint=document.createElement('p');
+        title.textContent=en?'One-time invitation':'一次性邀请';
+        hint.textContent=en?'Share privately with one person. Expires in 24 hours.':'请私发给一位朋友，24 小时内有效。';
+        dialog.append(title,hint);
+        const link=new URL('/',location.origin);
+        if(['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8765'){
+          link.href='https://parleo-practice.parleo.workers.dev/';
+        }
+        link.hash='invite='+code;
+        const status=document.createElement('p');
+        status.setAttribute('role','status');
+        for(const [value,label,id] of [[link.href,en?'Copy invitation link':'复制邀请链接','inviteLink'],[code,en?'Copy code':'复制邀请码','inviteCode']]){
+          const field=document.createElement('input');
+          field.readOnly=true;field.value=value;field.id=id;
+          field.setAttribute('aria-label',label);
+          field.style.cssText='width:100%;margin:12px 0 6px;font:15px monospace';
+          field.onclick=()=>field.select();
+          dialog.append(field,button(label,async()=>{
+            field.select();
+            try{await navigator.clipboard.writeText(value);status.textContent=en?'Copied':'已复制'}
+            catch{status.textContent=en?'Selected. Copy manually.':'已选中，请手动复制。'}
+          }));
+        }
+        dialog.append(status,button(en?'Close':'关闭',()=>dialog.close()));
+        dialog.onclose=()=>dialog.remove();
+        document.body.append(dialog);dialog.showModal();
       }catch{alert(locale==='en'?'Could not create invitation.':'邀请码生成失败。')}
       finally{invite.disabled=false}
     });

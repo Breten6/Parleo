@@ -11,7 +11,7 @@ input,button{font:inherit;color:inherit;border-radius:10px;padding:11px;width:10
 <form><label>Username<input name="name" required pattern="[a-zA-Z0-9_\-]{3,32}" autocomplete="username" autocapitalize="none" maxlength="32"></label>
 <label>Password<input name="password" type="password" required minlength="10" maxlength="256" autocomplete="current-password"></label>
 <section hidden><p>Use 3–32 letters, numbers, underscores or hyphens and a password of at least 10 characters. Each code creates one account. All signed-in learners can access the shared textbooks.</p>
-<label>One-time invitation code<input name="invite" type="password" autocomplete="off" disabled></label></section>
+<label>One-time invitation code<input name="invite" type="text" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="24-character code or invitation link" disabled></label></section>
 <button>Sign in</button><output role="alert"></output></form></main>
 <script>
 const form=document.querySelector('form'),submit=form.querySelector('button'),notice=form.querySelector('output');
@@ -26,12 +26,33 @@ document.querySelectorAll('nav button').forEach((button,index,list)=>button.oncl
  form.elements.password.autocomplete=index?'new-password':'current-password';
  submit.textContent=index?'Register and sign in':'Sign in';
 });
+function cleanCode(value){
+ return value.trim().split('#invite=').pop().replace(/[\s\u200B-\u200D\uFEFF]/gu,'');
+}
+function applyInvite(){
+ if(!location.hash.startsWith('#invite='))return;
+ const code=cleanCode(location.hash);
+ history.replaceState(null,'',location.pathname);
+ document.querySelector('nav button:last-child').click();
+ form.elements.invite.value=code;
+}
+window.addEventListener('hashchange',applyInvite);
+applyInvite();
 form.onsubmit=async event=>{
- event.preventDefault();submit.disabled=true;notice.textContent='';
+ event.preventDefault();
+ if(mode==='register'){
+  const field=form.elements.invite;
+  field.value=cleanCode(field.value);
+  if(!/^[A-Za-z0-9_-]{24}$/.test(field.value)){
+   notice.textContent='Paste the full 24-character code or invitation link. Check uppercase and lowercase letters.';
+   field.focus();return;
+  }
+ }
+ submit.disabled=true;notice.textContent='';
  try{
   const response=await fetch('/account/'+mode,{method:'POST',headers:{'Content-Type':'application/json','X-Parleo':'account'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
   if(response.ok){localStorage.setItem('parleo.sessionChange',Date.now());location.reload();return}
-  notice.textContent=({401:mode==='login'?'Invalid username or password.':'Invalid, expired or already used invitation code.',409:'Username already taken.',429:'Try again in one minute.'})[response.status]||'Check your entries and try again.';
+  notice.textContent=({401:mode==='login'?'Invalid username or password.':'Code not accepted. Copy the latest link from the owner, or sign in if you already registered.',409:'Username already taken.',429:'Try again in one minute.'})[response.status]||'Check your entries and try again.';
  }catch{notice.textContent='Connection failed. Check your network.'}
  submit.disabled=false;
 };

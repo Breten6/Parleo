@@ -12,6 +12,13 @@ const url='https://parleo-practice.parleo.workers.dev/'
   assert.equal((await page.request.post(url+'account/invite',{headers:{Origin:url.slice(0,-1),'X-Parleo':'account'}})).status(),401)
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   await page.screenshot({path:'private/p0/screens/full-login.png'})
+  const testCode='Test1234'.repeat(3)
+  const guest=await browser.newPage({viewport:{width:375,height:812}})
+  await guest.goto(url+'#invite='+testCode)
+  assert.equal(await guest.isVisible('[name=invite]'),true)
+  assert.equal(await guest.inputValue('[name=invite]'),testCode)
+  assert.equal(guest.url(),url)
+  assert.equal(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
   for(const path of ['textbook/assets/student.pdf','textbook/one','tutor/catalog','tutor/passages/1/1','learner','reader/recordings','study/app.js']){
    const r=await page.request.get(url+path,{headers:{Range:'bytes=0-2','X-Profile':'personal'}})
    assert.equal(r.status(),401,path)

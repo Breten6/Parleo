@@ -249,3 +249,6 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 
 ## Shared course access
 All signed-in accounts can read course materials. The personal starting position is withheld from other learners. Invitation creation remains owner-only. Passed 73 tests with .venv/bin/python -m unittest discover -s tests and live anonymous checks with node tests/online.browser.cjs. Shared access was tested using disposable profiles and fixtures, not a real invited account.
+
+## Invitation handoff
+The owner can copy a link or code. Registration removes invisible whitespace and checks code format. Passed node tests/accounts.browser.cjs on disposable data and node tests/online.browser.cjs for live mobile prefill and anonymous isolation. No production invitation was redeemed by these checks. The original mismatched submission was not retained.

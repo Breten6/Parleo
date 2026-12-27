@@ -14,8 +14,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   let code;
   const login=async(p,name='owner')=>{
    if(name!=='owner'){
-    await p.click('nav button:last-child');
-    await p.fill('[name=invite]',code);
+    await p.goto(new URL('/#invite='+code,url).href);
+    await p.waitForSelector('[name=invite]');
+    assert.equal(await p.inputValue('[name=invite]'),code);
+    assert.ok(!p.url().includes(code));
+    await p.fill('[name=invite]',' '+code.slice(0,10)+'\u200b'+code.slice(10)+' ');
    }
    await p.fill('[name=name]',name);
    await p.fill('[name=password]','disposable-test');
@@ -40,10 +43,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await a.bringToFront();
   await a.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await a.waitForFunction(()=>bank.all().includes('salut')&&textbook.current().number==='5');
-  a.once('dialog',async d=>{code=d.defaultValue();await d.dismiss()});
+
   await a.click('#createInvite');
   await a.waitForFunction(()=>!document.querySelector('#createInvite').disabled);
-  assert.ok(code);
+  code=await a.inputValue('#inviteCode');
+  const link=await a.inputValue('#inviteLink');
+  assert.equal(code.length,24);
+  assert.equal(link,new URL('/#invite='+code,url).href);
+  await a.keyboard.press('Escape');
   await a.click('header button');
   await a.waitForSelector('[name=name]');
   assert.equal((await a.request.get(new URL('/learner',url).href)).status(),401);
