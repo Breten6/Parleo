@@ -83,7 +83,16 @@
     loaded=null;
   }
   window.openListening=prepare;
+  window.restoreListening=record=>{
+    last=record;labels();
+    if(!saved)prepare(last,false);
+  };
+  window.releaseResult=key=>{
+    if(loaded?.data.id===key)release();
+    if(last?.id===key){last=null;labels();report.replaceChildren();clearText(message)}
+  };
   function prepare(data,scroll=true,original=data){
+    storePlayback();
     release();
     const controller=new AbortController(),urls=[],requests=new Map();
     let choice;
@@ -108,6 +117,7 @@
       lines:data.lines,title:data.topic,metrics:data.metrics};
     hidden=false;translated=false;
     activate(loaded);
+    $('trimStory').hidden=['role','dialogue'].includes(data.type);
     $('localVoice').hidden=!voices.cloud;
     localText($('trimStory'),original===data?'trimStory':'originalStory');
     clearText($('trimInfo'));
@@ -141,7 +151,7 @@
     e.preventDefault();
     if(pending)return;
     const strict=$('storyLimits').value==='strict';
-    const data={topic:$('storyTopic').value.trim(),known:bank.mastered().join(' '),
+    const data={requestId:crypto.randomUUID(),scope:$('useChapter').checked?textbook.current():null,topic:$('storyTopic').value.trim(),known:bank.mastered().join(' '),
       practice:$('storyFocus').value,short:$('storySize').value==='short',
       extended:$('storySize').value==='extended',
       chapter:$('useChapter').checked?[...new Set([...window.currentLessonTerms,...window.chapterTermsSet])].join(', '):'',
@@ -157,12 +167,17 @@
     await generate(data);
   };
   async function publish(result,data){
-    last={...result,topic:data.topic};
-    try{save('lastStory',last);}catch{localText(message,'storyStorage');return;}
+    const record=window.learning.archive({...result,id:data.requestId,type:'article',title:data.topic,topic:data.topic,
+      prompt:data.topic,scope:data.scope||null,strict:data.coverage>0,
+      size:data.short?'short':data.extended?'extended':'long'},true);
+    if(!record){localText(message,'storyStorage');return}
+    last=record;
     labels();prepare(last);localText(message,'storyReady');
+    return true;
   }
   async function generate(data,previous=null){
     if(pending)return;
+    data.requestId??=crypto.randomUUID();
     pause=false;
     busy(true);report.replaceChildren();localText(message,'storyWait');
     $('pauseDraft').hidden=!data.extended;
@@ -211,9 +226,10 @@
         };
         return;
       }
-      if(data.extended){save('longDraft',null);saved=null;}
       preview(result);
-      await publish(result,data);
+      if(await publish(result,data)&&data.extended){
+        saved=null;save('longDraft',null);
+      }
     }catch{localText(message,result?.status==='continue'?'draftFail':'storyFailed');}
     finally{busy(false);$('pauseDraft').hidden=true;}
   }
@@ -222,12 +238,14 @@
     busy(true);
     try{
       showReport(last);
-      if(loaded?.lines===last.lines){
-        activate(loaded);$('player').scrollIntoView();
+      if(lesson===loaded&&loaded?.lines===last.lines){
+        $('player').scrollIntoView();
       }else await prepare(last);
     }finally{busy(false);}
   };
   $('forgetStory').onclick=()=>{
-    release();$('draftView').hidden=true;last=null;save('lastStory',null);labels();report.replaceChildren();clearText(message);
+    if(!window.learning.confirmRemoval(last))return;
+    if(last?.id&&!window.learning.removeResult(last))return;
+    if(!saved)$('draftView').hidden=true;last=null;save('lastStory',null);labels();report.replaceChildren();clearText(message);
   };
 })();

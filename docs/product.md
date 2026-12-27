@@ -9,6 +9,8 @@ Parléo helps an A1 French learner build toward NCLC 7 through short study sessi
 3. Generate an A1 story from a topic and required words. Standard practice targets 60–100 words and present tense. Strict practice checks 95% known tokens and at most three unfamiliar forms. A learner can add confirmed function words. Never infer mastery from exposure.
 4. Listen without mandatory questions. Use looping, hidden text, translation and repeat controls. A planned timed session could combine ten minutes of review, twenty minutes of stories and ten minutes of dialogue using measured audio durations.
 
+5. Use Chat for homework, course excerpts, translation, articles, dialogues and one-turn role-play. Check the selected lesson before submitting. Saved results reopen from their section histories. Changing the Chat lesson leaves study progress unchanged.
+
 ## Future work
 
 Support text and push-to-talk conversations about an article. Wait for submission and let learners edit uncertain transcripts. Ask a brief French question each turn. Offer simpler wording or Chinese help on request. Keep immediate and end-of-session correction separate. Retain the original, suggestion and reason with permission. For example, correct “Je joue le basket” to “Je joue au basket”. Avoid scoring transcription mistakes as grammar errors.

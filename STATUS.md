@@ -65,3 +65,10 @@ Retrieval commit 864eab9. Chat now supports bilingual starters, editable local O
 - Local Qwen returned a 73-word chapter article and a 74-word conversion. The conversion repeated narration, so the follow-up prompt now requests direct exchanges. An earlier 37-word response and a short free dialogue were below target. These are labelled unmet, never promoted to ready. A live role response failed validation. Retesting a constrained one-turn schema.
 - tests/long_live.py generated 1,004 words in ten sections. tests/long_player.browser.cjs passed with muted Thomas. Human listening quality was not assessed. Next, verify playback persistence, manual history and deletion. The initial pause test returned idle.
 - The live rerun passed tests/actions.browser.cjs with a 60-word free dialogue and a playable-format role transcript. Both browser fixture suites passed again.
+
+### P0-03 history checkpoint
+
+Chat commit 350d592. A shared browser-local record stores the content once. Section lists and conversation messages resolve its ID. Manual reading, listening and legacy story migration now feed the same archive.
+
+- Independent review found early draft cleanup, missing delete confirmation, lost playback time, drifting manual lesson scope and retry overwriting an unrelated input. Added regressions and fixed all five. Confirmed tests/history.browser.cjs, tests/actions.browser.cjs, tests/listening.browser.cjs and tests/recovery.browser.cjs in isolated Chrome. Verified denied storage, failed writes, resumable sections, concurrent reads and retained results without dangling backlinks. Muted playback passed a sentence-offset check.
+- Live chapter conversion now uses direct turns, but one sample missed the length target (55 words). Next, check generation quality, rerun all suites and review the complete branch.

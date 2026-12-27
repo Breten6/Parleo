@@ -40,3 +40,9 @@ Matching uses declared surface forms. Elision, contractions, hyphenation, ambigu
 A future database would separate learners, vocabulary, licensed recordings, versioned story snapshots, sessions and idempotent events. Store audio references with provenance and expiry. Isolate learners and deduplicate by event key. Planned turn and event endpoints must await user submission, support transcript correction and update learning records only after confirmed exercises. A candidate review rule schedules a missed item for the next day and extends the interval after two correct answers.
 
 Use SQL for exact matching. SQLite is a possible offline starting point and PostgreSQL a deployment option. Consider vector retrieval only after measuring a need for course search. Expose tested functions through MCP if needed. Flutter with just_audio, Docker Compose and CI are future options.
+
+## Chat and section history
+
+The browser selects a closed set of intents before calling a local adapter. Chat uses the existing reader, listening and slide routes. The tutor router provides the volume-one directory, private OCR evidence and local Qwen replies. Evidence is quoted locally. The browser constructs source buttons from retrieved records. No model output becomes a command, a link or a mastery change.
+
+One origin-local learning record stores threads, messages, resumable drafts, results keyed by operation ID and the latest manual listening ID. A retry reuses the operation ID and replaces the run token. Only the active run can publish. Section lists search and filter the same records. Conversation deletion unlinks retained results. Result deletion removes the message reference. Manual listening archives before discarding a long draft. Legacy stories migrate after the archive write succeeds. Local storage has finite quota. Clearing site data removes these records.

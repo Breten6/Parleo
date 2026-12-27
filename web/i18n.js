@@ -229,7 +229,8 @@ const messages = {
 };
 
 const languagePicker = document.getElementById('language');
-let locale = localStorage.getItem('parleo.language') === 'en' ? 'en' : 'zh-CN';
+let locale='zh-CN';
+try{if(localStorage.getItem('parleo.language')==='en')locale='en'}catch{}
 function msg(key,...args){
   return messages[key][locale==='en'?1:0].replace(/\{(\d+)\}/g,(_,i)=>args[i]);
 }
@@ -257,7 +258,7 @@ function applyLanguage(){
 }
 languagePicker.onchange=()=>{
   locale=languagePicker.value;
-  localStorage.setItem('parleo.language',locale);
+  try{localStorage.setItem('parleo.language',locale)}catch{}
   applyLanguage();
   window.dispatchEvent(new Event('parleo-language'));
 };

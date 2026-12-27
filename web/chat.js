@@ -193,6 +193,7 @@ function checkpoint(m,draft,signal){
  draw();
 }
 function cancel(){
+ if(job?.prompt&&!$('ask').value)$('ask').value=job.prompt;
  job?.abort();job=null;draw();
 }
 function submit(retry,chosen,version){
@@ -233,7 +234,9 @@ function submit(retry,chosen,version){
   if(m.scope||generation)th.scope=m.scope;
  }))return;
  const ctrl=job=new AbortController();
- $('ask').value='';imported=false;warn('');draw();
+ ctrl.prompt=q;
+ if($('ask').value.trim()===q){$('ask').value='';imported=false}
+ warn('');draw();
  solve(m,ctrl.signal,last).then(answer=>{
   if(job!==ctrl)return;
   const original=read('learning');
@@ -297,7 +300,17 @@ function renderResult(r,inside){
  bar.append(button(t('复制','Copy'),()=>navigator.clipboard.writeText(content(r))));
  if(inside&&r.original)bar.append(button(t('重新生成','Regenerate'),()=>{
   if(job)return;
-  $('ask').value=r.prompt;submit(null,r.size,(r.version||1)+1);
+  $('ask').value=r.prompt;
+  const versions=Object.values(db.results).filter(x=>x.prompt===r.prompt&&x.threadId===r.threadId);
+  submit(null,r.size,Math.max(...versions.map(x=>x.version||1))+1);
+ }));
+ if(inside&&r.id&&destination(r)!=='chat')bar.append(button(t('前往栏目','Open section'),()=>{
+  const key=destination(r);location.hash=key;showPanel();
+  const section=$(key).querySelector('.archive');section.open=true;
+  section.querySelector('input').value='';
+  const filter=section.querySelector('select');
+  if(filter)filter.value=key==='textbook'?positionKey(r.scope):'';
+  histories[key]();openResult(r);
  }));
  if(inside&&r.id)bar.append(button(t('打开记录','Open result'),()=>openResult(r)));
  if(destination(r)==='listen')bar.append(button(t('播放器','Player'),()=>{
@@ -308,14 +321,101 @@ function renderResult(r,inside){
  }
  box.append(bar);return box;
 }
-function openResult(r){popup(r.title,renderResult(r,false))}
+function removeResult(r){
+ if(!update(d=>{
+  if(!d.results[r.id])return false;
+  delete d.results[r.id];
+  if(d.latest===r.id)delete d.latest;
+  for(const th of d.threads)th.messages=th.messages.filter(m=>m.resultId!==r.id);
+ }))return false;
+ window.releaseResult?.(r.id);
+ modal.close();draw();return true;
+}
+function confirmRemoval(){
+ return confirm(t('从所有历史中删除此记录？已保存单词会保留。','Delete this result everywhere? Vocabulary entries remain.'));
+}
+function openResult(r){
+ const drop=button(t('删除记录','Delete result'),()=>{
+  if(confirmRemoval())removeResult(r);
+ });
+ drop.id='deleteResult';
+ popup(r.title,renderResult(r,false),drop);
+}
+function removeThread(){
+ const c=current();
+ if(!c||!confirm(t('删除对话和未完成的草稿？已保存的学习记录将保留，可在各栏目单独删除。','Delete this chat and drafts? Saved results remain in section history until deleted separately.')))return;
+ cancel();
+ if(update(d=>{
+  d.threads=d.threads.filter(x=>x.id!==c.id);
+  for(const r of Object.values(d.results))if(r.threadId===c.id){delete r.threadId;delete r.messageId}
+  d.active=null;
+ })){
+  $('ask').value='';imported=false;draw();
+ }
+}
+function archive(result,latest=false){
+ const key=result.id||id();
+ const record={origin:'Manual',created:Date.now(),sources:[],...result,id:key};
+ if(!update(d=>{
+  d.results[key]??=record;
+  if(latest)d.latest=key;
+ }))return null;
+ Object.values(histories).forEach(f=>f());
+ return db.results[key];
+}
+window.learning={
+ archive,removeResult,confirmRemoval,
+ progress(key,playback){
+  if(!key)return;
+  update(d=>{
+   if(!d.results[key])return false;
+   d.results[key].playback=playback;
+  });
+ }
+};
+function restore(){
+ const legacy=read('lastStory');
+ if(legacy?.lines?.length){
+  const saved=archive({...legacy,type:'article',id:'legacy-story',title:legacy.topic,prompt:legacy.topic},true);
+  if(saved)localStorage.removeItem('parleo.lastStory');
+ }
+ const latest=db.results[db.latest];
+ if(latest)window.restoreListening(latest);
+}
+window.addEventListener('storage',event=>{
+ if(event.key!=='parleo.learning')return;
+ const before=db;
+ load();
+ if(before.active!==db.active){job?.abort();job=null}
+ for(const key of Object.keys(before.results))if(!db.results[key])window.releaseResult(key);
+ if(modal.open)modal.close();
+ draw();
+});
+
 const histories={};
 for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogues'],['read','阅读历史','Reading history'],['library','查询历史','Lookup history'],['textbook','学习记录','Learning history'],['chat','作业历史','Homework history']]){
  const root=el('details','','archive'),head=el('summary'),search=el('input'),rows=el('div');
- root.append(head,search,rows);
+ const filter=el('select');
+ root.append(head,search);
+ if(['listen','textbook'].includes(key))root.append(filter);
+ root.append(rows);
+ filter.onchange=()=>refresh();
  if(key==='chat')$('rail').append(root);else $(key).prepend(root);
  const refresh=()=>{
+  const chosen=filter.value;
+  if(key==='textbook'){
+   const active=textbook.current();
+   const scopes=new Map(Object.values(db.results).filter(r=>r.scope).map(r=>[positionKey(r.scope),r.scope]));
+   filter.replaceChildren(new Option(t('当前课','Current lesson')+' · '+label(active&&catalog.find(x=>positionKey(x)===positionKey(active))),''),
+    new Option(t('全部课次','All lessons'),'*'),...[...scopes].map(([k,v])=>new Option(label(v),k)));
+  }else if(key==='listen')filter.replaceChildren(new Option(t('全部','All'),''),new Option(name('article'),'article'),new Option(name('dialogue'),'dialogue'));
+  if([...filter.options].some(x=>x.value===chosen))filter.value=chosen;
   const list=Object.values(db.results).filter(r=>destination(r)===key||key==='textbook'&&r.scope)
+   .filter(r=>{
+    if(key==='textbook')return filter.value==='*'||positionKey(r.scope)===(filter.value||(textbook.current()&&positionKey(textbook.current())));
+    if(key==='listen'&&filter.value)return (r.type==='role'?'dialogue':r.type)===filter.value;
+    return true;
+   })
    .filter(r=>[r.title,label(r.scope),content(r)].join(' ').toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>b.created-a.created);
   search.placeholder=t('搜索','Search');
   head.textContent=t(zh,en)+' · '+list.length;
@@ -347,6 +447,7 @@ function draw(){
   const b=button(x.messages[0]?.prompt.slice(0,32)||t('新对话','New chat'),()=>openThread(x.id));
   if(x===c)b.className='active';return b;
  }));
+ if(c){const del=button(t('删除对话','Delete conversation'),removeThread);del.id='deleteThread';list.append(del)}
  const thread=$('thread');thread.replaceChildren();
  if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
  for(const m of c?.messages||[]){
@@ -377,5 +478,5 @@ $('submitChat').onclick=()=>submit();
 $('stopChat').onclick=cancel;
 window.addEventListener('parleo-language',draw);
 window.addEventListener('parleo-terms',draw);
-showPanel();ready.then(()=>{editingReady=true;draw()});
+showPanel();try{restore()}catch{warn(msg('storageFail'))}ready.then(()=>{editingReady=true;draw()});
 })();

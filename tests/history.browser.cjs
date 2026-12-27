@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
+ try{
+ const p=await browser.newPage({viewport:{width:1100,height:900}});
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(7000);
+ let calls=0;
+ const story={topic:'Old lesson',lines:[['Une jolie maison au bord de la mer.','房子'],['Le soleil brille dans le ciel.','太阳']],metrics:{total:14,hits:0,coverage:0,known_forms:[],unknown_forms:[],missing_targets:[]},status:'ready'};
+ await p.route('**/listening',r=>{calls++;return r.fulfill({json:story})});
+ await p.goto('http://127.0.0.1:8765/#listen');
+ await p.evaluate(x=>save('lastStory',x),story);await p.reload();
+ await p.click('#restoreStory');await p.selectOption('#repeat','2');await p.check('#loop');
+ await p.click('#next');await p.waitForFunction(()=>mode==='playing'&&audio.currentTime>0.35);
+ await p.click('#play');assert.equal(await p.evaluate(()=>mode),'paused');
+ await p.click('#play');await p.waitForFunction(()=>mode==='playing'&&audio.currentTime>0.35);await p.reload();
+ await p.click('#restoreStory');assert.equal(await p.evaluate(()=>line),1);
+ const mark=await p.evaluate(()=>lesson.data.playback.time);assert.ok(mark>0.3);
+ await p.click('#play');await p.waitForFunction(()=>mode==='playing');
+ assert.ok(await p.evaluate(()=>audio.currentTime)>=mark-0.05);
+ await p.click('#play');
+ assert.equal(await p.inputValue('#repeat'),'2');assert.ok(await p.isChecked('#loop'));
+ await p.click('a[href="#chat"]');
+ await p.fill('#ask','写一篇自由主题文章');await p.press('#ask','Enter');
+ await p.waitForSelector('#thread .answer');
+ const id=await p.evaluate(()=>read('learning').threads[0].messages[0].resultId);
+ await p.reload();await p.click('a[href="#listen"]');await p.click('#listen .archive summary');
+ assert.equal(await p.locator('#listen .record').count(),2);
+ await p.screenshot({path:'private/p0/screens/archive.png'});
+ await p.locator('#listen .record').first().click();await p.click('.backChat');
+ assert.equal(await p.locator('#thread>div').first().getAttribute('id'),'msg-'+id);
+ assert.equal(calls,1);
+ p.on('dialog',d=>d.accept());await p.click('#deleteThread');
+ assert.equal(await p.evaluate(()=>read('learning').threads.length),0);
+ await p.click('a[href="#listen"]');await p.locator('#listen .record').first().click();
+ assert.equal(await p.locator('.backChat').count(),0);
+ await p.click('#deleteResult');assert.equal(await p.locator('#listen .record').count(),1);
+ assert.equal(await p.evaluate(id=>!!read('learning').results[id],id),false);
+ assert.deepEqual(errors,[]);console.log('PASS migration, Thomas, thread and result deletion');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1});

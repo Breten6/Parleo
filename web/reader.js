@@ -88,6 +88,7 @@
         if(signal.aborted)return;
         clearText(out);
         out.textContent=action==='ipa'?'[ '+value+' ]':value;
+        return out.textContent;
       }
     }catch{
       if(!signal.aborted)localText(out,action==='speech'&&voices.cloud?'cloudFail':action+'Fail');
@@ -148,7 +149,11 @@
       const choice=voices.approve(text,$('speech'));
       if(choice)run('speech',JSON.stringify({...JSON.parse(body),...choice}),signal);
     }
-    for(const action of ['ipa','translation'])run(action,body,signal);
+    Promise.all(['ipa','translation'].map(action=>run(action,body,signal))).then(values=>{
+      if(signal.aborted||!values.every(Boolean))return;
+      if(!window.learning?.archive({type:typeof term==='string'?'lookup':'read',
+        word:text,title:text.slice(0,60),prompt:text,text:[text,...values].join('\n')}))localText(status,'storageFail');
+    });
   }
   $('exampleRead').onclick=()=>{
     const sample='Vous êtes Madame Falco ?';
