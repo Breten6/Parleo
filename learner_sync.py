@@ -29,7 +29,7 @@ class Snapshot(BaseModel):
 def owner(request):
     if request.headers.get("x-parleo") != "sync" or request.headers.get("sec-fetch-site","same-origin") != "same-origin":
         raise HTTPException(403)
-    if request.url.hostname not in {"127.0.0.1","localhost","::1","testserver"}:
+    if not getattr(request.state, "trusted_ingress", False) and request.url.hostname not in {"127.0.0.1","localhost","::1","testserver"}:
         if not os.getenv("PARLEO_OWNER") or request.headers.get("tailscale-user-login") != os.getenv("PARLEO_OWNER"):
             raise HTTPException(403)
     return getattr(request.state, "profile", "personal")

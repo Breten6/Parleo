@@ -1,0 +1,20 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url='https://parleo-practice.parleo.workers.dev/'
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  await page.goto(url)
+  await page.locator('input[name=name]').waitFor()
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
+  await page.screenshot({path:'private/p0/screens/full-login.png'})
+  for(const path of ['textbook/assets/student.pdf','textbook/one','tutor/catalog','tutor/passages/1/1','learner','reader/recordings','study/app.js']){
+   const r=await page.request.get(url+path,{headers:{Range:'bytes=0-2','X-Profile':'personal'}})
+   assert.equal(r.status(),401,path)
+  }
+  const status=await page.evaluate(async()=> (await fetch('/account/login',{method:'POST',headers:{'X-Parleo':'account','Content-Type':'application/json'},body:'{}'})).status)
+  assert.equal(status,400)
+  console.log('PASS public login, mobile layout, anonymous isolation and POST forwarding')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

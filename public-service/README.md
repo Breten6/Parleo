@@ -1,29 +1,20 @@
-# Parléo public practice
+# Parléo · full application gateway
 
-The [public Worker](https://parleo-practice.parleo.workers.dev/) serves the app in public-service/site/. The [static edition](https://breten6.github.io/Parleo/) redirects to the Worker. Neither deployment connects to the desktop server.
+The public address https://parleo-practice.parleo.workers.dev/ serves the same FastAPI study application, HTML, JavaScript, local models and SQLite databases as the Mac. The Worker forwards requests over HTTPS to a gateway-protected Tailscale Funnel listener. No static app is deployed. The earlier practice-only Worker and D1 data are retired. Their keys do not sign in to the original app.
 
-## Deploy
+## Operations
 
-Use Node 24 and Wrangler 4. From the repository root, run these commands for a new Cloudflare account after verifying the Workers Free plan.
+Keep the Mac awake, connected, and running Ollama. Start Mobile.command, then Online.command. These launchers expect the original local installation, a pinned Tailscale owner and the private gateway configuration. Stopping Online.command closes public access and restores the dedicated private listener. Stop it before stopping Mobile.command. Restart both launchers after Python changes.
 
-    wrangler login
-    wrangler d1 create parleo-practice
-    cp public-service/wrangler.jsonc public-service/wrangler.local.json
+The private file private/mobile/gateway.json contains ORIGIN_URL (the pinned HTTPS Funnel origin on port 8443) and PARLEO_GATE (a random 32-byte hex secret). Restrict it to the owner. Never include this file, provider credentials, network identity or course files in Git or static assets. Deploy only the gateway with Node 24 and Wrangler:
 
-Replace local-only in the ignored local config with the new database ID. Keep the public asset directory free of credentials and private materials.
+    wrangler deploy -c public-service/wrangler.jsonc --secrets-file private/mobile/gateway.json
 
-    wrangler d1 execute parleo-practice -c public-service/wrangler.local.json --remote --file public-service/schema.sql --yes
-    wrangler deploy -c public-service/wrangler.local.json --dry-run
-    wrangler deploy -c public-service/wrangler.local.json
-
-The model runs through a Workers AI binding. Do not put API keys in browser files. Model access and free limits can change. The service reserves attempts before inference. At midnight UTC the daily limits reset. Failed attempts count. The study network limit is 35 and the site limit is 100 attempts. This is not a billing cap on paid plans.
-
-## Public data
-
-Guests save locally. Creating an account copies study history, lessons, vocabulary, preferences and articles to D1. Protect the random sign-in key like a password. The server stores its SHA-256 digest. There is no email recovery. Existing legacy word indices map to course.js. Writes use revision checks. On conflict export before reloading. State updates are limited to 500 KB.
-
-AI requests send user input and relevant prior turns or vocabulary to Workers AI. Do not enter sensitive information. Speech uses browser voices. Transcriptions are model estimates.
+The gateway does not replace app authentication. Public requests must pass normal password login. Registration needs the owner's authorization. The personal profile alone can read book catalogs, passages, PDFs and course video. Authenticated requests including media pass through Cloudflare. The original local provider consent and limits still apply. Browser-only unsynced drafts and device preferences remain local.
 
 ## Checks
 
-Run node tests/showcase/service.mjs for legacy endpoint regression and node public-service/check.cjs with Playwright and Chrome for live checks. The latter creates and deletes a test account and consumes real AI requests.
+    .venv/bin/python -m unittest discover -s tests
+    node tests/online.browser.cjs
+
+The browser check uses Chrome and Playwright against the live public login and anonymous access boundaries. Run tests/accounts.browser.cjs separately with tests/account_server.py on port 18766 for disposable account sync checks. Do not run legacy practice-site tests against the live service.

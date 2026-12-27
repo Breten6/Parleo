@@ -237,3 +237,8 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Replaced showcase assets with a dedicated Worker app for contextual Chat, Reader, editable lessons, vocabulary status and listening. No desktop credentials or textbook files are deployed.
 - Passed Wrangler dry run, node tests/showcase/service.mjs and live node public-service/check.cjs with mobile Chrome layout, Qwen, sign-in key migration, two contexts, stale-write rejection and playback controls.
 - Next: improve IPA reliability, verify actual phone audio and long stories, implement image input and private library integration with explicit consent.
+
+## Full study gateway
+- Replaced the public static edition with a no-store HTTPS gateway to study.app on the owner's Mac. Existing login, personal learner snapshots, history and recording storage stay in place. No textbook or database deployment. Book endpoints require the personal profile.
+- Start Mobile.command followed by Online.command. The Mac and tunnel must remain online. No unattended restart is configured.
+- Passed 72 Python tests (.venv/bin/python -m unittest discover -s tests), disposable two-browser account sync (node tests/accounts.browser.cjs), and live anonymous isolation and mobile login (node tests/online.browser.cjs). Check owner login, live playback and phone connectivity separately.
