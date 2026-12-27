@@ -74,10 +74,33 @@ const bank=(()=>{
     localText($('sendWords'),'sendWords',selected.size);
     $('sendWords').disabled=!selected.size;
   }
+  const order=document.createElement('select'),range=document.createElement('select');
+  const more=button('',()=>{limit+=60;draw()});
+  let limit=60;
+  $('bankSearch').after(range,order);$('bankRows').after(more);
+  function labels(){
+    const en=locale==='en',a=order.value,b=range.value;
+    order.replaceChildren(new Option('A → Z','alpha'),new Option(en?'Newest':'最近添加','recent'),new Option(en?'Review first':'待复习优先','due'));
+    range.replaceChildren(new Option(en?'All sources':'全部来源','all'),new Option(en?'Current lesson':'当前课','lesson'),new Option(en?'Current unit':'本单元','unit'),new Option(en?'Reading draft':'阅读草稿','reading'));
+    order.value=a||'alpha';range.value=b||'all';
+    order.setAttribute('aria-label',en?'Order':'排序');range.setAttribute('aria-label',en?'Source match':'来源匹配');
+    more.textContent=en?'Show more':'显示更多';
+  }
+  labels();range.id='bankRange';order.id='bankOrder';
+  range.onchange=order.onchange=()=>{limit=60;draw()};
+  window.addEventListener('parleo-language',labels);
   function draw(){
     const query=$('bankSearch').value.trim().normalize().toLowerCase().replaceAll('’',"'");
     const course=new Set(words([...(window.chapterTermsSet||[])].join(' ')));
-    const list=[...entries].sort(([a],[b])=>a.localeCompare(b,'fr'));
+    const list=[...entries];
+    if(order.value==='recent')list.reverse();
+    else if(order.value==='due'){
+      const due=new Set(window.practice?.pool().due);
+      list.sort(([a],[b])=>Number(due.has(b))-Number(due.has(a)));
+    }else list.sort(([a],[b])=>a.localeCompare(b,'fr'));
+    const pool=range.value==='lesson'?window.currentLessonTerms||[]:range.value==='unit'?window.unitTerms||[]:
+      range.value==='reading'?words($('sourceText').value):null;
+    const allowed=pool&&new Set([...pool,...words(pool.join(' '))].map(w=>w.toLowerCase()));
     const filters=['bankAll',...states,...(course.size?['courseScope']:[])].map(key=>{
       const count=key==='courseScope'?course.size:key==='bankAll'?entries.size:list.filter(([,s])=>s===key).length;
       const b=button(msg(key)+' '+count,()=>{filter=key;draw();});
@@ -88,8 +111,11 @@ const bank=(()=>{
     $('filters').replaceChildren(...filters);
     const rows=[];
     const source=filter==='courseScope'?[...course].sort((a,b)=>a.localeCompare(b,'fr')).map(w=>[w,entries.get(w)||'unrated']):list;
+    more.hidden=true;
     for(const [term,state] of source){
+      if(allowed&&!allowed.has(term))continue;
       if((filter!=='courseScope'&&filter!=='bankAll'&&filter!==state)||!term.includes(query))continue;
+      if(rows.length>=limit){more.hidden=false;break}
       const row=document.createElement('div');
       const checkbox=document.createElement('input');
       checkbox.type='checkbox';checkbox.checked=selected.has(term);
@@ -138,7 +164,7 @@ const bank=(()=>{
       $('words').value='';$('bankSearch').value='';filter='bankAll';draw();
     }
   };
-  $('bankSearch').oninput=draw;
+  $('bankSearch').oninput=()=>{limit=60;draw()};
   $('sendWords').onclick=()=>{
     const focus=$('storyFocus');
     const terms=[...new Set([...words(focus.value),...selected])];
@@ -160,5 +186,9 @@ const bank=(()=>{
     options($('addState'),$('addState').value);draw();offer(excerpt);
   });
   options($('addState'),'studied');draw();
-  return {importTerms,snapshot:()=>[...latestBank()],add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
+  return {checked:()=>[...selected],flag(){
+    const all=latestBank();
+    for(const term of selected)all.set(term,'revise');
+    if(selected.size&&persist(all)){selected.clear();draw()}
+  },importTerms,snapshot:()=>[...latestBank()],add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
 })();

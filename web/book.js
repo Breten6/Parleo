@@ -181,6 +181,7 @@ else {
     scope.onchange=draw;
     draw();
     window.chapterTermsSet=new Set(list.all);
+    window.unitTerms=[...entries,...linked].filter(x=>x.position?.unit===position.unit&&x.position.volume===position.volume).flatMap(x=>x.terms);
     window.currentLessonTerms=list.current;
     window.dispatchEvent(new Event('parleo-terms'));
     if(lesson)vocabulary();

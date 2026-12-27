@@ -268,3 +268,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Shell: 390px Reader primary action moved from y=798 to y=286. Tested Chrome on 390 and 1280, public anonymous gates and disposable two-browser sync.
 
 - Reader: tested 46 sentences, no example synthesis, simulated playback, bilingual view, side and main chat, refresh and splitting. Grammar is an explicit AI request.
+
+- Practice: passed review rules and Chrome accent correction, repeat and reload checks. No automatic mastery. Saved practice records use the existing account history.

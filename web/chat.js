@@ -93,9 +93,9 @@ function evidence(item,q,sources,only,t){
  t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.','Ces sources ne permettent pas de vérifier cette affirmation ou cette page.');
  return {text:[head,...quotes].join('\n\n'),sources:refs,supplement:!supported&&!only};
 }
-const types={bankImport:['词库导入','Vocabulary import'],glossary:['单词表','Word list'],article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
+const types={practice:['复习','Practice'],bankImport:['词库导入','Vocabulary import'],glossary:['单词表','Word list'],article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
 const name=k=>types[k]?t(...types[k]):'Chat';
-const destination=r=>({bankImport:'library',glossary:'library',article:'listen',dialogue:'listen',role:'listen',course:'textbook',lookup:'library',save:'library',read:'read',homework:'chat'})[r.type];
+const destination=r=>({practice:'library',bankImport:'library',glossary:'library',article:'listen',dialogue:'listen',role:'listen',course:'textbook',lookup:'library',save:'library',read:'read',homework:'chat'})[r.type];
 
 function formatted(text){
  const wrap=el('div','','bodyText');
@@ -554,6 +554,11 @@ function archive(result,latest=false){
 }
 window.learning={
  archive,removeResult,confirmRemoval,
+ recordPractice(record){
+  const ok=update(d=>{d.results[record.id]=record});
+  if(ok)histories.library();
+  return ok;
+ },
  progress(key,playback){
   if(!key)return;
   update(d=>{
