@@ -209,7 +209,11 @@ else (()=>{
    const b=button('',fn);b.append(node('strong',title+'  ↗'),node('small',description));grid.append(b);
   }
   tile(t('Reader','阅读'),text?.text?t('Sentence ','第 ')+(text.cursor+1)+' · '+text.text.slice(0,56):t('Paste French or scan a page','粘贴法语或扫描图片'),()=>location.hash='read');
-  tile(t('Lesson','教材'),pos?textbook.label(pos)+' '+(window.lessonTitle||''):t('Choose a lesson','选择课次'),()=>location.hash='textbook');
+  const lessonWords=window.currentLessonTerms||[],mastered=new Set(bank.mastered());
+  const masteredCount=lessonWords.filter(term=>mastered.has(term)).length;
+  const courseInfo=pos?textbook.label(pos)+' '+(window.lessonTitle||''):t('Choose a lesson','选择课次');
+  const count=lessonWords.length?' · '+t('Mastered ','已掌握 ')+masteredCount+'/'+lessonWords.length:'';
+  tile(t('Lesson','教材'),courseInfo+count,()=>location.hash='textbook');
   tile(t('Listening','听力'),lesson?.title||read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
   tile(t('Mistakes','易错词'),errors.slice(0,5).join(' · ')||t('No mistakes recorded','暂无错题'),()=>start(errors,'write'));
   const weekText=week.length?week.filter(x=>x==='correct').length+' / '+week.length:t('No attempts yet','暂无记录');

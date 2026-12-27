@@ -13,6 +13,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await p.waitForSelector('#readNow')
  const sample='Bonjour, Madame Falco. Vous allez bien ?'
  await p.fill('#sourceText',sample)
+ await p.waitForFunction(()=>/Synced|已同步/.test(document.getElementById('syncLearner').textContent))
+ if(await p.evaluate(()=>window.currentLessonTerms?.length>0))assert.match(await p.textContent('#today'),/Mastered \d+\/\d+|已掌握 \d+\/\d+/)
  await p.waitForFunction(()=>document.querySelector('#historySync').textContent)
  for(const lang of ['zh-CN','en']){
   await p.selectOption('#language',lang)

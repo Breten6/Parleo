@@ -43,7 +43,9 @@ main:has(>#chat:not([hidden])) #sections{margin:0 0 6px}
  #reader>#sourceText+.tools{display:grid;grid-template-columns:1fr 1fr}
  #reader #readNow,#reader #readerMode,#reader #readRate{grid-column:1/-1}
  #reader #readNow{grid-row:1}
- #reader #readVoice select{flex:1 1 130px;padding-inline:6px}
+ #reader #readVoice select{flex:1 1 145px;padding-inline:6px}
+ #reader #readVoice select:last-child{flex:1 1 183px}
+ #reader #readVoice .tools{display:flex;flex-wrap:wrap;gap:6px}
  html{scroll-padding-bottom:88px}
 }
 html.night{color-scheme:dark;--paper:#101e1c;--panel:#192c29;--rule:#39524d;--ink:#f0f8f2;--muted:#bbd2ca;--soft:#26463d;--green:#16745f;--accent:#178167;--glow:#23463c}
