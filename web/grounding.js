@@ -3,12 +3,13 @@ function ordinal(value){
   if(!value)return null;
   if(/^\d+$/.test(value))return String(Number(value));
   const digit=x=>'零一二三四五六七八九'.indexOf(x);
+  if(value.includes('百')){const [a,b]=value.split('百');return String(100*digit(a)+Number(ordinal(b.replace(/^零/,''))))}
   if(!value.includes('十'))return String(digit(value));
   const [a,b]=value.split('十');
   return String(10*(a?digit(a):1)+(b?digit(b):0));
 }
 function scopeNumbers(text){
-  const number='([0-9零一二三四五六七八九十]+)';
+  const number='([0-9零一二三四五六七八九十百]+)';
   function get(zh,en){
     const m=text.match(new RegExp('(?:第?\\s*'+number+'\\s*'+zh+'|(?:'+en+')\\s*'+number+')','iu'));
     return m?ordinal(m[1]||m[2]):null;
@@ -38,7 +39,7 @@ function resolveScope(text,lessons,reference,current){
   return same.find(x=>x.number===base.number)||null;
 }
 function locator(text){
-  const match=text.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十]+)\s*页|(?:(PDF|workbook)\s*)?page\s*(\d+)/i);
+  const match=text.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?page\s*(\d+)/i);
   if(!match)return null;
   return {pdf:/pdf/i.test(match[0]),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook/i.test(text)};
 }

@@ -26,3 +26,10 @@ class TutorTests(unittest.TestCase):
     @patch('tutor.catalog',return_value=[dict(unit='2',number='3',volume=v) for v in ('1','2')])
     def test_ambiguous_volume(self, catalog):
         self.assertEqual(self.client.get('/tutor/passages/2/3').status_code,404)
+
+    @patch('tutor.httpx.Client.post')
+    def test_single_role_turn(self, post):
+        import httpx
+        post.return_value=httpx.Response(200,request=httpx.Request('POST','http://localhost'),
+            json={'message':{'content':tutor.json.dumps({'fr':'A: Bonjour !\nB: Salut !'})}})
+        self.assertEqual(self.client.request('POST','/tutor/reply',json=dict(kind='role',prompt='hello')).status_code,503)

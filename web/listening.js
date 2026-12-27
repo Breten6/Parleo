@@ -82,6 +82,7 @@
     loaded.urls.forEach(url=>URL.revokeObjectURL(url));
     loaded=null;
   }
+  window.openListening=prepare;
   function prepare(data,scroll=true,original=data){
     release();
     const controller=new AbortController(),urls=[],requests=new Map();

@@ -74,13 +74,16 @@ class Turn(BaseModel):
     kind: Literal["chat", "role", "dialogue", "homework", "supplement"]
     prompt: str = Field(min_length=1,max_length=6000)
     context: str = Field(default="",max_length=12000)
+    practice: str = Field(default="",max_length=500)
+    known: str = Field(default="",max_length=24000,exclude=True)
+    strict: bool = False
     terms: str = Field(default="",max_length=8000)
     length: tuple[int,int] = (60,100)
 
 
 class Pair(BaseModel):
     fr: str = Field(max_length=240)
-    zh: str = Field(max_length=300)
+    zh: str = Field(min_length=1,max_length=300)
 
 
 class Pairs(BaseModel):
@@ -111,7 +114,21 @@ def reply(item: Turn, request: Request):
                               dict(role="user",content=json.dumps(item.model_dump(),ensure_ascii=False))],
                     options={"temperature":0.35,"num_predict":1500})
         if item.kind=="dialogue":
+            body["messages"][0]["content"] += (" Use the practice words literally and include some provided terms. "
+                "For a conversion, retain the original events. Write 10 turns of 8 words." if item.length[0]>=60 else
+                " Use practice words literally. Write 6 turns of 5 words.")
+            body["messages"][1]["content"] += (
+                "\n两个人面对面交谈，轮流说话，每条只写一个人的直接引语。不要复述旁白，不照抄原文。"
+                "每两句有问有答，统一使用 tu 或 vous，围绕同一件事，最后解决问题并自然告别。"
+                + ("共12条，每条约7个法语单词。" if item.length[0]>=60 else "共6条，每条约5个法语单词。"))
+            if item.strict:
+                body["messages"][0]["content"] += " Use 95% known words, at most three new forms. Known words: "+item.known
             body["format"]=Pairs.model_json_schema()
+        if item.kind=="role":
+            body["format"]={"type":"object","properties":{"fr":{"type":"string","maxLength":200}},
+                            "required":["fr"],"additionalProperties":False}
+            body["options"]["num_predict"]=120
+            body["messages"][1]["content"] += "\nRespond as the partner. One short French sentence in fr, without a speaker label."
         with httpx.Client(trust_env=False,timeout=150) as client:
             response=client.post("http://127.0.0.1:11434/api/chat",json=body)
             if response.status_code==429:
@@ -122,8 +139,25 @@ def reply(item: Turn, request: Request):
             raise ValueError("Incomplete")
         if item.kind=="dialogue":
             lines=Pairs.model_validate_json(content).lines
-            return {"lines":[[Reading(text=x.fr).text,x.zh] for x in lines]}
+            from story import StoryRequest, validate
+            from coverage_demo import tokenize
+            import re
+            rows=[[Reading(text=re.sub(r"^[AB] *: *","",x.fr)).text,x.zh] for x in lines]
+            if any(not re.search("[一-鿿]",z) for f,z in rows):
+                raise ValueError()
+            plan=StoryRequest(lesson_ids=("personal",),topic=item.prompt,target_lemmas=tuple(tokenize(item.practice)),
+                              min_coverage=.95 if item.strict else 0,max_new_lemmas=3 if item.strict else 1250,
+                              word_count=item.length)
+            report=validate(dict(request=plan,known=frozenset(tokenize(item.known)),sentences=[x[0] for x in rows],
+                                 attempt=3,history=[]))
+            return dict(lines=rows,status=report["status"],metrics=report["metrics"])
         if item.kind=="role":
+            import re
+            content=json.loads(content)["fr"].strip()
+            if "\n" in content or re.search(r"\b[AB]\s*:",content):
+                raise ValueError("Expected a single turn")
+            if item.context:
+                Reading(text=item.prompt)
             content=Reading(text=content).text
         return {"text":content}
     except (httpx.HTTPError,ValueError,TypeError,KeyError,AttributeError):

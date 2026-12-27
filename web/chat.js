@@ -1,0 +1,381 @@
+'use strict';
+(()=>{
+const t=(zh,en)=>locale==='en'?en:zh;
+const el=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
+const id=()=>crypto.randomUUID();
+const link=el('a','Chat');link.href='#chat';$('sections').append(link);
+const panel=el('section','','panel');panel.id='chat';$('read').before(panel);
+panel.innerHTML='<div class="desk"><aside id="rail"></aside><div class="column"><div class="chatbar"><button id="drawer">☰</button><select id="scope"></select><button id="fresh">＋</button></div><div id="thread" aria-live="polite"></div><div id="composer"><div id="ideas"></div><textarea rows="2" id="ask" maxlength="6000"></textarea><div class="chatbar"><label><input type="checkbox" id="only"><span id="onlyText"></span></label><button id="finishRole" hidden></button><button id="stopChat" hidden></button><button id="submitChat" class="primary"></button></div><div role="status" id="warning"></div></div></div></div>';
+const modal=el('dialog');document.body.append(modal);
+function popup(title,...nodes){
+ modal.replaceChildren(button('×',()=>modal.close()),el('h2',title),...nodes);
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+const blank=()=>({threads:[],results:{}});
+const current=()=>db.threads.find(x=>x.id===db.active);
+let db=blank(),catalog=[],job,imported=false;
+const warn=s=>$('warning').textContent=s;
+function load(){db=read('learning')||blank()}
+function update(fn){
+ try{
+  const next=read('learning')||blank();
+  if(fn(next)===false)return false;
+  save('learning',next);db=next;return true;
+ }catch{warn(msg('storageFail'));return false}
+}
+try{load()}catch{warn(msg('storageFail'))}
+const label=s=>s?'U'+s.unit+' · L'+s.number+' '+s.title:'';
+const scopeOf=s=>s&&({unit:s.unit,number:s.number,volume:s.volume,title:s.title});
+async function api(path,data,signal){
+ const service=path.split('/')[1];
+ const res=await fetch(path,{headers:{'X-Parleo':service,...(data&&service!=='slides'?{'Content-Type':'application/json'}:{})},
+  method:data?'POST':'GET',body:service==='slides'?data:JSON.stringify(data),signal});
+ if(!res.ok)throw Error(String(res.status));
+ return res.json();
+}
+let editingReady=false;
+const ready=api('/tutor/catalog').then(items=>catalog=items.map(x=>({...x,volume:bookVolume}))).catch(()=>[]);
+function sourceName(s){
+ return (s.kind==='note'?t('笔记 ','Note ')+s.title+' · '+s.part:
+ s.kind==='glossary'?t('课词表','Glossary'):(s.source==='workbook'?t('练习册','Workbook'):t('学生书','Student book'))+
+ (s.printed?' · '+t('印刷页 ','Print ')+s.printed:'')+(s.pdf?' · PDF '+s.pdf:''));
+}
+function cite(s){
+ const b=button(sourceName(s),()=>popup(sourceName(s),el('div',s.text,'bodyText')));
+ b.className='cite';return b;
+}
+function evidence(item,q,sources,only){
+ const simple=/讲了什么|总结|内容|概括|summary|summari[sz]e|what.*(about|cover)|学了什么|重点/i.test(q);
+ const keys=q.toLowerCase().replace(/lesson|unit|volume|page|workbook|summary|summarize|what|about|does|the|cover|pdf/g,'').match(/[a-zà-ÿœ]{3,}/g)||[];
+ const quotes=[],refs=[];
+ const book=sources.filter(s=>s.kind==='book');
+ const notes=sources.filter(s=>s.kind==='note');
+ sources=[...book.slice(0,notes.length?2:3),...notes.slice(0,1)];
+ for(const s of sources){
+  const rows=s.text.split('\n').map(x=>x.trim()).filter(x=>x.length>4);
+  const matches=rows.filter(x=>keys.some(k=>x.toLowerCase().includes(k)));
+  const useful=rows.filter(x=>x.length>=12&&/[\p{Script=Latin}]{3}/u.test(x));
+  const lines=(matches.length?matches:useful.length?useful:rows).slice(0,3);
+  if(lines.length){
+   quotes.push(sourceName(s)+'\n'+lines.join(' ').slice(0,320));
+   refs.push(s);
+  }
+  if(refs.length>=3)break;
+ }
+ const glossary=!item.sources.length&&!locator(q)&&!/练习册|workbook/i.test(q)&&item.terms?.length;
+ if(glossary){
+  const g={kind:'glossary',id:'terms:'+positionKey(item),text:item.terms.join(', ')};
+  refs.push(g);quotes.push(t('仅有本课词表，无法核实正文。','Only a glossary is available.')+'\n'+g.text);
+ }
+ const supported=simple&&refs.some(s=>s.kind==='book')&&!/是否|有没有|吗|为什么|is there|does/i.test(q);
+ const topics=[
+  [/bonjour|salut|bonsoir/i,t('问候','Greetings')],
+  [/comment allez|ça va/i,t('询问近况','Asking how someone is')],
+  [/je m.appelle|vous appelez/i,t('自我介绍','Introductions')],
+  [/habite|adresse/i,t('居住地','Residence')],
+  [/numéro|téléphone/i,t('电话与号码','Phone numbers')],
+  [/quelle heure|horaires/i,t('时间','Time')],
+  [/restaurant|café/i,t('餐饮','Eating out')]
+ ].filter(([re])=>refs.some(x=>x.kind==='book'&&re.test(x.text))).map(x=>x[1]);
+ const head=supported?t('本课摘录 · ','Lesson highlights · ')+item.title+'\n'+topics.join(' · '):
+ t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.');
+ return {text:[head,...quotes].join('\n\n'),sources:refs,supplement:!supported&&!only};
+}
+const types={article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
+const name=k=>types[k]?t(...types[k]):'Chat';
+const destination=r=>({article:'listen',dialogue:'listen',role:'listen',course:'textbook',lookup:'library',save:'library',read:'read',homework:'chat'})[r.type];
+
+function formatted(text){
+ const wrap=el('div','','bodyText');
+ let table;
+ for(const line of text.split('\n')){
+  if(!line.includes('|')){table=null;wrap.append(el('div',line||' '));continue}
+  if(/^[| :\-]+$/.test(line))continue;
+  if(!table){table=el('table');wrap.append(table)}
+  const row=table.insertRow();
+  for(const part of line.replace(/^\||\|$/g,'').split('|'))row.insertCell().textContent=part.trim();
+ }
+ return wrap;
+}
+function finish(){
+ const c=current();
+ if(!c?.role||job)return;
+ const r=c.role;
+ const lines=r.lines;
+ const tokens=words(lines.map(x=>x[0]).join(' ')),known=bank.mastered(),hits=tokens.filter(x=>known.includes(x)).length;
+ if(update(d=>{
+  const th=d.threads.find(x=>x.id===c.id);
+  if(!th?.role||th.role.lines.length!==lines.length)return false;
+  const m=th.messages.find(x=>x.id===r.id);
+  d.results[r.id]={...r,type:'role',created:Date.now(),origin:'Chat',title:m.prompt.slice(0,60),prompt:m.prompt,
+   threadId:c.id,messageId:r.id,metrics:{total:tokens.length,hits,coverage:hits/tokens.length,known_forms:known,unknown_forms:[],missing_targets:[]}};
+  m.resultId=r.id;delete th.role;
+ }))draw();
+}
+$('finishRole').onclick=finish;
+$('ask').onpaste=async e=>{
+ const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
+ if(!file||job)return;
+ e.preventDefault();
+ const ctrl=job=new AbortController();draw();warn('OCR …');
+ try{
+  const {lines}=await api('/slides/ocr',file,ctrl.signal);
+  if(job!==ctrl)return;
+  if(!lines.length)throw Error();
+  $('ask').value+=lines.join('\n');imported=true;
+  warn(t('请校对作业文字后发送。','Check the homework text before sending.'));
+ }catch{if(job===ctrl)warn(t('识别失败，请粘贴文字。','OCR failed. Paste the text.'))}
+ finally{if(job===ctrl){job=null;draw()}}
+};
+async function solve(m,signal,last){
+ const {prompt:q,scope,type}=m;
+ if(type==='save')return {word:m.word,text:m.word};
+ if(type==='lookup'||type==='read'){
+  const [ipa,zh]=await Promise.all(['ipa','translation'].map(path=>api('/reader/'+path,{text:m.word},signal)));
+  return {word:m.word,text:m.word+'\n[ '+ipa.value+' ]\n'+zh.value};
+ }
+ if(type==='turn'){
+  if(current().role&&!/^[a-zà-ÿœ0-9 ,.?!"’':;…–—%-]+$/i.test(q))throw Error('French');
+  const context=(current().role?.lines||[]).map(([x])=>x).join('\n').slice(-4000);
+  const reply=await api('/tutor/reply',{kind:'role',prompt:q,context},signal);
+  return {text:reply.text};
+ }
+ if(type==='homework'&&(/\bhabiter\b/i.test(q)||last?.paradigm&&/疑问句|questions?/i.test(q))&&
+    !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q)){
+  return {text:habiter(/疑问|question/i.test(q),locale==='en'),paradigm:true};
+ }
+ const item=scope&&catalog.find(x=>positionKey(x)===positionKey(scope));
+ let sources=[];
+ if(item){
+  const passages=await api('/tutor/passages/'+scope.unit+'/'+scope.number,undefined,signal);
+  sources=findEvidence({...item,sources:passages},q,read('courses')||[],m.only);
+  if(type==='course'){
+   const answer=evidence({...item,sources:passages},q,sources,m.only);
+   if(answer.supplement){
+    try{
+    answer.text+='\n\n'+t('模型补充（非教材）','Model supplement (outside the book)')+'\n'+
+     (await api('/tutor/reply',{kind:'supplement',prompt:q},signal)).text;
+    }catch(e){if(signal.aborted)throw e;answer.text+='\n'+t('模型补充暂不可用。','Supplement unavailable.')}
+   }
+   return answer;
+  }
+ }
+ if(type==='article'||type==='dialogue'){
+  const terms=item?.terms||[];
+  const topic=/改成|convert/i.test(q)&&last?last.prompt+' '+q:q;
+  const strict=m.strict;
+  const data={topic,known:m.known,practice:m.practice,chapter:terms.join(' '),coverage:strict?95:0,new_limit:strict?3:100,short:m.size==='short',extended:m.size==='extended'};
+  const refs=terms.length?[{id:'terms:'+positionKey(scope),kind:'glossary',text:data.chapter}]:[];
+  if(type==='dialogue'){
+   const context=last?.lines&&/改成|convert/i.test(q)?last.lines.map(x=>x[0]).join(' ').slice(0,11500):'';
+   const dialogue=await api('/tutor/reply',{kind:'dialogue',prompt:topic,context,terms:data.chapter,
+    known:m.known,practice:m.practice,strict,length:data.short?[20,45]:[60,100]},signal);
+   return {...dialogue,topic,original:true,sources:refs};
+  }
+  let result=m.draft;
+  do{
+   data.previous=(result?.lines||[]).map(([fr,zh])=>({fr,zh}));
+   result=await api('/listening',data,signal);
+   if(result.status==='continue')checkpoint(m,result,signal);
+  }while(result.status==='continue');
+  return {...result,topic,original:true,sources:refs};
+ }
+ return api('/tutor/reply',{kind:type,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:(m.imported?q:[last?.prompt,last?.text].join('\n')).slice(-11000)},signal);
+}
+function checkpoint(m,draft,signal){
+ signal.throwIfAborted();
+ if(!update(d=>{
+  const saved=d.threads.find(x=>x.id===m.threadId)?.messages.find(x=>x.id===m.id);
+  if(!saved||saved.run!==m.run)return false;
+  saved.draft=draft;
+ }))throw Error('storage');
+ draw();
+}
+function cancel(){
+ job?.abort();job=null;draw();
+}
+function submit(retry,chosen,version){
+ if(job||!retry&&!$('ask').value.trim())return;
+ if(!catalog.length&&!editingReady){ready.then(()=>submit(retry,chosen,version));return}
+ const c=current(),threadId=c?.id||id();
+ const pending=c?.messages.at(-1);
+ if(!retry&&!version&&pending&&!pending.answer&&!pending.resultId&&pending.prompt===$('ask').value.trim())retry=pending;
+ const q=retry?.prompt||$('ask').value.trim();
+ const prev=c?.messages.slice().reverse().find(x=>x.resultId||x.answer);
+ const last=db.results[prev?.resultId]||prev?.answer;
+ const type=retry?.type||intent(q,last,c?.role,imported);
+ const generation=['article','dialogue'].includes(type);
+ const word=retry?.word||extractFrench(q,last);
+ if(['save','lookup'].includes(type)&&!/^[-’'\p{Script=Latin}]+$/u.test(word)){
+  warn(t('请指定一个法语单词。','Which French word?'));return;
+ }
+ const size=chosen||retry?.size||sizeChoice(q,last?.size&&/改成|convert/i.test(q)?last.size:$('storySize').value,type==='dialogue');
+ if(generation&&!size){
+  popup(t('请确认可用篇幅','Choose an available length'),...['short','long',...(type==='article'?['extended']:[])].map((x,i)=>
+   button(['20–45','60–100','1000–1200'][i],()=>{modal.close();submit(retry,x,version)})));
+  return;
+ }
+ const wants=type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope);
+ const item=wants&&!inheritedScope(q,last)&&resolveScope(q,catalog,c?.scope,textbook.current());
+ if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
+  warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
+ }
+ const m={...retry||{id:id(),threadId,prompt:q,type,scope:scopeOf(item)||null,only:$('only').checked,
+  word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
+ if(!update(d=>{
+  let th=d.threads.find(x=>x.id===threadId);
+  if(!c){th={id:threadId,messages:[]};d.threads.unshift(th)}
+  if(!th||d.results[m.id])return false;
+  d.active=threadId;
+  if(retry)th.messages=th.messages.filter(x=>x.id!==m.id);
+  th.messages.push(m);
+  if(m.scope||generation)th.scope=m.scope;
+ }))return;
+ const ctrl=job=new AbortController();
+ $('ask').value='';imported=false;warn('');draw();
+ solve(m,ctrl.signal,last).then(answer=>{
+  if(job!==ctrl)return;
+  const original=read('learning');
+  if(!update(d=>{
+   const saved=d.threads.find(x=>x.id===threadId)?.messages.find(x=>x.id===m.id);
+   if(!saved||saved.run!==m.run||d.results[m.id])return false;
+   delete saved.draft;delete saved.known;
+   if(type==='turn'){
+    const th=d.threads.find(x=>x.id===threadId);
+    th.role??={id:m.id,lines:[]};
+    if(th.role.lines.length)th.role.lines.push([q,'']);
+    th.role.lines.push([answer.text,'']);
+    saved.answer=answer;
+   }else if(type==='chat')saved.answer=answer;
+   else{
+    saved.resultId=m.id;
+    d.results[m.id]={...answer,type,id:m.id,threadId,messageId:m.id,prompt:q,scope:m.scope,title:(m.version?'↻ '+m.version+' · ':'')+q.slice(0,60),version:m.version,created:Date.now(),origin:'Chat',size:m.size,strict:m.strict};
+   }
+  }))throw Error('storage');
+  if(type==='save'&&!bank.add([m.word])){
+   db=original;save('learning',db);throw Error('storage');
+  }
+ }).catch(e=>{
+  if(job!==ctrl)return;
+  if(!$('ask').value)$('ask').value=q;
+  warn(e.message==='429'?t('模型忙，请重试。','Model busy. Retry.'):e.message==='storage'?msg('storageFail'):t('暂未完成，请检查输入或重试。','Incomplete. Check input or retry.'));
+ }).finally(()=>{if(job===ctrl){job=null;draw()}});
+}
+function content(r){
+ return r.lines?r.lines.map(([fr,zh],i)=>(r.type==='article'?'':(i%2?'B · ':'A · '))+fr+'\n'+zh).join('\n\n'):r.text;
+}
+function jumpBack(r){
+ const th=db.threads.find(x=>x.id===r.threadId);
+ if(!th)return;
+ openThread(th.id);location.hash='chat';modal.close();
+ requestAnimationFrame(()=>$('msg-'+r.messageId)?.scrollIntoView({block:'center'}));
+}
+function localPlayback(box,r){
+ const audio=el('audio');audio.controls=true;audio.hidden=true;
+ box.append(button(t('本机朗读','Play locally'),async()=>{
+  try{
+   const res=await fetch('/reader/speech',{method:'POST',headers:{'X-Parleo':'reader','Content-Type':'application/json'},body:JSON.stringify({text:r.word,voice:'Thomas'})});
+   if(!res.ok)throw Error();
+   if(audio.src)URL.revokeObjectURL(audio.src);
+   audio.src=URL.createObjectURL(await res.blob());audio.hidden=false;await audio.play();
+  }catch{box.append(el('small',msg('speechFail')))}
+ }),audio);
+}
+function renderResult(r,inside){
+ const box=el('div','','answer');
+ box.append(el('small',[name(r.type),label(r.scope),r.original?t('原创练习','Original practice'):''].filter(Boolean).join(' · ')));
+ if(r.metrics&&r.size)box.append(el('small',({short:'20–45',long:'60–100',extended:'1000–1200'})[r.size]+' · '+Math.round(100*r.metrics.coverage||0)+'% '+t('已掌握词覆盖','known coverage')));
+ if(r.metrics)box.append(el('div',r.metrics.total+' '+t('词','words')+' · '+(r.strict?t('严格','Strict'):t('自由','Free'))+
+  (r.status==='needs_revision'?t(' · 未达标',' · Constraints unmet'):'')));
+ box.append(formatted(content(r)));
+ if(r.word&&r.type!=='save')localPlayback(box,r);
+ if(r.type==='save')box.append(el('small',t('已在词库','In vocabulary')));
+ if(r.status==='needs_revision')box.append(el('small',t('未满足篇幅或词汇要求','Length or vocabulary target missed')));
+ const bar=el('div','','actions');
+ for(const s of r.sources||[])bar.append(cite(s));
+ bar.append(button(t('复制','Copy'),()=>navigator.clipboard.writeText(content(r))));
+ if(inside&&r.original)bar.append(button(t('重新生成','Regenerate'),()=>{
+  if(job)return;
+  $('ask').value=r.prompt;submit(null,r.size,(r.version||1)+1);
+ }));
+ if(inside&&r.id)bar.append(button(t('打开记录','Open result'),()=>openResult(r)));
+ if(destination(r)==='listen')bar.append(button(t('播放器','Player'),()=>{
+  modal.close();location.hash='listen';showPanel();window.openListening({...r,topic:r.title});
+ }));
+ if(!inside&&r.threadId){
+  const back=button(t('原消息','Back to Chat'),()=>jumpBack(r));back.className='backChat';bar.append(back);
+ }
+ box.append(bar);return box;
+}
+function openResult(r){popup(r.title,renderResult(r,false))}
+const histories={};
+for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogues'],['read','阅读历史','Reading history'],['library','查询历史','Lookup history'],['textbook','学习记录','Learning history'],['chat','作业历史','Homework history']]){
+ const root=el('details','','archive'),head=el('summary'),search=el('input'),rows=el('div');
+ root.append(head,search,rows);
+ if(key==='chat')$('rail').append(root);else $(key).prepend(root);
+ const refresh=()=>{
+  const list=Object.values(db.results).filter(r=>destination(r)===key||key==='textbook'&&r.scope)
+   .filter(r=>[r.title,label(r.scope),content(r)].join(' ').toLowerCase().includes(search.value.toLowerCase())).sort((a,b)=>b.created-a.created);
+  search.placeholder=t('搜索','Search');
+  head.textContent=t(zh,en)+' · '+list.length;
+  rows.replaceChildren(...list.map(r=>{
+   const b=button(name(r.type)+' · '+r.title,()=>openResult(r));
+   b.className='record';b.append(el('small',new Date(r.created).toLocaleString()+' · '+r.origin+' '+label(r.scope)));return b;
+  }));
+ };
+ search.oninput=histories[key]=refresh;
+}
+function openThread(key){
+ cancel();if(!update(d=>{d.active=key}))return;
+ if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');imported=false;$('ask').value='';warn('');draw();
+}
+const list=el('div');$('rail').prepend(list);
+function draw(){
+ const c=current(),s=c?.scope||textbook.current();
+ $('scope').replaceChildren(new Option(t('本课','Lesson'),''),...catalog.map(x=>new Option(label(x),positionKey(x))));
+ $('scope').value=s?positionKey(s):'';
+ $('finishRole').hidden=!c?.role;$('finishRole').textContent=t('结束并保存','Finish & save');
+ $('scope').disabled=!!job;
+ $('submitChat').disabled=!!job;$('stopChat').hidden=!job;
+ $('submitChat').textContent=t('发送','Send');$('stopChat').textContent=t('停止','Stop');
+ $('onlyText').textContent=t('只看教材','Book only');
+ $('ask').placeholder=t('问法语问题，或粘贴作业截图…','Ask in French or paste a screenshot…');
+ $('scope').setAttribute('aria-label',t('对话课次','Chat lesson'));
+ $('fresh').title=t('新对话','New chat');$('drawer').title=t('对话列表','Conversations');
+ list.replaceChildren(button('×',()=>$('rail').classList.toggle('shown')),button('＋ '+$('fresh').title,()=>openThread(null)),...db.threads.map(x=>{
+  const b=button(x.messages[0]?.prompt.slice(0,32)||t('新对话','New chat'),()=>openThread(x.id));
+  if(x===c)b.className='active';return b;
+ }));
+ const thread=$('thread');thread.replaceChildren();
+ if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
+ for(const m of c?.messages||[]){
+  const row=el('div');row.id='msg-'+m.id;row.append(el('div',m.prompt,'bubble'));
+  const r=db.results[m.resultId]||m.answer;
+  if(r)row.append(renderResult(r,true));
+  else if(job&&m===c.messages.at(-1))row.append(el('p','Qwen … '+(m.draft?.metrics.total||'')));
+  else row.append(button((m.draft?t('草稿 · 继续','Draft · Resume'):t('重试','Retry')),()=>submit(m)));
+  thread.append(row);
+ }
+ $('ideas').replaceChildren(...[['辅导作业','Homework'],['总结本课','Summarize lesson'],['写文章','Write an article'],['生成对话','Generate dialogue']].map(([zh,en],i)=>button(t(zh,en),()=>{
+  $('ask').value=t(zh,en)+(i===1?'':' ');$('ask').focus();
+ })));
+ Object.values(histories).forEach(f=>f());
+ thread.scrollTop=thread.scrollHeight;
+}
+$('fresh').onclick=()=>openThread(null);
+$('drawer').onclick=()=>$('rail').classList.toggle('shown');
+$('scope').onchange=()=>{
+ const scope=scopeOf(catalog.find(x=>positionKey(x)===$('scope').value));
+ update(d=>{
+  if(!current()){d.active=id();d.threads.unshift({id:d.active,messages:[]})}
+  d.threads.find(x=>x.id===d.active).scope=scope;
+ });draw();
+};
+$('ask').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();submit()}};
+$('submitChat').onclick=()=>submit();
+$('stopChat').onclick=cancel;
+window.addEventListener('parleo-language',draw);
+window.addEventListener('parleo-terms',draw);
+showPanel();ready.then(()=>{editingReady=true;draw()});
+})();

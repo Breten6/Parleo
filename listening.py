@@ -78,6 +78,8 @@ class LocalStory:
         instruction = json.dumps(data, ensure_ascii=False)
         if self.continuation:
             instruction += "\n请写15句，每句约12个法语单词，约150词。每句必须附中文翻译。推进故事，不要重复上一段。"
+        if not append and not self.continuation and request.word_count==(60,100):
+            instruction += "\nWrite 10 complete sentences of 8 words each. Start with a concrete scene, include an obstacle and a resolution. Only use relevant optional words. Keep the same setting and characters until the final sentence. Stay on topic throughout. Resolve the problem in the last sentence."
         if append:
             instruction += (f"\n只返回接在前文后的 1 至 2 句法语和对应中文，不要重复原文。"
                             f"共 {max(3, request.word_count[0]-len(tokens))} 到 {room} 个法语单词。"
@@ -181,7 +183,7 @@ def listening(item: Prompt, request: Request):
         raise HTTPException(403)
     known = frozenset(tokenize(item.known))
     targets = tuple(dict.fromkeys(tokenize(item.practice)))
-    if not item.topic.strip() or not (known or targets or tokenize(item.chapter)):
+    if not item.topic.strip() or not (known or targets or tokenize(item.chapter) or item.coverage==0):
         raise HTTPException(422, "empty")
     if len(targets)>12 or len(known)>2000:
         raise HTTPException(422, "size")

@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {intent,extractFrench,sizeChoice,habiter}=require('../web/intents');
+for(const q of ['怎么生成对话？','怎么保存单词','不要保存 bonjour','How do I write an article?','保存 bonjour 吗？'])assert.equal(intent(q),'chat');
+assert.equal(intent('保存 bonjour',null,false,true),'homework');
+assert.equal(intent('把这个词加入词库'),'save');
+assert.equal(extractFrench('把这个词加入词库',{word:'ami'}),'ami');
+assert.equal(sizeChoice('写两百词的文章','long'),null);
+assert.match(habiter(true,false),/Est-ce qu’ils habitent/);
+assert.match(habiter(false,false),/Il habite dans/);
+assert.equal(intent('Generate a dialogue about shopping'),'dialogue');
+assert.equal(intent('请问怎样生成对话？'),'chat');
+assert.equal(intent('What happens when I write a story?'),'chat');
+assert.equal(sizeChoice('写一篇500个单词的文章','short'),null);
+assert.equal(sizeChoice('write a two hundred word story','short'),null);
+assert.ok(require('../web/intents').inheritedScope('改成两人对话',{scope:null}));

@@ -56,3 +56,12 @@ The private catalog links 40 entries to vocabulary and chapter starts. The stude
 
 - Local Vision indexing covered 157 student pages and 92 workbook pages across 40 entries. No answer key or media transcript retrieval. OCR may contain errors. Run swiftc CourseOCR.swift -o .venv/bin/course-ocr and invoke the executable with the verified PDF and an empty private/p0/student or private/p0/workbook directory. The page mapping applies only to this local first edition.
 - The independent reviewer reproduced volume collisions, phonetics ambiguity, Chinese page parsing and workbook fallback. Added guards and regression tests. Passed 47 Python tests and node tests/grounding.test.cjs. The in-progress Chat client passed the two-unit Chrome fixture through article history and back. Next, finish Chat actions and verify real model outputs.
+
+### P0-01 Chat checkpoint
+
+Retrieval commit 864eab9. Chat now supports bilingual starters, editable local OCR, lesson evidence, homework tables and follow-ups, reading, vocabulary, long drafts, written dialogues and turn-based role-play. Chat results are local to this origin.
+
+- Reviewer found English dialogue routing, feature questions, length recognition, free conversion attribution and multi-turn role responses. Added guards and regression checks. Reran 48 Python tests and Node intents and grounding tests. The isolated Chrome action and two-unit fixtures passed, including local Vision and synthetic page checks. The original 40 layouts passed.
+- Local Qwen returned a 73-word chapter article and a 74-word conversion. The conversion repeated narration, so the follow-up prompt now requests direct exchanges. An earlier 37-word response and a short free dialogue were below target. These are labelled unmet, never promoted to ready. A live role response failed validation. Retesting a constrained one-turn schema.
+- tests/long_live.py generated 1,004 words in ten sections. tests/long_player.browser.cjs passed with muted Thomas. Human listening quality was not assessed. Next, verify playback persistence, manual history and deletion. The initial pause test returned idle.
+- The live rerun passed tests/actions.browser.cjs with a 60-word free dialogue and a playable-format role transcript. Both browser fixture suites passed again.

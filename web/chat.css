@@ -1,0 +1,42 @@
+#sections{grid-template-columns:repeat(5,minmax(0,1fr))}
+.desk{display:flex;position:relative;height:calc(100dvh - 194px);min-height:410px;background:white;border:1px solid #d9e2d9;border-radius:20px;overflow:hidden}
+#rail{width:218px;flex-shrink:0;padding:14px;background:#ecf2eb;overflow:auto}
+#rail.shown{display:none}
+#rail button,.record{display:block;text-align:left;width:100%;margin-bottom:6px;overflow-wrap:anywhere}
+.column{min-width:0;flex:1;display:flex;flex-direction:column}
+.chatbar,#ideas,.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chatbar{padding:12px;border-bottom:1px solid #e2ebe2}
+#scope{flex:1;min-width:0}
+#thread{overflow:auto;flex:1;padding:18px;scroll-padding:15px}
+.bubble{background:#dfefe4;padding:10px 16px;border-radius:16px 16px 3px 16px;margin:12px 0 16px auto;width:fit-content;max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap}
+.bodyText{white-space:pre-wrap;line-height:1.7;margin:10px 0;overflow-wrap:anywhere}
+#composer{padding:10px;border-top:1px solid #e2ebe2}
+#ask{resize:none;display:block}
+#ideas{margin-bottom:8px}
+#composer .chatbar{padding:7px 0 0;border:none}
+#composer label{margin-right:auto}
+#ideas button,.actions button{font-size:13px;padding:5px 9px;min-height:34px}
+#ideas button,.cite{background:#eff6ef;border-color:transparent}
+#warning{color:#a33716}
+.archive{padding:10px 14px;background:white;margin:0 0 12px;border-radius:14px}
+.archive input{margin:10px 0;width:100%}
+.record small{display:block}
+dialog{width:min(600px,94vw);border:none;border-radius:18px;color:#193f37;padding:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#0e292966}
+dialog>button:first-child{float:right}
+@media(max-width:660px){
+#sections{font-size:12px}
+#sections a{overflow-wrap:anywhere}
+#rail{display:none;position:absolute;inset:0 auto 0 0;width:78%;box-shadow:6px 0 18px #103d3022;z-index:2}
+#rail.shown{display:block}
+.desk{height:calc(100dvh - 175px)}
+#ideas{display:grid;grid-template-columns:1fr 1fr}
+#ideas button{padding:4px}
+#thread{padding:12px}
+}
+.bodyText{overflow-x:auto}
+.bodyText table{border-collapse:collapse;min-width:310px;width:100%;white-space:normal}
+.bodyText td{padding:6px;border-bottom:1px solid #e3ede6}
+.bodyText tr:first-child{background:#e8f3ed;font-weight:600}
+#rail>div>button:first-child{display:none}
+@media(max-width:660px){#rail>div>button:first-child{display:block;width:auto}}
