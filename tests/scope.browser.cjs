@@ -1,0 +1,51 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'chrome'});
+ try{
+  const p=await b.newPage({viewport:{width:375,height:800}});
+  p.setDefaultTimeout(9000);
+  await p.goto('http://127.0.0.1:18766/#chat');
+  await p.fill('[name=name]','owner');
+  await p.fill('[name=password]','disposable-test');
+  await p.click('form button');
+  await p.waitForFunction(()=>document.getElementById('scope')?.options.length>1&&textbook.current());
+  await p.click('#fresh');
+  const send=async q=>{
+   const before=await p.locator('.bubble').count();
+   await p.fill('#ask',q);await p.press('#ask','Enter');
+   await p.waitForFunction(n=>document.querySelectorAll('.bubble').length>n&&!$('submitChat').disabled&&!!document.querySelector('#thread>div:last-child .answer'),before);
+  };
+  await p.evaluate(()=>bank.add(['bonjour'],'master'));
+  const q='把u1 l1-l3的单词表录入词汇表';
+  await send(q);
+  const data=await p.evaluate(()=>bank.snapshot());
+  assert.equal(new Map(data).get('bonjour'),'master');
+  for(const term of ['au revoir','âge','carte de visite',"s'appeler"])assert.equal(new Map(data).get(term),'studied');
+  assert.equal(data.length,94);
+  await send(q);assert.deepEqual(await p.evaluate(()=>bank.snapshot()),data);
+  await p.click('#chooseScope');
+  assert.ok(await p.isChecked('#pick-1-3'));
+  assert.ok(await p.evaluate(()=>$('pick-u1').indeterminate));
+  await p.check('#pick-u1');
+  await p.locator('summary').filter({hasText:'Unit 2'}).click({position:{x:16,y:20}});
+  await p.check('#pick-2-5');
+  await p.screenshot({path:'private/p0/screens/scope-mobile.png'});
+  assert.ok(await p.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth));
+  await p.click('#applyScope');
+  await send('把所选单词表加入词库');
+  assert.equal(await p.evaluate(()=>Object.values(read('learning').results).at(-1).scopes.length),5);
+  await p.click('#chooseScope');await p.check('#pick-all');await p.click('#applyScope');
+  await send('列出所选单词表');
+  assert.equal(await p.evaluate(()=>Object.values(read('learning').results).at(-1).scopes.length),40);
+  await p.click('#chooseScope');await p.uncheck('#pick-all');await p.click('#applyScope');
+  await p.reload();
+  await p.waitForFunction(()=>$('chooseScope')?.textContent.includes(locale==='en'?'No textbook':'不使用教材'));
+  await p.selectOption('#language','en');
+  await p.waitForFunction(()=>$('chooseScope').textContent.includes('No textbook'));
+  let request;
+  await p.route('**/tutor/reply',route=>{request=route.request().postDataJSON();return route.fulfill({json:{text:'Mock independent answer'}})});
+  await send('What is a lesson plan?');
+  assert.equal(request.context,'');assert.deepEqual(request.turns,[]);
+  console.log('PASS three lessons, preserved mastery, mixed tree, all and no textbook');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

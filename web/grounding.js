@@ -80,3 +80,36 @@ function columnPractice(q,sources,en,fr=false){
   return {text,drill:rows,sources:[{...page,vocabulary:undefined,id:page.id+':vocabulary:'+side,text}]};
 }
 if(typeof module!=='undefined')module.exports.columnPractice=columnPractice;
+
+// Lesson numbers in this edition are global except for the introductory unit.
+function requestedLessons(text,catalog){
+ const input=text.normalize('NFKC')
+  .replace(/第([零一二三四五六七八九十]+)课/g,(_,n)=>' L'+ordinal(n)).replace(/第?([0-9零一二三四五六七八九十]+)单元/g,(_,n)=>' U'+ordinal(n))
+  .replace(/第?([0-9零一二三四五六七八九十]+)\s*[-–—至到]\s*第?([0-9零一二三四五六七八九十]+)课/g,(_,a,b)=>' L'+ordinal(a)+'-L'+ordinal(b));
+ const groups=[...input.matchAll(/\b(?:unit[ée]?|u)\s*(\d+)/gi)];
+ if(!groups.length)return null;
+ const selected=new Set();
+ for(const [i,match] of groups.entries()){
+  const unit=catalog.filter(x=>x.unit===String(+match[1]));
+  if(!unit.length)return [];
+  const tail=input.slice(match.index+match[0].length,groups[i+1]?.index);
+  const numbers=[...tail.matchAll(/(?:lessons?|leçon|chapters?|l|第)\s*(\d+)(?:\s*(?:[-–—至到]|to)\s*(?:l|lesson|第)?\s*(\d+))?/gi)];
+  if(/(?:^|\s)(?:l|lesson|chapter)\s*[-–—]/i.test(tail)||/\d\s*[,、]\s*\d/.test(tail))return [];
+  if(!numbers.length)unit.forEach(x=>selected.add(x));
+  if(!numbers.length&&/[-–—至到]\s*\d/.test(tail))return [];
+  for(const [,first,last=first] of numbers){
+   const rows=unit.filter(x=>+x.number>=+first&&+x.number<=+last);
+   if(!rows.length||rows.length!==+last- +first+1)return [];
+   rows.forEach(x=>selected.add(x));
+  }
+ }
+ return catalog.filter(x=>selected.has(x));
+}
+function bankRequest(q){
+ return !/不要|别|如何|怎么|能否|能不能|是否|[?？]|不能|不想|不需要|不导入|不加入|不录入|为什么|例如|比如|\b(?:how|can|don't|not|why)\b/i.test(q)&&
+  /录入|导入|添加到|加入|存入|保存到|\b(?:add|import|save)\b/i.test(q)&&
+  /词汇表|词库|生词本|单词本|word bank|my vocabulary|my words/i.test(q)&&
+  /单词表|所选|选中|本课|这些课|教材词表|全部词表|单元|\bu\s*\d|selected|lessons?|unit/i.test(q)&&
+  !/左栏|右栏|左边|右边|只要|仅限|部分|除了|排除|第.{1,3}个词|\b(?:except|only|exclude)\b/i.test(q);
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{requestedLessons,bankRequest});

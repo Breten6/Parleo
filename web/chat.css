@@ -61,3 +61,14 @@ dialog>button:first-child{float:right}
 .wordRow div{flex:1 1 145px;font-size:14px}
 .glossary strong{font:600 16px system-ui;letter-spacing:0}
 .glossary .tools{position:sticky;top:0;background:white;padding:5px 0;z-index:1}
+#chooseScope{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left}
+.lessonTree{max-height:49dvh;overflow:auto;overscroll-behavior:contain;border-block:1px solid #ceded6;margin:10px 0}
+.lessonTree details{padding:0;margin:0;border:0;border-bottom:1px solid #edf2ef}
+.lessonTree summary{display:flex;align-items:center;gap:10px;cursor:pointer;background:#f2f7f3;padding:0 12px}
+.lessonTree summary::before{content:'▸';color:#265846}
+.lessonTree details[open] summary::before{content:'▾'}
+.lessonTree summary small{margin-left:auto}
+.lessonTree label,.scopeFooter label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:0}
+.lessonTree details>label{padding:4px 8px 4px 42px}
+.lessonTree input,.scopeFooter input{width:18px;height:18px;flex:none;margin:0;accent-color:#185b47}
+.scopeFooter{display:flex;justify-content:space-between;gap:8px;align-items:center}

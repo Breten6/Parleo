@@ -25,3 +25,11 @@ assert.deepEqual(drill.drill,page.vocabulary.left);
 assert.ok(!JSON.stringify(drill).includes('hidden'));
 assert.deepEqual(columnPractice(query,[],false).sources,[]);
 assert.deepEqual(columnPractice(query,[{vocabulary:{right:[]}}],false).sources,[]);
+const {requestedLessons,bankRequest}=require('../web/grounding');
+const book=[1,2,3,4,5,6].map(n=>({unit:n<5?'1':'2',number:String(n)}));
+for(const q of ['把u1 l1-l3的单词表录入词汇表','U1 L1–L3','第一单元第一至三课','Unit 1 lessons 1 to 3'])
+ assert.deepEqual(requestedLessons(q,book),book.slice(0,3),q);
+assert.deepEqual(requestedLessons('U1 + U2 L6',book),[...book.slice(0,4),book[5]]);
+assert.deepEqual(requestedLessons('U1 L1-L8',book),[]);
+assert.equal(bankRequest('把u1 l1-l3的单词表录入词汇表'),true);
+for(const q of ['不要导入所选单词表到词库','怎么把所选单词表录入词汇表','把 bon 加入词汇表','如何导入词表到词库？'])assert.equal(bankRequest(q),false,q);

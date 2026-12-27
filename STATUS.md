@@ -184,3 +184,8 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Resolve explicit language requests, then recognizable Chinese, English or French questions, then the account locale. Store the decision on each turn. Keep examples, role play and voice selection independent.
 - Passed .venv/bin/python -m unittest discover -s tests (65), node tests/intents.test.cjs and isolated Chrome tests context.browser.cjs and language.browser.cjs (mock tutor for routing). Local Qwen returned the requested languages for 请用法语解释 bon, bien and bon 和 bien 有什么区别？ after Chinese history.
 - Next: evaluate mixed-language requests and grammar accuracy. Qwen still occasionally mislabels bon. Dedicated dictionary translations and textbook glosses remain Chinese. Physical phone not tested.
+
+## Hierarchical Chat scope and vocabulary import
+- Per-thread unit and lesson checkboxes support mixed selections, all lessons and independent chat. Changing the selection starts a fresh model context without deleting messages. Multiple lessons supply glossary context, not full textbook text.
+- Import with "Import U1 L1-L3 into my word bank" or the Import words shortcut. Preserve phrases and existing ratings. Local private/book/reviewed-terms.json overrides Chat catalog terms for U1 lessons 1–3 (94 normalized unique entries). The remaining lessons use the existing catalog and need verification. Keep this private file outside Git.
+- Passed 65 Python tests (.venv/bin/python -m unittest discover -s tests), Node grounding and intents tests, and isolated Chrome context, language and scope browser tests. Reproduce with tests/account_server.py and node tests/scope.browser.cjs. No personal bank mutations or physical phone test.

@@ -28,7 +28,16 @@ def local(request: Request):
 
 def catalog():
     path = root / "book/catalog.json"
-    return json.loads(path.read_text())["lessons"] if path.is_file() else []
+    lessons = json.loads(path.read_text())["lessons"] if path.is_file() else []
+    reviewed = path.with_name("reviewed-terms.json")
+    if reviewed.is_file():
+        terms = json.loads(reviewed.read_text())
+        for lesson in lessons:
+            key = f"{lesson['unit']}:{lesson['number']}"
+            if key in terms:
+                lesson["terms"] = terms[key]
+                lesson["reviewed"] = True
+    return lessons
 
 
 def pages(item):
@@ -125,7 +134,7 @@ class Turn(BaseModel):
     practice: str = Field(default="",max_length=500)
     known: str = Field(default="",max_length=24000,exclude=True)
     strict: bool = False
-    terms: str = Field(default="",max_length=8000)
+    terms: str = Field(default="",max_length=18000)
     length: tuple[int,int] = (60,100)
 
 

@@ -52,6 +52,16 @@ const bank=(()=>{
     window.dispatchEvent(new Event('parleo-bank'));
     return true;
   }
+  function importTerms(terms){
+    const next=latestBank(),before=next.size;
+    for(const word of terms){
+      const key=word.normalize().trim().toLowerCase().replaceAll('’',"'");
+      if(key&&!next.has(key))next.set(key,'studied');
+    }
+    const count=next.size-before;
+    if(count&&!persist(next))throw Error('storage');
+    return count;
+  }
   function add(terms,state='studied',target=note){
     const next=latestBank(),before=next.size;
     for(const w of words(terms.join(' ')))if(!next.has(w))next.set(w,state);
@@ -149,5 +159,5 @@ const bank=(()=>{
     options($('addState'),$('addState').value);draw();offer(excerpt);
   });
   options($('addState'),'studied');draw();
-  return {snapshot:()=>[...latestBank()],add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
+  return {importTerms,snapshot:()=>[...latestBank()],add,offer,all:()=>[...entries.keys()],mastered:()=>[...entries].filter(([,s])=>s==='master').map(([w])=>w)};
 })();
