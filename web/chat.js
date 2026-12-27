@@ -172,7 +172,7 @@ async function solve(m,signal,last){
  }
  if(type==='course'&&rows.length&&!locator(q)&&!followup&&
     (rows.length>1||/单词表|词表|词汇表|word list|vocabulary list/i.test(q))){
-  if(/词表|单词表|词汇表|word list|vocabulary list/i.test(q)||m.only)return {text:material,sources:[]};
+  if(/词表|单词表|词汇表|word list|vocabulary list/i.test(q)||m.only)return {text:material,cardTerms:terms,sources:[]};
   return api('/tutor/reply',{kind:'chat',language,prompt:q,context:material,turns},signal);
  }
  const query=followup||q;
@@ -336,7 +336,7 @@ function submit(retry,chosen,version){
    const summary=m.replyLanguage==='zh-CN'?('新增 '+count+' 个词条，已有 '+(total-count)+' 个。原有学习状态不变。'):
     ('Added '+count+' entries · '+(total-count)+' already saved. Existing progress preserved.');
    answer.text=summary+'\n'+answer.text;
-   delete answer.terms;
+   answer.cardTerms=answer.terms;delete answer.terms;
   }
   if(!update(d=>{
    const saved=d.threads.find(x=>x.id===threadId)?.messages.find(x=>x.id===m.id);
@@ -392,7 +392,12 @@ function renderResult(r,inside){
  if(r.metrics&&r.size)box.append(el('small',({short:'20–45',long:'60–100',extended:'1000–1200'})[r.size]+' · '+Math.round(100*r.metrics.coverage||0)+'% '+t('已掌握词覆盖','known coverage')));
  if(r.metrics)box.append(el('div',r.metrics.total+' '+t('词','words')+' · '+(r.strict?t('严格','Strict'):t('自由','Free'))+
   (r.status==='needs_revision'?t(' · 未达标',' · Constraints unmet'):'')));
- if(!r.drill?.length)box.append(formatted(content(r)));
+ const legacyImport=r.type==='bankImport'&&r.scopes?.length&&!r.cardTerms;
+ const cards=legacyImport?[...new Set(r.scopes.flatMap(x=>catalog.find(y=>positionKey(y)===positionKey(x))?.terms||[]))]:r.cardTerms;
+ if(cards?.length){
+  if(r.type==='bankImport')box.append(formatted(content(r)));
+  glossaryPlayer.render(box,{id:r.id,text:describe(r.scopes||[]),drill:cards.map(x=>[x,'',''])});
+ }else if(!r.drill?.length)box.append(formatted(content(r)));
  if(r.drill?.length){
   const showIpa=glossaryPlayer.render(box,r);
   if(!r.ipa){
@@ -405,7 +410,7 @@ function renderResult(r,inside){
   const show=(i,reveal=false)=>{
    const [word,usage,meaning]=r.drill[i];
    const last=i===r.drill.length-1;
-   popup((i+1)+' / '+r.drill.length,el('p',meaning),
+   popup((i+1)+' / '+r.drill.length,el('p',box.querySelectorAll('.wordMeaning')[i]?.textContent||meaning),
     el('h3',reveal?word+' · '+usage+(r.ipa?' '+r.ipa[i]:''):t('请回忆法语','Recall the French')),
     button(!reveal?t('显示答案','Reveal'):last?t('完成','Finish'):t('下一词','Next'),
      ()=>!reveal?show(i,true):last?modal.close():show(i+1)));

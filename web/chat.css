@@ -72,3 +72,18 @@ dialog>button:first-child{float:right}
 .lessonTree details>label{padding:4px 8px 4px 42px}
 .lessonTree input,.scopeFooter input{width:18px;height:18px;flex:none;margin:0;accent-color:#185b47}
 .scopeFooter{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.wordExample{flex:1 0 100%;margin:0 0 3px;color:#31564e;font:17px/1.45 Georgia,serif;overflow-wrap:anywhere}
+.wordExample:empty{display:none}
+.wordMeaning small{display:inline;font-size:11px;color:#486259}
+#bankRows .wordRow{grid-column:2/-1;border:0;padding:0 0 4px;min-width:0;overflow-wrap:anywhere}
+#bankRows .wordRow button{font:14px system-ui;min-width:38px;min-height:36px}
+#bankRows button[lang]{overflow-wrap:anywhere}
+#wordPopup{width:min(430px,94vw);max-height:85dvh}
+#wordPopup h2{margin:4px 38px 12px 0}
+#wordPopup .glossary .tools{position:static}
+#wordPopup .primary{width:100%}
+.wordExample,#excerpt,.bodyText,#lines .row{cursor:help}
+@media(max-width:420px){
+ html[lang="en"] #sections{grid-template-columns:1.12fr 1.18fr 1.4fr 1fr .65fr}
+ html[lang="en"] #sections a{font-size:clamp(10px,3vw,12px);padding-inline:0}
+}

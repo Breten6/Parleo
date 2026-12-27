@@ -189,3 +189,7 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Per-thread unit and lesson checkboxes support mixed selections, all lessons and independent chat. Changing the selection starts a fresh model context without deleting messages. Multiple lessons supply glossary context, not full textbook text.
 - Import with "Import U1 L1-L3 into my word bank" or the Import words shortcut. Preserve phrases and existing ratings. Local private/book/reviewed-terms.json overrides Chat catalog terms for U1 lessons 1–3 (94 normalized unique entries). The remaining lessons use the existing catalog and need verification. Keep this private file outside Git.
 - Passed 65 Python tests (.venv/bin/python -m unittest discover -s tests), Node grounding and intents tests, and isolated Chrome context, language and scope browser tests. Reproduce with tests/account_server.py and node tests/scope.browser.cjs. No personal bank mutations or physical phone test.
+
+## Bilingual vocabulary cards
+- Shared localized meanings, IPA, French examples and playback for Chat, the bank and expandable chapter lists. 94 starter cards and local Qwen notes. Google speech requires explicit playback.
+- Passed .venv/bin/python -m unittest discover -s tests (68), Node intent and grounding tests and isolated Chrome glossary, scope, language and context checks. Google playback simulated. Review generated translations when expanding the dictionary.

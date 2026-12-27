@@ -119,6 +119,7 @@ const bank=(()=>{
       row.append(checkbox,name,select,remove);rows.push(row);
     }
     $('bankRows').replaceChildren(...rows);
+    window.dispatchEvent(new Event('parleo-bank-render'));
     if(!rows.length)$('bankRows').textContent=msg('emptyBank');
     selection();
   }

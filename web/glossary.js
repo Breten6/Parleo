@@ -16,8 +16,62 @@ const glossaryPlayer=(()=>{
  function variants(word){
   return [...new Set(word.includes('(')?[word.replace(/\(.*?\)/g,''),word.replace(/[()]/g,'')]:[word])];
  }
- function render(box,r){
-  if(active&&active.id===r.id&&!active.root.isConnected){
+ const normalize=text=>text.normalize().toLowerCase().replaceAll('’',"'").replace(/[!?.,]+$/,'').trim();
+ const cache=new Map();
+ let queue=Promise.resolve();
+ function request(action,text){
+  const key=action+':'+text;
+  if(!cache.has(key)){
+   const work=fetch('/reader/'+action,{method:'POST',headers:{'X-Parleo':'reader','Content-Type':'application/json'},
+    body:JSON.stringify({text})}).then(res=>{if(!res.ok)throw Error();return res.json()});
+   cache.set(key,work);
+   work.catch(()=>cache.delete(key));
+  }
+  return cache.get(key);
+ }
+ function visible(node,run){
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(x=>x.isIntersecting))return;
+   observer.disconnect();
+   queue=queue.then(async()=>{
+    if(!node.isConnected)return;
+    const rect=node.getBoundingClientRect();
+    if(!node.getClientRects().length||rect.bottom<0||rect.top>innerHeight){visible(node,run);return}
+    await run();
+   }).catch(()=>{});
+  });
+  observer.observe(node);
+ }
+ function fill(row,word,meaning,ipa,details,example){
+  const text=variants(word)[0].trim(),key=normalize(text);
+  const entry=Object.hasOwn(wordCards,key)?wordCards[key]:null;
+  const language=locale;
+  function paint(en,zh,sentence){
+   details.textContent=language==='en'?en:meaning||zh;
+   example.textContent=sentence;
+  }
+  if(entry){
+   const [phonetic,en,zh,sentence]=entry;
+   if(ipa.textContent==='…')ipa.textContent='['+phonetic+']';
+   paint(en,zh,sentence);return;
+  }
+  details.textContent=language==='en'?'…':meaning||'…';
+  const load=async()=>{
+   if(ipa.textContent==='…'||ipa.textContent==='—'){
+    try{ipa.textContent='['+(await request('ipa',text)).value+']'}catch{ipa.textContent='—'}
+   }
+   try{
+    const data=await request('cards/notes',text);
+    paint(data.en,data.zh,data.example);
+    const badge=document.createElement('small');badge.textContent=' · AI';details.append(badge);
+   }catch{
+    details.replaceChildren(language==='en'?'':meaning,button(t('重试释义','Retry definition'),()=>{details.textContent='…';load()}));
+   }
+  };
+  if(row.closest('#wordPopup'))load();else visible(row,load);
+ }
+ function render(box,r,bankRows){
+  if(!bankRows&&active&&active.id===r.id&&!active.root.isConnected){
    box.append(active.root);
    return active.showIpa;
   }
@@ -33,25 +87,40 @@ const glossaryPlayer=(()=>{
   }
   voice.value=voices.current;
   voice.onchange=()=>voices.select(voice.value);
-  const loop=button(t('↻ 整列循环','↻ Loop list'),()=>play(items,true));
+  const loop=button(r.drill.length===1?t('↻ 循环','↻ Repeat'):t('↻ 整列循环','↻ Loop list'),()=>play(items,true));
   const cancel=button(t('停止','Stop'),stop);cancel.hidden=true;
   bar.append(voice,loop,cancel);root.append(label,bar,status);
   const items=[],ipaCells=[];
+  const saved=new Set(bank.snapshot().map(([key])=>key));
+  box.append(root);
   for(const [i,[word,usage,meaning]] of r.drill.entries()){
    const row=document.createElement('div'),details=document.createElement('div'),ipa=document.createElement('span');
    row.className='wordRow';ipa.className='wordIpa';ipaCells.push(ipa);
    const names=variants(word),values=r.ipa?.[i]?.split(' / ');
    for(const [j,text] of names.entries()){
     if(j&&values?.length===1)continue;
-    const item={text,row};
+    const spoken=text.normalize().replaceAll('’',"'");
+    const item={text:/^\p{Lu}\p{Ll}+$/u.test(spoken)?spoken.toLowerCase():spoken,row};
     const b=button('▶ '+(names.length===1||values?.length===1?word:text),()=>play([item],false));
-    b.lang='fr';b.setAttribute('aria-label',t('播放 ','Play ')+text);
+    if(bankRows)b.textContent='▶';else b.lang='fr';b.setAttribute('aria-label',t('播放 ','Play ')+text);
     row.append(b);items.push(item);
    }
    ipa.textContent=r.ipa?.[i]||'…';
-   details.append(usage+' · '+meaning);row.append(ipa,details);root.append(row);
+   const translation=document.createElement('span'),example=document.createElement('p');
+   translation.className='wordMeaning';example.className='wordExample';example.lang='fr';
+   if(usage)details.append(usage+' · ');
+   details.append(translation);row.append(ipa,details,example);
+   if(bankRows)bankRows[i].append(row);else root.append(row);
+   if(!bankRows&&box.id!=='wordPopup'){
+    const saveTerm=button('＋',()=>{
+     try{bank.importTerms([normalize(names[0])]);saveTerm.textContent='✓';saveTerm.disabled=true}
+     catch{saveTerm.textContent=msg('storageFail')}
+    });
+    if(saved.has(normalize(names[0]))){saveTerm.textContent='✓';saveTerm.disabled=true}
+    saveTerm.setAttribute('aria-label',t('加入词库 ','Save ')+names[0]);row.insertBefore(saveTerm,example);
+   }
+   fill(row,word,meaning,ipa,translation,example);
   }
-  box.append(root);
   function showIpa(values){ipaCells.forEach((cell,i)=>cell.textContent=values[i])}
   async function play(sequence,repeat){
    stop();
@@ -67,7 +136,7 @@ const glossaryPlayer=(()=>{
    try{
     const texts=[...new Set(sequence.map(i=>i.text))];
     const saved=new Map();
-    if(cloud){
+    if(cloud&&texts.length<=200){
      const res=await fetch('/reader/recordings/match',{method:'POST',headers,signal,
       body:JSON.stringify({items:texts.map(text=>({text,voice:chosen}))})});
      if(!res.ok)throw Error();
@@ -115,5 +184,10 @@ const glossaryPlayer=(()=>{
  function afterDraw(){
   if(active&&!active.root.isConnected)stop();
  }
- return {render,stop,variants,afterDraw};
+ function list(box,terms,bankRows){
+  box.replaceChildren();
+  if(terms.length)render(box,{id:crypto.randomUUID(),text:'',drill:terms.map(x=>[x,'',''])},bankRows);
+  afterDraw();
+ }
+ return {render,stop,variants,afterDraw,list};
 })();
