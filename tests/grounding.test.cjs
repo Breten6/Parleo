@@ -12,3 +12,16 @@ assert.equal(findEvidence(one,'PDF 第999页',[],false).length,0);
 assert.equal(resolveScope('语音第三课',[one,{...one,unit:'0'}],null,one).unit,'0');
 assert.deepEqual(findEvidence(one,'练习册第三课'),[]);
 assert.deepEqual(findEvidence(one,'第九页'),[]);
+
+const {locator,columnPractice}=require('../web/grounding.js');
+const query='背诵教材P31单词表左边一列的单词';
+const indexed={...one,studentPages:[{printed:31,pdf:33}]};
+assert.equal(resolveScope(query,[indexed,two],null,two),indexed);
+assert.equal(locator('PDF page 33').pdf,true);
+assert.equal(locator('p. 31').page,31);
+const page={id:'sample',vocabulary:{left:[['a','b','c']],right:[['hidden','d','e']]}};
+const drill=columnPractice(query,[page],false);
+assert.deepEqual(drill.drill,page.vocabulary.left);
+assert.ok(!JSON.stringify(drill).includes('hidden'));
+assert.deepEqual(columnPractice(query,[],false).sources,[]);
+assert.deepEqual(columnPractice(query,[{vocabulary:{right:[]}}],false).sources,[]);

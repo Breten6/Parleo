@@ -32,6 +32,11 @@ function resolveScope(text,lessons,reference,current){
   if(!p.unit&&p.number&&base?.unit!=='0'&&possible.some(x=>x.unit!=='0')){
     for(let i=possible.length-1;i>=0;i--)if(possible[i].unit==='0')possible.splice(i,1);
   }
+  const loc=locator(text);
+  if(loc&&!loc.work){
+    const hits=possible.filter(x=>x.studentPages?.some(y=>y[loc.pdf?'pdf':'printed']===loc.page));
+    if(hits.length===1)return hits[0];
+  }
   if(possible.length===1)return possible[0];
   if(!base)return null;
   const same=possible.filter(x=>x.volume===base.volume&&x.unit===base.unit);
@@ -39,7 +44,7 @@ function resolveScope(text,lessons,reference,current){
   return same.find(x=>x.number===base.number)||null;
 }
 function locator(text){
-  const match=text.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?page\s*(\d+)/i);
+  const match=text.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?(?:page|\bp\.?)\s*(\d+)/i);
   if(!match)return null;
   return {pdf:/pdf/i.test(match[0]),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook/i.test(text)};
 }
@@ -62,3 +67,16 @@ function findEvidence(scope,text,notes=[],only=false){
   return sources.sort((a,b)=>rank(b)-rank(a));
 }
 if(typeof module!=='undefined')module.exports={resolveScope,findEvidence,scopeNumbers,locator};
+
+function columnPractice(q,sources,en){
+  if(!locator(q)||!/词表|词汇表|vocabulaire|vocabulary|(?:左|右|left|right).*(?:单词|词汇|words)/i.test(q))return null;
+  const side=/左|left/i.test(q)?'left':/右|right/i.test(q)?'right':'both';
+  const page=sources[0],cols=page?.vocabulary;
+  const rows=side==='both'?(cols?.left&&cols.right?[...cols.left,...cols.right]:null):cols?.[side];
+  if(!rows?.length)return {sources:[],text:en?'No verified glossary for this page and column.':'该页对应栏位还没有核对过的词表。'};
+  const title=(en?{left:'Left',right:'Right',both:'Both columns'}:{left:'左栏',right:'右栏',both:'两栏'})[side];
+  const text=title+' · '+rows.length+(en?' entries':' 个词条')+'\n'+
+    (en?'French | Usage | Chinese':'法语 | 词性或用法 | 中文')+'\n'+rows.map(row=>row.join(' | ')).join('\n');
+  return {text,drill:rows,sources:[{...page,vocabulary:undefined,id:page.id+':vocabulary:'+side,text}]};
+}
+if(typeof module!=='undefined')module.exports.columnPractice=columnPractice;

@@ -152,6 +152,8 @@ async function solve(m,signal,last){
   const passages=await api('/tutor/passages/'+scope.unit+'/'+scope.number,undefined,signal);
   sources=findEvidence({...item,sources:passages},q,read('courses')||[],m.only);
   if(type==='course'){
+   const practice=columnPractice(q,sources,locale==='en');
+   if(practice)return practice;
    const answer=evidence({...item,sources:passages},q,sources,m.only);
    if(answer.supplement){
     try{
@@ -293,6 +295,17 @@ function renderResult(r,inside){
  if(r.metrics)box.append(el('div',r.metrics.total+' '+t('词','words')+' · '+(r.strict?t('严格','Strict'):t('自由','Free'))+
   (r.status==='needs_revision'?t(' · 未达标',' · Constraints unmet'):'')));
  box.append(formatted(content(r)));
+ if(r.drill?.length){
+  const show=(i,reveal=false)=>{
+   const [word,usage,meaning]=r.drill[i];
+   const last=i===r.drill.length-1;
+   popup((i+1)+' / '+r.drill.length,el('p',meaning),
+    el('h3',reveal?word+' · '+usage:t('请回忆法语','Recall the French')),
+    button(!reveal?t('显示答案','Reveal'):last?t('完成','Finish'):t('下一词','Next'),
+     ()=>!reveal?show(i,true):last?modal.close():show(i+1)));
+  };
+  box.append(button(t('开始背诵','Practice'),()=>show(0)));
+ }
  if(r.word&&r.type!=='save')localPlayback(box,r);
  if(r.type==='save')box.append(el('small',t('已执行存词','Word saved at that time')));
  if(r.status==='needs_revision'){

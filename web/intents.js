@@ -8,6 +8,7 @@ function intent(q,last,role,imported){
  if(/^(请|帮我|请帮我)?(查询|查一下|查词|查|(?:lookup|look up)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'lookup';
  if(/^(请|帮我|请帮我)?(翻译|朗读|读一下|读|(?:translate|read)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'read';
  if(/角色扮演|role[ -]?play|陪我练习对话/i.test(q))return 'turn';
+ if(/词表|词汇表|单词|vocabulaire|vocabulary|words/i.test(q)&&/(?:\bp\.?|page)\s*\d|页/i.test(q))return 'course';
  if(/作业|默写|变位|homework|conjugat/i.test(q))return 'homework';
  if(/对话|dialogue|dialog\b/i.test(q)&&/生成|改成|写|create|generate|write|convert|make/i.test(q))return 'dialogue';
  if(/(?:写|生成|创作).*(?:文章|短文|故事)|(?:write|generate).*(article|story)/i.test(q))return 'article';

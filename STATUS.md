@@ -103,3 +103,10 @@ Final checks passed 52 Python unittests, syntax checks, four Node unit suites, a
 ### Model-backed homework repair
 
 The initial habiter exercise bypassed the model. A general Chat request reproduced HTTP 503 after 49 seconds. Replaced the generic payload for Chat and homework with structured teaching fields and separate subject fields for conjugation practice. Verified the actual failed aller request in the original browser thread with all six forms, examples and recall prompts. The local API returned HTTP 200 for both a general question and the exercise. Passed 53 tests with .venv/bin/python -m unittest discover -s tests. Model wording can still vary. Next, expand live homework checks across tenses.
+
+## Printed-page glossary practice
+
+- Done: resolve student print pages across lessons, distinguish PDF page numbers, and drill a verified column from Chinese to French. The local edition uses PDF minus two based on sampled footers.
+- Decision: keep reviewed rows in ignored private/p0/layout/student/<pdf>.json (printed, pdf, left and right arrays of French, usage and Chinese triples). No model fallback or mastery changes for column drills.
+- Verified: .venv/bin/python -m unittest discover -s tests (53 passed), node tests/grounding.test.cjs, node tests/intents.test.cjs and node tests/columns_live.browser.cjs (Chrome, print 31 / PDF 33, left 19 and right 18, no model calls, unchanged lesson). Reproduce with "Practice textbook P31 vocabulary left column".
+- Next: only print 31 has manually checked columns on this machine. Extract bounding boxes and verify additional pages before enabling their drills. Recheck offsets if replacing the edition.

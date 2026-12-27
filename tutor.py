@@ -41,6 +41,28 @@ def pages(item):
         yield "workbook", workbook[n-1], 3, end-workbook[n-1]
 
 
+def student_pages(item):
+    _, start, offset, count = next(pages(item))
+    for pdf in range(start + offset, start + offset + count):
+        # Verified against the printed footers in the local student edition.
+        yield dict(pdf=pdf, printed=pdf - 2)
+
+
+def vocabulary(source, pdf, printed):
+    path = root / "p0/layout" / source / f"{pdf}.json"
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or data.get("pdf") != pdf or data.get("printed") != printed:
+        return {}
+    return {side: rows for side in ("left", "right")
+            if isinstance(rows := data.get(side), list) and rows and
+            all(isinstance(row, list) and len(row) == 3 and
+                all(isinstance(x, str) and x.strip() and not re.search(r"[|\r\n]", x)
+                    for x in row) for row in rows)}
+
+
 def passages(item):
     for source, start, offset, count in pages(item):
         if not (root / "references" / (source + ".pdf")).exists():
@@ -48,18 +70,19 @@ def passages(item):
         for page in range(start, start + count):
             pdf = page + offset
             path = root / "p0" / source / f"{pdf}.txt"
-            if not path.is_file():
-                continue
-            text = path.read_text().strip()
-            if text:
+            if source == "student":
+                page = pdf - 2
+            columns = vocabulary(source, pdf, page)
+            text = path.read_text().strip() if path.is_file() else ""
+            if text or columns:
                 yield dict(id=f"v1:{source}:{pdf}", kind="book", source=source,
-                           printed=page, pdf=pdf, text=text)
+                           printed=page, pdf=pdf, text=text, vocabulary=columns)
 
 
 @router.get("/catalog")
 def directory(request: Request):
     local(request)
-    return JSONResponse(catalog(), headers={"Cache-Control":"no-store"})
+    return JSONResponse([dict(x, studentPages=list(student_pages(x))) for x in catalog()], headers={"Cache-Control":"no-store"})
 
 
 @router.get("/passages/{unit}/{lesson}")
