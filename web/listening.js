@@ -105,6 +105,8 @@
         const res=await fetch('/reader/speech',{method:'POST',signal:controller.signal,
           headers:{'X-Parleo':'reader','Content-Type':'application/json'},
           body:JSON.stringify({text:data.lines[index][0],rate:120,...choice})});
+        if(choice.cloud_consent)voices.update();
+        if(res.headers.get('X-Parleo-Speech')==='limit'){localText($('error'),'cloudLimit');return null;}
         if(!res.ok)throw Error();
         const blob=await res.blob();
         if(controller.signal.aborted)return null;

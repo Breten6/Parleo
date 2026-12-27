@@ -137,3 +137,8 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 
 - Both live voice endpoints reported Google disabled. Added one-time Thomas playback and a persistent local voice selector. No automatic fallback or provider requests.
 - Passed node tests/local_voice.browser.cjs, node tests/voices.browser.cjs and node tests/repetition.browser.cjs. Real Thomas playback advanced in muted Chrome. Google synthesis was simulated. Physical iPhone playback remains unverified.
+
+## Shared speech guard
+
+- Added a persistent 900,000-character rolling 32-day preflight guard and local remaining allowance. Cloud configuration stays off. Restart both services when credentials are provisioned.
+- Passed 56 unittest cases and the voices, local_voice and repetition browser suites. Mocked Google requests only. Google billing and real cloud synthesis remain unverified.

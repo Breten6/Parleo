@@ -23,3 +23,7 @@ Choose fr-FR or fr-CA and Aoede, Charon, Kore or Puck. The browser asks before t
 ## Simulated playback
 
 Run .venv/bin/python playback_demo.py for an offline virtual timeline. POST /v1/playlists takes a retained ready story ID, repeat from 1 to 10, gap_ms from 500 to 5000 and a supported speed. The in-memory API retains up to 100 accepted stories. Sentence indices start at zero and repetitions at one. Durations are simulated estimates. prepare_audio.py separately renders development fixtures into the ignored web/audio directory.
+
+## Local Chirp 3 HD guard
+
+Desktop and phone share a 900,000-character rolling 32-day limit, rounded conservatively to whole hours. The backend reserves plain text length before each synthesis call. Failed attempts stay counted. Keep private/speech_usage.sqlite3 across restarts and migrations. The display reports local capacity, not Google billing data. Deleting the ledger, changing the system clock, sharing billing with other clients or existing usage can invalidate the margin. Verify eligibility, pricing and prior account usage before configuring both processes and restarting them. Leave credentials unset if zero cost must be guaranteed.

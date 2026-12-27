@@ -3,9 +3,39 @@ import base64
 import io
 import os
 import wave
+import sqlite3
+import time
+from contextlib import closing
+from pathlib import Path
 
 import httpx
 from fastapi import HTTPException, Response
+
+
+ledger = Path(__file__).resolve().parent / "private" / "speech_usage.sqlite3"
+LIMIT = 900_000
+WINDOW = 32 * 86400
+
+
+def reserve(characters):
+    """Serialize desktop and mobile reservations. Never refund ambiguous failures."""
+    try:
+        ledger.parent.mkdir(exist_ok=True)
+        with closing(sqlite3.connect(ledger)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS usage (hour INTEGER PRIMARY KEY, amount INTEGER NOT NULL)")
+            hour = int(time.time()) // 3600
+            used = db.execute("SELECT COALESCE(SUM(amount),0) FROM usage WHERE hour >= ?",
+                              (hour - WINDOW // 3600,)).fetchone()[0]
+            if used + characters > LIMIT:
+                raise HTTPException(429, "Local speech limit reached",
+                                    headers={"X-Parleo-Speech": "limit"})
+            if characters:
+                db.execute("INSERT INTO usage VALUES (?,?) ON CONFLICT(hour) DO UPDATE SET amount=amount+excluded.amount",
+                           (hour, characters))
+            return LIMIT - used - characters
+    except (OSError, sqlite3.Error) as exc:
+        raise HTTPException(503, "Speech ledger unavailable") from exc
 
 
 def configured():
@@ -15,6 +45,7 @@ def configured():
 def synthesize(text, voice):
     if not configured():
         raise HTTPException(503, "Google voice not configured")
+    reserve(len(text))
     with httpx.Client(timeout=35, trust_env=False) as client:
         response = client.post(
             "https://texttospeech.googleapis.com/v1/text:synthesize",

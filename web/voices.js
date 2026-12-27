@@ -4,6 +4,8 @@ Object.assign(messages,{
   franceVoice:['法国法语','French (France)'], canadaVoice:['加拿大法语','French (Canada)'],
   localOnce:['用 Thomas 朗读这段','Play this with Thomas'],
   switchLocal:['切换到 Thomas（免费）','Switch to Thomas (free)'],
+  cloudLimit:['已达本地用量限制，未发送。可选择 Thomas。','Local limit reached. Nothing sent. Select Thomas to continue.'],
+  cloudBudget:['近 32 天本地额度剩余 {0} 字符 · 不含其他应用','Local 32-day allowance: {0} characters left · excludes other apps'],
   cloudOff:['Google Cloud 尚未配置。可听官方样本或选择 Thomas。','Google Cloud is not configured. Try official samples or select Thomas.'],
   cloudWarn:['朗读文本将发送给 Google，可能计费。','Spoken text goes to Google. Charges may apply.'],
   cloudAsk:['使用 {0}？将以下 {1} 个字符发给 Google 合成语音，可能产生费用。','Use {0}? Send these {1} characters to Google for speech. Charges may apply.'],
@@ -14,7 +16,7 @@ Object.assign(messages,{
 });
 const voices=(()=>{
   const names=['Aoede','Charon','Kore','Puck'];
-  let current=read('voice')||'Thomas',ready=false;
+  let current=read('voice')||'Thomas',ready=false,remaining;
   const panels=['readVoice','storyVoice'].map(id=>{
     const box=$(id);
     box.innerHTML='<div class="tools"><select aria-label="合成语音 / Synthetic voice"><option value="Thomas">Thomas · Mac</option><option value="fr-FR" data-msg="franceVoice"></option><option value="fr-CA" data-msg="canadaVoice"></option></select><select aria-label="Google Chirp 3 HD"></select></div><small hidden><span></span> <a href="https://docs.cloud.google.com/text-to-speech/docs/list-voices-and-types" target="_blank" rel="noreferrer" data-msg="samples"></a></small>';
@@ -41,10 +43,12 @@ const voices=(()=>{
       if(!name.hidden)name.value=current.split('-').pop();
       box.querySelector('small button').hidden=ready;
       localText(box.querySelector('span'),ready?'cloudWarn':'cloudOff');
+      if(ready&&Number.isFinite(remaining))box.querySelector('span').append(' · '+msg('cloudBudget',remaining));
     }
   }
   applyLanguage();sync();
-  fetch('/reader/voices').then(r=>r.json()).then(data=>{ready=data.google===true;sync();}).catch(()=>{});
+  function update(){return fetch('/reader/voices',{cache:'no-store'}).then(r=>r.json()).then(data=>{remaining=data.remaining;ready=data.google===true;sync();}).catch(()=>{});}
+  update();
   function approve(text,out,playLocal){
     if(current==='Thomas')return {};
     if(!ready){
@@ -57,5 +61,5 @@ const voices=(()=>{
     }
     return {voice:current,cloud_consent:true};
   }
-  return {approve,get cloud(){return current!=='Thomas';}};
+  return {approve,update,get cloud(){return current!=='Thomas';}};
 })();

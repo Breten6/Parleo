@@ -70,7 +70,9 @@ def render(item):
 
 @router.get("/voices")
 def voice_status():
-    return {"google": google_voice.configured()}
+    if not google_voice.configured():
+        return {"google": False}
+    return {"google": True, "remaining": google_voice.reserve(0), "limit": google_voice.LIMIT}
 
 
 @router.post("/{action}")

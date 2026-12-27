@@ -2,6 +2,10 @@ import base64
 import io
 import os
 import unittest
+import tempfile
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import google_voice
 import wave
 from unittest.mock import patch
 
@@ -11,6 +15,11 @@ from study import app
 
 class GoogleVoiceTests(unittest.TestCase):
     def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        override = patch("google_voice.ledger", Path(folder.name) / "test.sqlite")
+        override.start()
+        self.addCleanup(override.stop)
         self.client = TestClient(app, headers={"X-Parleo": "reader"})
         self.data = {"text": "Bonjour", "voice": "fr-CA-Chirp3-HD-Aoede"}
 
@@ -37,3 +46,27 @@ class GoogleVoiceTests(unittest.TestCase):
         res = self.client.post("/reader/speech", json={**self.data, "cloud_consent": True})
         self.assertEqual(res.content, buf.getvalue())
         self.assertEqual(post.call_args.kwargs["json"]["voice"]["languageCode"], "fr-CA")
+
+    @patch.dict(os.environ, PARLEO_GOOGLE_TOKEN="mock", PARLEO_GOOGLE_PROJECT="demo")
+    @patch("google_voice.httpx.Client")
+    def test_stop_before_transfer(self, http):
+        google_voice.reserve(google_voice.LIMIT - 6)
+        response = self.client.post("/reader/speech", json={**self.data, "cloud_consent": True})
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.headers["X-Parleo-Speech"], "limit")
+        self.assertEqual(self.client.get("/reader/voices").json()["remaining"], 6)
+        http.assert_not_called()
+
+    def test_parallel_last_characters(self):
+        google_voice.reserve(google_voice.LIMIT - 1)
+        def attempt(_):
+            try:
+                google_voice.reserve(1)
+                return True
+            except google_voice.HTTPException as error:
+                self.assertEqual(error.status_code, 429)
+                return False
+        with ThreadPoolExecutor(4) as pool:
+            self.assertEqual(sum(pool.map(attempt, range(4))), 1)
+        with patch("google_voice.time.time", return_value=google_voice.time.time()+33*86400):
+            self.assertEqual(google_voice.reserve(0), google_voice.LIMIT)
