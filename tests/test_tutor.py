@@ -99,3 +99,30 @@ class TutorTests(unittest.TestCase):
         complete.return_value=tutor.json.dumps({"entries":[dict(french="pomme",usage="n.f.",chinese="苹果")]})
         result=self.client.post('/tutor/reply',json=dict(kind='glossary',prompt='fruit vocabulary list'))
         self.assertEqual(result.json(),{"drill":[["pomme","n.f.","苹果"]]})
+
+
+class DetailedLessonTests(unittest.TestCase):
+    @patch("tutor.complete")
+    def test_quote_history_and_short_answer_override(self, complete):
+        def respond(client, body):
+            return tutor.json.dumps({k:k for k in body["format"]["required"]})
+        complete.side_effect = respond
+        item = tutor.Turn(kind="chat",detailed=True,context="Quelle est ta profession ?",
+                          prompt="Explain this", turns=[dict(question="Why?",answer="Ask me.")])
+        body = {"options":{}}
+        answer = tutor.teach(item,body)["text"]
+        self.assertIn("French example 2",answer)
+        self.assertIn("Common mistake",answer)
+        self.assertIn(item.context,body["messages"][-1]["content"])
+        self.assertEqual(body["messages"][2]["content"],"Ask me.")
+        item.prompt = "Just the answer"
+        self.assertNotIn("French example 2",tutor.teach(item,{"options":{}})["text"])
+
+    @patch("tutor.complete")
+    def test_address_contrast(self, complete):
+        for language, question in [("fr","Quelle est ton adresse ?"),("zh-CN","这里为什么用 ton 而不是 ta？")]:
+            item = tutor.Turn(kind="chat",detailed=True,language=language,context="Quelle est ton adresse ?",prompt=question)
+            text = tutor.teach(item,{"options":{}})["text"]
+            self.assertIn("ton adresse",text)
+            self.assertIn("Ta maison",text)
+        complete.assert_not_called()
