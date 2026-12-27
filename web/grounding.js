@@ -74,7 +74,7 @@ function columnPractice(q,sources,en,fr=false){
   const side=/左|left/i.test(q)?'left':/右|right/i.test(q)?'right':'both';
   const page=sources[0],cols=page?.vocabulary;
   const rows=side==='both'?(cols?.left&&cols.right?[...cols.left,...cols.right]:null):cols?.[side];
-  if(!rows?.length)return {sources:[],text:fr?'Aucun lexique vérifié pour cette colonne.':en?'No verified glossary for this page and column.':'该页对应栏位还没有核对过的词表。'};
+  if(!rows?.length)return {sources:Number.isInteger(page?.pdf)?[page]:[],text:fr?'Aucun lexique vérifié pour cette colonne.':en?'No verified glossary for this page and column.':'该页对应栏位还没有核对过的词表。'};
   const title=(fr?{left:'Gauche',right:'Droite',both:'Deux colonnes'}:en?{left:'Left',right:'Right',both:'Both columns'}:{left:'左栏',right:'右栏',both:'两栏'})[side];
   const text=title+' · '+rows.length+(fr?' entrées':en?' entries':' 个词条')+'\n'+
     (fr?'Français | Usage | Chinois':en?'French | Usage | Chinese':'法语 | 词性或用法 | 中文')+'\n'+rows.map(row=>row.join(' | ')).join('\n');
@@ -95,6 +95,13 @@ function requestedLessons(text,catalog){
   const unit=catalog.filter(x=>x.unit===String(+match[1]));
   if(!unit.length)return [];
   const tail=input.slice(match.index+match[0].length,groups[i+1]?.index);
+  const prefix=tail.match(/^\s*(?:前\s*([一二三四五六七八九十0-9]+)\s*课|first\s+(\d+)\s+lessons?)/i);
+  if(prefix){
+   const count=+ordinal(prefix[1]||prefix[2]);
+   if(!count||count>unit.length)return [];
+   unit.slice(0,count).forEach(x=>selected.add(x));
+   continue;
+  }
   const numbers=[...tail.matchAll(/(?:lessons?|leçon|chapters?|l|第)\s*(\d+)(?:\s*(?:[-–—至到]|to)\s*(?:l|lesson|第)?\s*(\d+))?/gi)];
   if(/(?:^|\s)(?:l|lesson|chapter)\s*[-–—]/i.test(tail)||/\d\s*[,、]\s*\d/.test(tail))return [];
   if(!numbers.length)unit.forEach(x=>selected.add(x));

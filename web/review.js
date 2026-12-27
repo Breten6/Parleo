@@ -211,7 +211,27 @@ else (()=>{
    home.append(box);
   }
  }
- window.practice={start,pool,verbs};
+ function parse(q,lessons){
+  if(/不要|不想|怎么|如何|翻译这|解释|don't|\bhow\b/i.test(q))return;
+  const verb=q.toLowerCase().match(/(?:^|[^a-zéê])(aller|être|avoir|faire|parler)(?![a-z])/u)?.[1];
+  if(verb&&/变位|conjugat/i.test(q)&&/考我|练习|测试|quiz|test me/i.test(q))
+   return {mode:'verb',items:[verb],count:6,source:verb};
+  if(!/复习|考我|给我出|听写|默写|填空练习|quiz me|review my|dictation|test me/i.test(q)||locator(q)||/文章|对话|语法|变位|grammar|article|dialogue|conjugat/i.test(q))return;
+  const n=q.match(/([一二三四五六七八九十0-9]+)\s*(?:道|个|题|questions?|words?)/i)?.[1];
+  if(!n&&!/单词|词汇|生词|错词|听写|默写|填空|vocab|words?|dictation/i.test(q))return;
+  const count=Math.max(1,Math.min(50,+ordinal(n)||10));
+  const {due,errors,cards}=pool();
+  const mode=/听写|dictation/i.test(q)?'listen':/填空|cloze/i.test(q)?'cloze':/复习|review/i.test(q)?'cards':'write';
+  let items=unique([...due,...bank.snapshot().map(([w])=>w)]),source='bank';
+  if(/写错|错词|mistakes/i.test(q)){items=errors;source='errors'}
+  else if(lessons?.length){items=unique(lessons.flatMap(x=>x.terms||[]));source='book'}
+  else if(/今天学|studied today/i.test(q)){
+   items=[...cards].filter(([term,c])=>c.last===calendar(Date.now())&&!term.includes(' · ')).map(([term])=>term);
+   source='today';
+  }else if(/到期|due today/i.test(q)){items=due;source='due'}
+  return {mode,items:items.slice(0,count),count,source};
+ }
+ window.practice={start,pool,verbs,parse};
  for(const ev of ['parleo-language','parleo-bank','parleo-terms','parleo-history-loaded','practice-change','hashchange','focus'])window.addEventListener(ev,refresh);
  refresh();
 })();

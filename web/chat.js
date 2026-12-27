@@ -99,9 +99,19 @@ const destination=r=>({practice:'library',bankImport:'library',glossary:'library
 
 function formatted(text){
  const wrap=el('div','','bodyText');
- let table;
+ let table,code;
  for(const line of text.split('\n')){
-  if(!line.includes('|')){table=null;wrap.append(el('div',line||' '));continue}
+  if(line.trimStart().startsWith('```')){
+   table=null;
+   if(code)code=null;
+   else {code=el('pre');wrap.append(code)}
+   continue;
+  }
+  if(code){code.append(line+'\n');continue}
+  if(!line.includes('|')){table=null;
+   const p=el('div');
+   for(const [i,part] of (line||' ').split(/\*\*(.+?)\*\*/g).entries())p.append(i%2?el('strong',part):part);
+   wrap.append(p);continue}
   if(/^[| :\-]+$/.test(line))continue;
   if(!table){table=el('table');wrap.append(table)}
   const row=table.insertRow();
@@ -169,6 +179,12 @@ async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
  const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr||en:en;
+ if(m.practicePlan){
+  const {items,mode,source}=m.practicePlan;
+  const n=mode==='verb'?6:items.length;
+  const label={today:t('今天实际练习过的词','Words practised today'),bank:t('词库','Word bank'),errors:t('易错词','Mistakes'),book:t('课内词汇','Lesson vocabulary'),due:t('到期词汇','Due words')}[source]||source;
+  return {text:label+' · '+(n?n+t(' 题，逐题作答。',' questions, one at a time.'):t('暂无符合条件的词。','No matching words.'))};
+ }
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};
@@ -213,12 +229,19 @@ async function solve(m,signal,last){
  if(item&&type==='course'){
   const passages=await api('/tutor/passages/'+scope.unit+'/'+scope.number,undefined,signal);
   sources=findEvidence({...item,sources:passages},query,read('courses')||[],m.only);
+  const target=locator(query);
+  if(target&&!sources.length){
+   const section=target.work?'workbook':'student';
+   const page=item[section+'Pages']?.find(p=>p[target.pdf?'pdf':'printed']===target.page);
+   return {text:t('没有核对过的文字，请查看原页。','No verified text available. Check the original page.'),
+     sources:page?[{...page,id:section+page.pdf,source:section,kind:'book',text:''}]:[]};
+  }
   if(type==='course'){
    if(locator(query)?.work)return workbookReply(query,sources[0],language);
    const practice=columnPractice(query,sources,language==='en',language==='fr');
    if(practice)return practice.drill?annotateGlossary(practice,signal):practice;
    const answer=evidence({...item,sources:passages},q,sources,m.only,t);
-   if(answer.supplement){
+   if(answer.supplement&&!target){
     try{
     answer.text+='\n\n'+t('模型补充（非教材）','Model supplement (outside the book)','Complément hors manuel')+'\n'+
      (await api('/tutor/reply',{kind:'supplement',language,prompt:q},signal)).text;
@@ -304,7 +327,11 @@ function submit(retry,chosen,version){
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
+ const plan=retry?.practicePlan||(!retry&&!imported&&!quote&&!c?.role&&!importing&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
+ if(plan)type='chat';
  const generation=['article','dialogue'].includes(type);
+ const mistakes=generation&&!retry&&/写错|错词|mistakes/i.test(q)?window.practice.pool().errors.slice(0,12):null;
+ if(mistakes&&!mistakes.length){warn(t('暂无错词，请先完成一次练习。','No mistakes recorded. Complete a practice session first.'));return}
  const word=retry?.word||extractFrench(q,last);
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
   warn(t('请指定一个法语单词。','Which French word?'));return;
@@ -316,7 +343,7 @@ function submit(retry,chosen,version){
   return;
  }
  const useSelection=!imported&&!independent&&(requested||c?.selection?.length)&&['chat','homework','glossary'].includes(type);
- const wants=!independent&&(useSelection||type==='bankImport'||type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope));
+ const wants=!plan&&!independent&&(useSelection||type==='bankImport'||type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope));
  const explicitLesson=scopeNumbers(q).number;
  const multi=wants&&!glossary&&!locator(workbookQuery||q)&&!followup&&(requested||c?.selection&&!explicitLesson&&picked);
  const item=glossary?.scope||multi?.[0]||wants&&!inheritedScope(q,last)&&resolveScope(workbookQuery||q,requested||(c?.selection&&!workbookPage?picked:catalog),c?.scope,textbook.current());
@@ -333,8 +360,8 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,glossaryId:glossary?.id,threadId,prompt:q,quote,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
-  word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
+ const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,quote,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
+  word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
   if(!c){th={id:threadId,started:Date.now(),messages:[]};d.threads.unshift(th)}
@@ -393,6 +420,7 @@ function content(r){
 function jumpBack(r){
  const th=db.threads.find(x=>x.id===r.threadId);
  if(!th)return;
+ visibleTurns=Math.max(50,th.messages.length-th.messages.findIndex(m=>m.id===r.messageId));
  openThread(th.id);location.hash='chat';modal.close();
  requestAnimationFrame(()=>$('msg-'+r.messageId)?.scrollIntoView({block:'center'}));
 }
@@ -479,9 +507,9 @@ function renderResult(r,inside){
  const bar=el('div','','actions');
  for(const s of r.sources||[]){
   bar.append(cite(s));
-  if(s.source==='workbook'&&Number.isInteger(s.pdf)){
-   const link=el('a',t('打开练习册原页','Open workbook page'));
-   link.href='/textbook/assets/workbook.pdf#page='+s.pdf;
+  if(['student','workbook'].includes(s.source)&&Number.isInteger(s.pdf)&&s.pdf>0){
+   const link=el('a',s.source==='student'?t('打开教材原页','Open textbook page'):t('打开练习册原页','Open workbook page'));
+   link.href='/textbook/assets/'+s.source+'.pdf#page='+s.pdf;
    link.target='_blank';link.rel='noopener';bar.append(link);
   }
  }
@@ -790,6 +818,7 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('hashchange',()=>{if(panel.hidden)expandChat(false)});
 window.addEventListener('parleo-language',()=>expandChat(panel.classList.contains('expanded')));
 expandChat(false);
+let visibleTurns=50;
 function draw(){
  const c=current(),s=c?.scope||textbook.current();
  $('scope').replaceChildren(new Option(t('本课','Lesson'),''),...catalog.map(x=>new Option(label(x),positionKey(x))));
@@ -810,10 +839,28 @@ function draw(){
  drawRail();
  const thread=$('thread');thread.replaceChildren();
  if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
- for(const m of c?.messages||[]){
+ if(c?.messages.length>visibleTurns)thread.append(button(t('加载之前的消息','Load earlier messages'),()=>{
+  const top=thread.scrollHeight;visibleTurns+=50;draw();thread.scrollTop=thread.scrollHeight-top;
+ }));
+ for(const m of c?.messages.slice(-visibleTurns)||[]){
   const row=el('div');row.id='msg-'+m.id;if(m.quote)row.append(el('blockquote',m.quote));row.append(el('div',m.prompt,'bubble'));
   const r=db.results[m.resultId]||m.answer;
-  if(r)row.append(renderResult(r,true));
+  if(r){
+   row.append(renderResult(r,true));
+   const plan=m.practicePlan;
+   if(plan?.items?.length&&Array.isArray(plan.items)&&plan.items.every(x=>typeof x==='string')){
+    const go=button(t('开始练习','Start practice'),()=>window.practice.start(plan.items,plan.mode,plan.count));
+    go.className='primary launchPractice';row.append(go);
+   }
+   if(!job&&!c.role&&m.type!=='bankImport'){
+    const edit=()=>{
+     if($('ask').value.trim()||quote){warn(t('请先处理正在编辑的内容。','Finish your current draft first.'));return false}
+     imported=!!m.imported;setQuote(m.quote||'');$('ask').value=m.prompt;$('ask').focus();return true;
+    };
+    row.append(button(t('编辑重发','Edit prompt'),edit));
+    if(m.type==='chat'&&!plan&&m===c.messages.at(-1))row.append(button(t('重新生成','Regenerate'),()=>{if(edit())submit()}));
+   }
+  }
   else if(job&&m===c.messages.at(-1))row.append(el('p','Qwen … '+(m.draft?.metrics.total||'')));
   else row.append(button((m.draft?t('草稿 · 继续','Draft · Resume'):t('重试','Retry')),()=>submit(m)));
   thread.append(row);

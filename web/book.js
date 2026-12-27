@@ -146,7 +146,7 @@ else {
       listLessons();
       lessonPicker.value=position.number;
       previewLesson();
-      localText($('bookSource'),'sourcePage',active.title,active.page,active.student??active.page+8);
+      localText($('bookSource'),'sourcePage',active.title,active.student?active.student-2:active.page,active.student??active.page+8);
     }
     window.showReferences?.(active);
     const next=active && entries[entries.indexOf(active)+1];

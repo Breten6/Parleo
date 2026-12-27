@@ -270,3 +270,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Reader: tested 46 sentences, no example synthesis, simulated playback, bilingual view, side and main chat, refresh and splitting. Grammar is an explicit AI request.
 
 - Practice: passed review rules and Chrome accent correction, repeat and reload checks. No automatic mastery. Saved practice records use the existing account history.
+
+- Verified first-N lesson selection, printed page mapping and original page links. Added Chat practice, edit actions and long-thread paging. Node grounding, book and intent checks passed. Chrome answered six aller questions and restored the thread without a model request.

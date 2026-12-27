@@ -85,3 +85,5 @@ html.night{color-scheme:dark;--paper:#101e1c;--panel:#192c29;--rule:#39524d;--in
 #practice .accents{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 #practice .accents button{min-width:0}
 #practice strong{font:600 18px system-ui;letter-spacing:normal}
+#thread pre{max-width:100%;overflow:auto;padding:12px;background:var(--paper);border:1px solid var(--rule);border-radius:12px}
+#thread [id^=msg-]>button{margin:8px 6px 0 0}
