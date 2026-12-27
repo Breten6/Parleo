@@ -10,8 +10,8 @@ input,button{font:inherit;color:inherit;border-radius:10px;padding:11px;width:10
 <nav><button aria-pressed="true">Sign in</button><button aria-pressed="false">Register</button></nav>
 <form><label>Username<input name="name" required pattern="[a-zA-Z0-9_\-]{3,32}" autocomplete="username" autocapitalize="none" maxlength="32"></label>
 <label>Password<input name="password" type="password" required minlength="10" maxlength="256" autocomplete="current-password"></label>
-<section hidden><p>Use 3–32 letters, numbers, underscores or hyphens and a password of at least 10 characters. Private profiles have separate learning records and share course files and speech services.</p>
-<label>Owner password to authorize registration<input name="owner" type="password" autocomplete="off" disabled></label></section>
+<section hidden><p>Use 3–32 letters, numbers, underscores or hyphens and a password of at least 10 characters. Each code creates one account. Private textbooks are restricted to the owner.</p>
+<label>One-time invitation code<input name="invite" type="password" autocomplete="off" disabled></label></section>
 <button>Sign in</button><output role="alert"></output></form></main>
 <script>
 const form=document.querySelector('form'),submit=form.querySelector('button'),notice=form.querySelector('output');
@@ -21,8 +21,8 @@ document.querySelectorAll('nav button').forEach((button,index,list)=>button.oncl
  mode=index?'register':'login';
  form.reset();notice.textContent='';
  list.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- form.querySelector('section').hidden=form.elements.owner.disabled=!index;
- form.elements.owner.required=!!index;
+ form.querySelector('section').hidden=form.elements.invite.disabled=!index;
+ form.elements.invite.required=!!index;
  form.elements.password.autocomplete=index?'new-password':'current-password';
  submit.textContent=index?'Register and sign in':'Sign in';
 });
@@ -31,7 +31,7 @@ form.onsubmit=async event=>{
  try{
   const response=await fetch('/account/'+mode,{method:'POST',headers:{'Content-Type':'application/json','X-Parleo':'account'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
   if(response.ok){localStorage.setItem('parleo.sessionChange',Date.now());location.reload();return}
-  notice.textContent=({401:mode==='login'?'Invalid username or password.':'Invalid owner password.',409:'Username already taken.',429:'Try again in one minute.'})[response.status]||'Check your entries and try again.';
+  notice.textContent=({401:mode==='login'?'Invalid username or password.':'Invalid, expired or already used invitation code.',409:'Username already taken.',429:'Try again in one minute.'})[response.status]||'Check your entries and try again.';
  }catch{notice.textContent='Connection failed. Check your network.'}
  submit.disabled=false;
 };

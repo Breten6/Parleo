@@ -11,10 +11,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.waitForSelector('form input[name=name]');
    return p;
   };
+  let code;
   const login=async(p,name='owner')=>{
    if(name!=='owner'){
     await p.click('nav button:last-child');
-    await p.fill('[name=owner]','disposable-test');
+    await p.fill('[name=invite]',code);
    }
    await p.fill('[name=name]',name);
    await p.fill('[name=password]','disposable-test');
@@ -39,10 +40,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await a.bringToFront();
   await a.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await a.waitForFunction(()=>bank.all().includes('salut')&&textbook.current().number==='5');
+  a.once('dialog',async d=>{code=d.defaultValue();await d.dismiss()});
+  await a.click('#createInvite');
+  await a.waitForFunction(()=>!document.querySelector('#createInvite').disabled);
+  assert.ok(code);
   await a.click('header button');
   await a.waitForSelector('[name=name]');
   assert.equal((await a.request.get(new URL('/learner',url).href)).status(),401);
   await login(a,'second');
+  assert.equal(await a.locator('#createInvite').count(),0);
   assert.deepEqual(await a.evaluate(()=>bank.all()),[]);
   assert.equal(await a.locator('#msg-first').count(),0);
   assert.equal((await a.request.get(new URL('/learner',url).href,{headers:{'X-Profile':'personal','X-Parleo':'sync'}})).status(),403);

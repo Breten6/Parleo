@@ -19,6 +19,22 @@ if(profile){
   window.addEventListener('parleo-language',()=>logout.textContent=document.documentElement.dataset.name+' · '+(locale==='en'?'Sign out':'退出'));
   logout.style.overflowWrap='anywhere';
   document.querySelector('header').append(logout);
+  if(profile==='personal'){
+    const label=()=>locale==='en'?'Invite':'邀请';
+    const invite=button(label(),async()=>{
+      invite.disabled=true;
+      try{
+        const response=await fetch('/account/invite',{method:'POST',headers:{'X-Parleo':'account'}});
+        if(!response.ok)throw Error();
+        const {code}=await response.json();
+        prompt(locale==='en'?'Copy this single-use code. It expires in 24 hours.':'复制此邀请码，仅限注册一次，24 小时内有效。',code);
+      }catch{alert(locale==='en'?'Could not create invitation.':'邀请码生成失败。')}
+      finally{invite.disabled=false}
+    });
+    invite.id='createInvite';
+    window.addEventListener('parleo-language',()=>invite.textContent=label());
+    document.querySelector('header').append(invite);
+  }
   window.addEventListener('storage',event=>{if(event.key==='parleo.sessionChange')location.reload()});
   window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 }

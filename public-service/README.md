@@ -10,7 +10,7 @@ The private file private/mobile/gateway.json contains ORIGIN_URL (the pinned HTT
 
     wrangler deploy -c public-service/wrangler.jsonc --secrets-file private/mobile/gateway.json
 
-The gateway does not replace app authentication. Public requests must pass normal password login. Registration needs the owner's authorization. The personal profile alone can read book catalogs, passages, PDFs and course video. Authenticated requests including media pass through Cloudflare. The original local provider consent and limits still apply. Browser-only unsynced drafts and device preferences remain local.
+The gateway does not replace app authentication. Public requests must pass normal password login. Registration requires a single-use invitation from the owner. Codes expire after 24 hours. The personal profile alone can read book catalogs, passages, PDFs and course video. Authenticated requests including media pass through Cloudflare. The original local provider consent and limits still apply. Browser-only unsynced drafts and device preferences remain local.
 
 ## Checks
 

@@ -242,3 +242,7 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 - Replaced the public static edition with a no-store HTTPS gateway to study.app on the owner's Mac. Existing login, personal learner snapshots, history and recording storage stay in place. No textbook or database deployment. Book endpoints require the personal profile.
 - Start Mobile.command followed by Online.command. The Mac and tunnel must remain online. No unattended restart is configured.
 - Passed 72 Python tests (.venv/bin/python -m unittest discover -s tests), disposable two-browser account sync (node tests/accounts.browser.cjs), and live anonymous isolation and mobile login (node tests/online.browser.cjs). Check owner login, live playback and phone connectivity separately.
+
+## Invitation-only registration
+- Added owner-issued, single-use invitations with a 24-hour lifetime. Only digests are stored. Failed name conflicts roll back redemption. Removed owner-password registration.
+- Passed 73 Python tests including concurrent redemption and expiration, tests/accounts.browser.cjs with disposable accounts and tests/online.browser.cjs on the live gateway. Confirmed the invitation field on 8765. Real owner login and phone playback still need confirmation.

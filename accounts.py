@@ -48,7 +48,7 @@ def current(request):
 def authenticate(request, mode, fields):
     name = fields.get("name","")
     password = fields.get("password","")
-    proof = fields.get("owner","") if mode == "register" else password
+    proof = fields.get("invite","") if mode == "register" else password
     if not all(isinstance(v,str) and len(v)<=256 for v in (name,password,proof)):
         raise HTTPException(400)
     name = name.strip().lower()
@@ -62,12 +62,17 @@ def authenticate(request, mode, fields):
             raise HTTPException(429)
         attempt = db.execute("INSERT INTO attempts VALUES(?)",(now,)).lastrowid
         db.commit()
-        row = db.execute("SELECT salt,digest FROM accounts WHERE profile='personal'" if mode=="register"
-                         else "SELECT salt,digest FROM accounts WHERE name=?", () if mode=="register" else (name,)).fetchone()
-        actual = digest(proof, row[0] if row else bytes(16))
-        if not row or not secrets.compare_digest(actual,row[1]):
-            raise HTTPException(401)
-        if mode=="register":
+        if mode == "login":
+            row = db.execute("SELECT salt,digest FROM accounts WHERE name=?", (name,)).fetchone()
+            actual = digest(password, row[0] if row else bytes(16))
+            if not row or not secrets.compare_digest(actual, row[1]):
+                raise HTTPException(401)
+        else:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(INVITES)
+            key = hashlib.sha256(proof.strip().encode()).hexdigest()
+            if db.execute("DELETE FROM invites WHERE token=? AND expires>?", (key, time.time())).rowcount != 1:
+                raise HTTPException(401)
             salt = secrets.token_bytes(16)
             try:
                 db.execute("INSERT INTO accounts VALUES(?,?,?,?)",(name,salt,digest(password,salt),secrets.token_hex(16)))
@@ -81,6 +86,9 @@ def authenticate(request, mode, fields):
     response.set_cookie(COOKIE,token,max_age=TTL,httponly=True,samesite="strict",
                         secure=request.url.hostname not in ("localhost","127.0.0.1","testserver","::1"))
     return response
+
+
+INVITES = "CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires INTEGER)"
 
 
 def protect(core):
@@ -133,6 +141,19 @@ def protect(core):
         response = Response(status_code=204)
         response.delete_cookie(COOKIE)
         return response
+
+    @app.post("/account/invite")
+    def invite(request: Request):
+        if request.state.profile != "personal" or request.headers.get("x-parleo") != "account":
+            raise HTTPException(403)
+        code = secrets.token_urlsafe(18)
+        now = int(time.time())
+        with closing(sqlite3.connect(learner_sync.database)) as db, db:
+            db.execute(INVITES)
+            db.execute("DELETE FROM invites WHERE expires<=?", (now,))
+            db.execute("INSERT INTO invites VALUES (?,?)",
+                       (hashlib.sha256(code.encode()).hexdigest(), now + 86400))
+        return {"code": code}
 
     @app.post("/account/{mode}")
     async def login(request: Request, mode: str):
