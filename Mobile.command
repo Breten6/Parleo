@@ -15,7 +15,7 @@ if ts status --json >/dev/null 2>&1; then
   echo "The private node is already running. Check its terminal."
   exit 1
 fi
-tailscaled --tun=userspace-networking --state="$dir/state" --socket="$dir/tailscaled.sock" >"$dir/daemon.log" 2>&1 &
+tailscaled --tun=userspace-networking --statedir="$dir" --state="$dir/state" --socket="$dir/tailscaled.sock" >"$dir/daemon.log" 2>&1 &
 daemon=$!
 cleanup() {
   if [[ -n "${server:-}" ]]; then kill "$server" 2>/dev/null || true; fi
@@ -38,7 +38,7 @@ print(data["User"][str(node["UserID"])]["LoginName"])
 export PARLEO_HOST="$(head -1 "$dir/identity")"
 export PARLEO_OWNER="$(tail -1 "$dir/identity")"
 [[ -n "$PARLEO_OWNER" && "$PARLEO_HOST" == *.ts.net ]] || exit 1
-.venv/bin/python -m uvicorn mobile:app --host 127.0.0.1 --port 8766 --no-proxy-headers --no-access-log &
+.venv/bin/python -m uvicorn mobile:app --host 127.0.0.1 --port 8766 --no-proxy-headers --no-access-log 2>>"$dir/ingress.log" &
 server=$!
 for i in {1..30}; do
   kill -0 "$server"

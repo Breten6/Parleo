@@ -18,6 +18,9 @@ async def restrict(request: Request, call_next):
             or headers.get("sec-fetch-site","none") not in ("none","same-origin")):
         return Response(status_code=403)
     response = await call_next(request)
+    if request.url.path in ("/", "/learner"):
+        import logging
+        logging.getLogger("uvicorn.error").info("Private request %s %s %s", request.method, request.url.path, response.status_code)
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "private, no-store"
     return response

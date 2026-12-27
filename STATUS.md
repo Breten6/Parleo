@@ -127,3 +127,8 @@ The initial habiter exercise bypassed the model. A general Chat request reproduc
 
 - Chrome and the in-app browser both displayed successful sync after versioning the client scripts. The iOS peer answered a Tailscale ping. The private HTTPS Serve configuration still requires owner activation.
 - Verified 54 Python tests and the disposable two-browser sync suite. No synthetic words were added to the personal database. Pending a real Safari request and cellular verification.
+
+## Mobile TLS repair
+
+- Preserved the private node login and configured its certificate directory. Serve reported tailnet-only access and ACME issued the expected hostname certificate. Mobile.command logs allowed page and learner request status without query strings or content.
+- Passed .venv/bin/python -m unittest discover -s tests (54 tests) and node tests/sync.browser.cjs against the disposable server. A local proxy simulation read the same snapshot as desktop. Check private/mobile/ingress.log for real phone traffic separately.
