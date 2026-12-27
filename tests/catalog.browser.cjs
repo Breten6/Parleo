@@ -27,7 +27,7 @@ const assert=require('node:assert/strict');
     await choose(0,1);
     assert.match(await p.innerText('#chapterTerms'),/pape/);
     await choose(1,1);
-    assert.match(await p.innerText('#bookSource'),/Bienvenue.*20.*28/);
+    assert.match(await p.innerText('#bookSource'),/Bienvenue.*20.*(24|28)/);
     assert.match(await p.innerText('#chapterCount'),/新增 27.*复现 0/);
     await p.locator('#chapterTerms button',{hasText:'madame'}).click();
     assert.equal(await p.innerText('#excerpt'),'madame');

@@ -81,6 +81,7 @@ else {
       const response=await fetch('/textbook/one',{headers:{'X-Parleo':'textbook'}});
       if(!response.ok)return;
       const data=await response.json();
+      window.courseTracks=data.tracks||[];
       catalog=data.lessons.map(({unit,number,...rest})=>({...rest,position:{volume:bookVolume,unit,number}}));
       unitPicker.replaceChildren(...data.units.map((title,i)=>new Option('Unité '+i+' · '+title,i)));
       unitPicker.value='1';
@@ -145,8 +146,9 @@ else {
       listLessons();
       lessonPicker.value=position.number;
       previewLesson();
-      localText($('bookSource'),'sourcePage',active.title,active.page,active.page+8);
+      localText($('bookSource'),'sourcePage',active.title,active.page,active.student??active.page+8);
     }
+    window.showReferences?.(active);
     const next=active && entries[entries.indexOf(active)+1];
     $('advance').hidden=!next;
     $('advance').onclick=()=>{if(next)setPosition(next.position);};

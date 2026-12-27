@@ -60,3 +60,7 @@ node tests/slides.test.cjs
 ~~~
 
 See [evaluation](docs/evaluation.md) for integration prerequisites, [architecture](docs/architecture.md) for API boundaries, [audio](docs/audio.md) for voice configuration, [product](docs/product.md) for learning goals, [roadmap](docs/roadmap.md) for future work and [status](STATUS.md) for verified results.
+
+## Local course references
+
+With the private volume catalog installed, the Textbook panel can also use private/references/index.json, numbered MP4 files, student.pdf, workbook.pdf and answers.pdf. Each array entry has a numeric id, unit, lesson, duration in seconds under seconds, and a display title. A zero lesson denotes unit extras. The imported edition uses its own PDF start pages. Page links depend on PDF viewer support for page fragments. The earlier eight-page offset applies only to the original catalog edition. Keep these files on the local device. Run node tests/references.browser.cjs with the matching private edition installed.

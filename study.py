@@ -87,6 +87,20 @@ def textbook_one(request: Request):
         raise HTTPException(404)
     from fastapi.responses import JSONResponse
     data = json.loads(catalog.read_text())
+    index = root / "private/references/index.json"
+    if index.is_file():
+        data["tracks"] = json.loads(index.read_text())
+        workbook = [3,5,7,9,10,12,14,16,17,19,21,23,24,27,30,33,35,38,
+                    41,44,46,49,52,55,57,60,63,66,68,71,74,77,79,83,87,91]
+        for lesson in data["lessons"]:
+            n = int(lesson["number"])
+            regular = lesson["unit"] != "0"
+            offset = 6 if regular and n >= 8 else 5 if regular and n == 7 else 4
+            lesson["student"] = lesson["page"] + offset
+            if regular:
+                lesson["workbook"] = workbook[n-1] + 3
+                lesson["answers"] = next(page for page, last in enumerate(
+                    [4,9,13,16,19,23,26,29,32,35,36],1) if n<=last)
     progress = catalog.with_name("progress.json")
     if getattr(request.state, "profile", "personal") != "personal":
         data.pop("start", None)
@@ -100,7 +114,7 @@ def reference(name: str, request: Request):
     import re
     if request.headers.get("sec-fetch-site","same-origin") not in {"same-origin","none"}:
         raise HTTPException(403)
-    if not re.fullmatch(r"workbook\.pdf", name):
+    if not re.fullmatch(r"(student|workbook|answers)\.pdf|[1-9][0-9]{0,2}\.mp4", name):
         raise HTTPException(404)
     path = root / "private/references" / name
     if not path.is_file() or path.is_symlink():

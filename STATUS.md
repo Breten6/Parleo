@@ -41,6 +41,12 @@ Keep the study app on loopback, isolate browser storage and do not commit real c
 
 Next priorities are grammatical accuracy, continuity across scenes, false positives when trimming dialogue, and better handling of simultaneous local-model requests. Validate real Google speech and costs only after approval. Test audio quality, background playback and screen locking on physical devices. Human recording audits, conversation, speech recognition, spaced review, cross-device persistence and continuous integration remain open.
 
+## Local A1 reference collection
+
+- Added a private reference index for 188 original video tracks across units 0–9. The textbook panel follows lesson changes and supports unit extras, the full list, playback speed, looping and continuous playback. The three original PDFs have edition-specific page links. Workbook answers are available for the 36 regular lessons.
+- Verified all 188 archive entries by reading them and probing H.264 and AAC streams with ffprobe. Total rounded duration was 15,484 seconds. Visually inspected student headers, workbook contents and answer headings. Only the current private edition uses this map.
+- Passed .venv/bin/python -m unittest discover -s tests (43 tests), node tests/references.browser.cjs, node tests/catalog.browser.cjs and node tests/layout.browser.cjs (40 combinations). Muted Chrome checked playback of track 27, track navigation, loop state, PDF range requests and lesson updates. Full listening and every browser PDF viewer remain unverified. Next, consider per-track transcript indexing. No course files are tracked.
+
 ## Chat P0 baseline and checklist
 
 Branch codex/chat-p0 starts at 559378d. The worktree already contains uncommitted local course media support across ten files. Preserve these edits separately. Do not push. Local study origin is http://127.0.0.1:8765. Different ports, hosts or profiles isolate browser storage. Baseline verification passed 43 Python tests, book and slide Node tests and script syntax checks. Local Ollama serves qwen3:4b. No Chat routes or canonical result store existed.

@@ -68,3 +68,8 @@ button:disabled{opacity:1;background:#edf0ec;color:#51635d;border-color:#bac9c1;
   #player button{min-width:0;padding:8px 3px}
 }
 @media(max-width:389px){#sections{grid-template-columns:1fr 1fr}}
+#references{border-block:1px solid var(--edge);padding:12px 0;margin:12px 0}
+#books a{padding:9px 12px;background:#e9f5ef;color:#144e41;border-radius:10px;font-weight:600}
+#originalVideo{display:block;width:100%;max-width:660px;aspect-ratio:16/9;background:#14251f;border-radius:12px;margin:auto}
+#trackName{overflow-wrap:anywhere;font-weight:600}
+#trackList{flex:1 1 260px}

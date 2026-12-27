@@ -86,6 +86,19 @@
 <button class="primary" id="useLesson" data-msg="useLesson"></button><button id="advance" data-msg="advance" hidden></button></div>
 <div id="bookPreview" lang="fr" aria-live="polite" style="overflow-wrap:anywhere"></div>
 <p id="bookSource"></p></section>
+<section id="references" hidden>
+<div class="tools" id="books"></div>
+<div class="tools"><strong data-msg="recordings"></strong>
+<select id="trackScope" aria-label="Track scope"><option value="lesson" data-msg="thisLesson"></option><option value="extras" data-msg="unitExtra"></option><option value="all" data-msg="allMedia"></option></select>
+<select id="trackList" aria-label="Recording"></select></div>
+<p id="trackName" lang="fr"></p>
+<video id="originalVideo" controls playsinline preload="metadata"></video>
+<div class="tools"><button id="trackBack" data-msg="trackBack"></button><button id="trackNext" data-msg="trackNext"></button>
+<label><input id="trackLoop" type="checkbox"> <span data-msg="trackLoop"></span></label>
+<label><input id="trackAuto" type="checkbox"> <span data-msg="trackAuto"></span></label>
+<select id="trackRate" aria-label="Speed"><option value="0.75">0.75×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></div>
+<small id="trackError" role="status"></small>
+</section>
 <form id="position" class="tools">
 <label><span data-msg="volume"></span><input id="volume" maxlength="50" required></label>
 <label><span data-msg="unit"></span><input id="unit" maxlength="20" required></label>
@@ -180,4 +193,4 @@
 <details id="draftView" hidden><summary data-msg="draftView"></summary><div lang="fr" style="overflow-wrap:anywhere"></div></details><div id="storyReport"></div>
 </section>
 <small><span data-msg="footer">合成语音 · 词形匹配仅供参考 · 词库与课次可选同步</span></small></main>
-<script src="/study/i18n.js?v=list1"></script><script src="/study/app.js?v=list1"></script><script src="/study/library.js?v=cards1"></script><script src="/study/book.js?v=account2"></script><script src="/study/slides.js"></script><script src="/study/voices.js?v=daily1"></script><script src="/study/reader.js?v=daily1"></script><script src="/study/listening.js?v=daily1"></script><script src="/study/sync.js?v=account2"></script></html>
+<script src="/study/i18n.js?v=list1"></script><script src="/study/app.js?v=list1"></script><script src="/study/library.js?v=cards1"></script><script src="/study/references.js"></script><script src="/study/book.js?v=account2"></script><script src="/study/slides.js"></script><script src="/study/voices.js?v=daily1"></script><script src="/study/reader.js?v=daily1"></script><script src="/study/listening.js?v=daily1"></script><script src="/study/sync.js?v=account2"></script></html>
