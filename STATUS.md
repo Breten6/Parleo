@@ -246,3 +246,6 @@ Passed 64 tests with .venv/bin/python -m unittest discover -s tests. The new moc
 ## Invitation-only registration
 - Added owner-issued, single-use invitations with a 24-hour lifetime. Only digests are stored. Failed name conflicts roll back redemption. Removed owner-password registration.
 - Passed 73 Python tests including concurrent redemption and expiration, tests/accounts.browser.cjs with disposable accounts and tests/online.browser.cjs on the live gateway. Confirmed the invitation field on 8765. Real owner login and phone playback still need confirmation.
+
+## Shared course access
+All signed-in accounts can read course materials. The personal starting position is withheld from other learners. Invitation creation remains owner-only. Passed 73 tests with .venv/bin/python -m unittest discover -s tests and live anonymous checks with node tests/online.browser.cjs. Shared access was tested using disposable profiles and fixtures, not a real invited account.

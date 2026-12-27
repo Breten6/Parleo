@@ -115,11 +115,6 @@ def protect(core):
                     return FileResponse(ROOT/"login.html",headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
                 return Response(status_code=401)
             request.state.profile = user[1]
-            if user[1] != "personal":
-                if path == "/tutor/catalog":
-                    return JSONResponse([], headers={"Cache-Control": "private, no-store"})
-                if path.startswith(("/textbook/", "/tutor/passages/")):
-                    return Response(status_code=404, headers={"Cache-Control": "no-store"})
             if path.startswith("/learner") and request.headers.get("x-profile")!=user[1]:
                 return Response(status_code=403)
             if path=="/":

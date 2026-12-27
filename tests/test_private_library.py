@@ -12,7 +12,7 @@ import tutor
 
 
 class PrivateLibrary(TestCase):
-    def test_library_is_owner_only(self):
+    def test_library_shared_only_after_login(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
             with patch.object(learner_sync, "database", root / "test.sqlite"), \
@@ -20,17 +20,18 @@ class PrivateLibrary(TestCase):
                 accounts.provision("owner", "test-only-password")
                 book = root / "private/book"
                 book.mkdir(parents=True)
-                (book / "catalog.json").write_text('{"lessons":[]}')
+                (book / "catalog.json").write_text('{"lessons":[{"unit":"1","number":"1","page":10}]}')
+                (book / "progress.json").write_text('{"revision":99}')
                 assets = root / "private/references"
                 assets.mkdir()
-                (assets / "student.pdf").write_bytes(b"owner only")
+                (assets / "student.pdf").write_bytes(b"shared")
                 client = TestClient(study.app)
                 path = "/textbook/assets/student.pdf"
                 self.assertEqual(client.get(path).status_code, 401)
                 headers = {"X-Parleo": "account"}
                 data = {"name": "owner", "password": "test-only-password"}
                 self.assertEqual(client.post("/account/login", json=data, headers=headers).status_code, 200)
-                self.assertEqual(client.get(path).content, b"owner only")
+                self.assertEqual(client.get(path).content, b"shared")
                 data.update(name="other", owner=data["password"])
                 self.assertEqual(client.post("/account/register", json=data, headers=headers).status_code, 401)
                 data["invite"] = client.post("/account/invite", headers=headers).json()["code"]
@@ -38,10 +39,14 @@ class PrivateLibrary(TestCase):
                 self.assertEqual(client.post("/account/register", json=data, headers=headers).status_code, 200)
                 self.assertEqual(client.post("/account/invite",headers=headers).status_code,403)
                 self.assertEqual(client.post("/account/register",json=dict(data,name="third"),headers=headers).status_code,401)
-                for url in (path, "/textbook/one", "/tutor/passages/1/1"):
-                    self.assertEqual(client.get(url, headers={"X-Profile":"personal",
-                        "X-Parleo":"textbook" if url.startswith("/textbook") else "tutor"}).status_code, 404)
-                self.assertEqual(client.get("/tutor/catalog").json(), [])
+                self.assertEqual(client.get(path).content, b"shared")
+                catalog = client.get("/textbook/one",headers={"X-Parleo":"textbook"}).json()
+                self.assertNotIn("start",catalog)
+                self.assertEqual(len(catalog["lessons"]),1)
+                tutor_headers = {"X-Parleo":"tutor"}
+                self.assertEqual(len(client.get("/tutor/catalog",headers=tutor_headers).json()),1)
+                with patch.object(tutor,"passages",return_value=["example"]):
+                    self.assertEqual(client.get("/tutor/passages/1/1",headers=tutor_headers).json(),["example"])
                 self.assertEqual(client.get("/learner", headers={"X-Profile":"personal",
                     "X-Parleo":"sync"}).status_code, 403)
 

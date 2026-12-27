@@ -88,7 +88,9 @@ def textbook_one(request: Request):
     from fastapi.responses import JSONResponse
     data = json.loads(catalog.read_text())
     progress = catalog.with_name("progress.json")
-    if progress.exists():
+    if getattr(request.state, "profile", "personal") != "personal":
+        data.pop("start", None)
+    elif progress.exists():
         data["start"] = json.loads(progress.read_text())
     return JSONResponse(data, headers={"Cache-Control": "no-store"})
 
