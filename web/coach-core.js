@@ -100,7 +100,7 @@ const tutorEngine=(()=>{
  function focus(q,previous){
   if(!previous||/练习册|教材|workbook|第.{1,4}页|\bpage\s*\d|切换|换个话题|new topic/i.test(q))return null;
   const follow=/^(?:请|帮我|能不能|那|再|please )*(?:再|解释|讲|详细|简单|为什么|这里|这里的|用中|用英|用法|换个|换一|举个|第.{1,3}个|给我答案|继续|出一道|来一道|类似|举例|说得|why\b|what about|simpler|in (?:english|chinese)|explain|more detail|another example|similar|show (?:me )?the answer)/i;
-  if(!follow.test(q.trim())||/\b(aller|faire|avoir|être)\b.*(?:变位|conjugat)/i.test(q))return null;
+  if(/继续上一轮|再考|解释一下.{3,}|讲讲.{2,}/.test(q)||!follow.test(q.trim())||/\b(aller|faire|avoir|être)\b.*(?:变位|conjugat)/i.test(q))return null;
   return {...previous,depth:previous.depth+1};
  }
  return {norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};

@@ -240,7 +240,7 @@ async function solve(m,signal,last){
      sources:page?[{...page,id:section+page.pdf,source:section,kind:'book',text:''}]:[]};
   }
   if(type==='course'){
-   if(!unavailable&&target?.work)return workbookReply(query,sources[0],language);
+   if(!unavailable&&target?.work)return teachWorkbook(query,sources[0],language,q,m.pinned,m.only);
    const practice=!unavailable&&columnPractice(query,sources,language==='en',language==='fr');
    if(practice)return practice.drill?annotateGlossary(practice,signal):practice;
    const answer=unavailable||evidence({...item,sources:passages},q,sources,m.only,t);
@@ -324,13 +324,14 @@ function submit(retry,chosen,version){
  }else if(!retry&&independent&&type==='course')type='chat';
  else if(!retry&&!independent&&(requested||c?.selection?.length)&&/词表|单词表|词汇表|vocabulary list|word list/i.test(q)&&!locator(q)&&!followup&&!glossary&& !imported&&!c?.role)type='course';
  const priorPage=last?.sources?.find(s=>s.source==='workbook');
- const workbookQuery=!imported&&!c?.role&&!independent&&priorPage&&last.solutions&&!locator(q)&&
+ const pinned=!imported&&!c?.role&&!independent&&!locator(q)&&last?.task?.tool==='workbook'&&tutorEngine.focus(q,last.task);
+ const workbookQuery=pinned?'Workbook P'+pinned.page+' exercises '+pinned.numbers.join(', ')+' '+q:!imported&&!c?.role&&!independent&&priorPage&&last.solutions&&!locator(q)&&
   /^(?:请|给我|显示|查看|请给我|看一下|show me |show )*(?:第[一二三四0-9、. ]+题(?:的)?|the )?(?:答案|解答|answers?|solutions?)[。！!？? ]*$/i.test(q)
   ?'Workbook P'+priorPage.printed+' '+(exerciseNumbers(q).length?q:last.prompt+' '+q):null;
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
- const plan=retry?.practicePlan||(!retry&&!imported&&!quote&&!c?.role&&!importing&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
+ const plan=retry?.practicePlan||(!retry&&!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
  if(plan)type='chat';
  const generation=['article','dialogue'].includes(type);
  const mistakes=generation&&!retry&&/写错|错词|mistakes/i.test(q)?window.practice.pool().errors.slice(0,12):null;
@@ -363,7 +364,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,quote,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
   word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -895,9 +896,16 @@ function draw(){
   const r=db.results[m.resultId]||m.answer;
   if(r){
    row.append(renderResult(r,true));
+   const source={threadId:m.threadId,messageId:m.id,origin:'Chat'};
+   const extension=r.extension&&grammarTopics.find(x=>x.en===r.extension);
+   if(extension){
+    row.append(el('p',t('相似练习 · 非教材','Related practice · original')+' · '+extension.prompt));
+    const launch=button(t('试一题','Try this question'),()=>coach.start(extension.en,[extension],{...source,lesson:r.scope}));
+    launch.className='primary related';row.append(launch);
+   }
    const plan=m.practicePlan;
    if(plan?.items?.length&&Array.isArray(plan.items)&&plan.items.every(x=>typeof x==='string')){
-    const go=button(t('开始练习','Start practice'),()=>window.practice.start(plan.items,plan.mode,plan.count));
+    const go=button(t('开始练习','Start practice'),()=>plan.mode==='verb'?coach.verb(plan.items[0],false,source):window.practice.start(plan.items,plan.mode,plan.count));
     go.className='primary launchPractice';row.append(go);
    }
    if(!job&&!c.role&&m.type!=='bankImport'){

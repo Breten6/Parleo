@@ -296,3 +296,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - AI Tutor branch from 5d7d11c. Fixed five reported scope, search, mobile and chat navigation issues. Passed isolated Chrome selection, catalog, progress, layout, coaching and practice tests. Scope validation checks the outgoing lesson request separately from mastery.
 
 - Added version-checked tutorial sessions to account history with per-skill evidence and next-day plans. No database migration. Passed node tests/coach.test.cjs and Chrome continuity, practice and coaching including a wrong answer, assisted answer, second account, new browser, completion and next-day scheduling.
+
+- Workbook P7 exercise 2 stayed on PDF 10 across three follow-ups after an aller prompt. Chrome passed focus, workbook with the model offline, and continuity. Verified transcriptions remain limited.

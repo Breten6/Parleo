@@ -162,4 +162,39 @@ function workbookReply(query,page,language){
  return {text:sections.join('\n\n'),solutions:solutions.join('\n\n'),reveal:/答案|解答|answers?|solutions?/i.test(query),
   sources:[{...source,text:solutions.length?sections.join('\n\n'):page.text}]};
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{exerciseNumbers,workbookReply});
+function teachWorkbook(query,page,language,prompt,pinned,only){
+ const reply=workbookReply(query,page,language);
+ if(!reply.solutions)return reply;
+ const ids=exerciseNumbers(query),depth=pinned?.depth||0;
+ const numbers=ids.length?ids:Object.keys(page.exercises);
+ const part=prompt.match(/第\s*([一二三四五六七八九十\d]+)\s*个/);
+ const index=part?Number(ordinal(part[1])):pinned?.index;
+ const zh=language==='zh-CN',fr=language==='fr';
+ const label=(cn,en,fn)=>zh?cn:fr?fn:en;
+ reply.task={tool:'workbook',page:page.printed,pdf:page.pdf,numbers,depth,index};
+ if(numbers.length!==1)return reply;
+ const row=page.exercises[numbers[0]];
+ if(!row)return reply;
+ const hint=zh?row.hintZh:fr?'':row.hintEn;
+ if(hint&&!/简单|simpler/i.test(prompt))reply.text+='\n\n'+hint;
+ if(index){
+  const line=s=>s.split('\n').find(x=>x.startsWith(index+'. '));
+  const question=line(row.question),answer=line(row.answer);
+  if(!question||!answer)return {...reply,text:label('没有校对过这一小题，请查看原页。','No verified item. Open the original.','Consultez la page originale.'),solutions:''};
+  reply.text=reply.text.split('\n')[0]+' · '+question+'\n'+(hint||'');
+  reply.solutions=answer;
+ }
+ if(only)return reply;
+ const agreement=/Son mari est/.test(row.question);
+ const topic=agreement?'Agreement':/aller ou avoir/.test(row.question)?'Avoir':/adresse/.test(row.question)?'Gender':null;
+ if(agreement&&(depth||/详细|为什么|detail|why/i.test(prompt))){
+  const short=/简单|simpler/i.test(prompt);
+  const tip=short?label('跟着 mari 变。','Match mari.','Accord avec mari.'):
+   label('先找主语。Son 表示“她的”，主语中心词是 mari。形容词描述丈夫，所以用阳性单数。常见的 -ienne 变 -ien，-aine 变 -ain。','Find the subject. Son marks possession. The adjective describes mari, so use masculine singular. Often -ienne becomes -ien and -aine becomes -ain.','L’adjectif décrit le mari. On utilise le masculin singulier. Souvent, -ienne devient -ien et -aine devient -ain.');
+  const example=/换|another/i.test(prompt)?'Elle est canadienne. → Son mari est canadien.':'Elle est américaine. → Son mari est américain.';
+  reply.text+='\n\n'+label('辅导示例','Tutor example','Exemple du tuteur')+' · '+tip+'\n'+example;
+ }
+ if(topic&&(depth>=3||/类似|similar/i.test(prompt)))reply.extension=topic;
+ return reply;
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{exerciseNumbers,workbookReply,teachWorkbook});
