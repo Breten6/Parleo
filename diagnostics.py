@@ -46,4 +46,6 @@ def install(app):
                 event["engine"] = "reference"
             if profile := getattr(request.state, "model_profile", None):
                 event["modelProfile"] = profile
+            if getattr(request.state, "repeated", False):
+                event["repeatedDraft"] = True
             events.append(event)

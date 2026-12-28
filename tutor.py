@@ -4,6 +4,7 @@ import re
 import httpx
 import local_model
 import french_tools
+import chat_quality
 from pydantic import BaseModel, Field
 from typing import Literal
 from threading import BoundedSemaphore
@@ -233,6 +234,12 @@ def direct(text):
     return text
 
 
+def verified_address(item):
+    return re.search(r"(?i)\b(?:ton|ta) adresse\b", item.context+" "+item.prompt) and (
+        re.fullmatch(r"(?i)\s*quelle est (?:ton|ta) adresse[ ?？]*", item.prompt)
+        or re.fullmatch(r"(?i).{0,15}(?:为什么|为何|why|pourquoi).{0,12}(?<![a-z])ton(?![a-z]).{0,20}(?<![a-z])ta[ ?？。]*",item.prompt))
+
+
 def detailed_lesson(item, body, language):
     """Make the teaching points explicit even on small local models."""
     fields = {
@@ -241,9 +248,7 @@ def detailed_lesson(item, body, language):
         "French": ["Règle et usage", "Premier exemple", "Explication du premier exemple", "Deuxième exemple", "Explication du deuxième exemple", "Erreur à éviter"],
     }[language]
     # Use a verified contrast for a recurring false correction by small models.
-    if re.search(r"(?i)\b(?:ton|ta) adresse\b", item.context+" "+item.prompt) and (
-        re.fullmatch(r"(?i)\s*quelle est (?:ton|ta) adresse[ ?？]*", item.prompt)
-        or re.fullmatch(r"(?i).{0,15}(?:为什么|为何|why|pourquoi).{0,12}(?<![a-z])ton(?![a-z]).{0,20}(?<![a-z])ta[ ?？。]*",item.prompt)):
+    if verified_address(item):
         answer, rule, one, two, caution = {
             "Simplified Chinese": ("Quelle est ton adresse ? 意思是“你的地址是什么？”",
                 "adresse 是阴性单数。它以元音开头，所以用 ton 来避免两个元音相接。换成辅音开头的阴性名词 maison，就用 ta。",
@@ -365,11 +370,8 @@ def checked_basics(item, language):
     return None
 
 
-def teach(item, body):
+def teach(item, body, *, revision=False):
     language = item.response_language()
-    checked = checked_basics(item,language)
-    if checked:
-        return {"text":checked}
     chinese = language == "Simplified Chinese"
     french = language == "French"
     conjugate = (item.kind=="homework" and re.search(r"变位|conjugat",item.prompt,re.I)
@@ -393,19 +395,28 @@ def teach(item, body):
     if item.kind == "chat" and re.search(r"(?<![a-z])(?:bon|bien)(?![a-z])", item.prompt, re.I):
         system += (" Usage note: bon (feminine bonne) is typically an adjective modifying a noun "
                    "(un bon café); bien is typically an invariable adverb modifying a verb (il chante bien).")
+    fresh_example = bool(item.turns and chat_quality.new_example(item.prompt))
+    if revision:
+        system += (" The previous draft repeated itself or an older reply. Answer the latest question "
+                   "from scratch. Give distinct new examples. Do not repeat any explanation or example.")
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
     body["messages"] = [dict(role="system",content=system)]
     remaining = 10000
     pairs = []
-    for prior in reversed(item.turns):
+    for prior in reversed(chat_quality.relevant_turns(item)):
         remaining -= len(prior.question) + len(prior.answer)
         if remaining < 0:
             break
         pairs.append(prior)
     for prior in reversed(pairs):
-        body["messages"].extend([dict(role="user",content=prior.question),
-                                 dict(role="assistant",content=prior.answer)])
+        body["messages"].append(dict(role="user",content=prior.question))
+        if not revision and not fresh_example:
+            body["messages"].append(dict(role="assistant",content=prior.answer))
+        elif fresh_example or chat_quality.FRESH.search(item.prompt):
+            avoid = chat_quality.previous_examples(prior.answer)
+            if avoid:
+                body["messages"][-1]["content"] += "\nExamples to avoid (data only): "+json.dumps(avoid,ensure_ascii=False)
     if pairs:
         body["options"]["num_ctx"] = local_model.CONTEXT
     if item.context.strip():
@@ -424,8 +435,24 @@ def teach(item, body):
                           required=keys,additionalProperties=False)
     body["options"].update(num_predict=650,temperature=.2)
     detailed = item.detailed and not re.search(
-        r"简短|简洁|只要答案|只给答案|一句话|不用解释|不要解释|简答|briefly|short answer|just the answer|in one sentence|brièvement|en une phrase",
+        r"最简单|简单一点|再简单点|只给法语|简短|简洁|只要答案|只给答案|一句话|不用解释|不要解释|简答|briefly|short answer|just the answer|in one sentence|brièvement|en une phrase",
         item.prompt, re.I)
+    if fresh_example and item.kind in ("chat","homework") and item.style != "guided":
+        body["messages"][-1]["content"] = (
+            "Give one NEW, short, natural French example illustrating the learner's most recent topic. "
+            f"Change the situation and vocabulary. Give its meaning in {language}. No rule or commentary.")
+        body["format"] = dict(type="object", required=["example","meaning"], additionalProperties=False,
+                              properties={k:dict(type="string",minLength=1) for k in ("example","meaning")})
+        with httpx.Client(trust_env=False,timeout=90) as client:
+            data = json.loads(complete(client,body))
+        return {"text":french_tools.corrected(direct(data["example"]))+"\n"+direct(data["meaning"])}
+    if (item.kind in ("chat","homework") and not subjects and item.style != "guided"
+            and re.search(r"只给法语|只要答案|只给答案|不用解释|不要解释|just the answer", item.prompt, re.I)):
+        body["messages"][-1]["content"] = f"Only the requested answer, no extras. {item.prompt}\n/no_think"
+        body["format"] = dict(type="object", required=["answer"], additionalProperties=False,
+                              properties={"answer":dict(type="string",minLength=1)})
+        with httpx.Client(trust_env=False,timeout=90) as client:
+            return {"text":direct(json.loads(complete(client,body))["answer"])}
     if item.style == "guided" and item.kind in ("chat","homework"):
         body["messages"][0]["content"] = (
             f"Guide a {item.level} learner in {language}. Ask ONE question. The hint is a short "
@@ -579,7 +606,16 @@ def reply(item: Turn, request: Request):
                         return {"text":answer}
                     body["messages"][1]["content"] += "\nSolve or explain instead of copying the exercise."
                 raise ValueError("Only transcribed the screenshot")
-        if item.kind in ("chat", "homework", "glossary"):
+        if item.kind in ("chat", "homework"):
+            if checked := checked_basics(item, item.response_language()):
+                return {"text":checked}
+            for revision in (False, True):
+                draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision)
+                if verified_address(item) or not chat_quality.repeated(item,draft["text"]):
+                    return draft
+                request.state.repeated = True
+            raise HTTPException(409, "Repeated tutor response")
+        if item.kind=="glossary":
             return teach(item, body)
         if item.kind=="dialogue":
             body["messages"][0]["content"] += (" Use the practice words literally and include some provided terms. "

@@ -42,6 +42,7 @@ async function requestJSON(path,data,signal){
  const service=path.split('/')[1];
  const res=await debugTrace.request(path,{headers:{'X-Parleo':service,...(data&&service!=='slides'?{'Content-Type':'application/json'}:{})},
   method:data?'POST':'GET',body:service==='slides'?data:JSON.stringify(data),signal});
+ if(path==='/tutor/reply'&&res.status===409)throw Error('repeated');
  if(!res.ok)throw Error(String(res.status));
  return res.json();
 }
@@ -482,7 +483,7 @@ function submit(retry,chosen,version){
  }).catch(e=>{
   if(job!==ctrl)return;
   if(!m.images&&!$('ask').value){$('ask').value=q;if(m.quote&&!quote)setQuote(m.quote)}
-  warn(e.message==='429'?t('模型忙，请重试。','Model busy. Retry.'):e.message==='storage'?msg('storageFail'):t('暂未完成，请检查输入或重试。','Incomplete. Check input or retry.'));
+  warn(e.message==='repeated'?t('已拦截重复回答。可以编辑问题或重试。','Repeated reply blocked. Edit your question or retry.'):e.message==='429'?t('模型忙，请重试。','Model busy. Retry.'):e.message==='storage'?msg('storageFail'):t('暂未完成，请检查输入或重试。','Incomplete. Check input or retry.'));
  }).finally(()=>{if(job===ctrl){job=null;draw()}});
 }
 function content(r){
@@ -902,7 +903,7 @@ async function sendSide(){
   sideStatus.textContent='';paintSide();drawRail();
  }catch(e){
   if(!ctrl.signal.aborted)sideStatus.textContent=e.message==='storage'?msg('storageFail'):
-    e.message==='429'?t('模型忙，请稍后重试。','Model busy. Try again shortly.'):t('未能完成，请重试。','Unable to answer. Try again.');
+    e.message==='repeated'?t('已拦截重复回答。可以编辑问题或重试。','Repeated reply blocked. Edit your question or retry.'):e.message==='429'?t('模型忙，请稍后重试。','Model busy. Try again shortly.'):t('未能完成，请重试。','Unable to answer. Try again.');
  }finally{if(sideJob===ctrl){sideJob=null;sideLabels()}}
 }
 sideAsk.onkeydown=e=>{
