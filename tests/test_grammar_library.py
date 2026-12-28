@@ -94,3 +94,37 @@ class GrammarLibraryTests(unittest.TestCase):
             self.assertTrue(all((card.en, card.fr, card.zh)))
         for unsafe in ("prep1#fragment", "//other.example", "../tap3", "http://invalid"):
             self.assertNotRegex(unsafe, allow[1])
+
+    def test_contextual_edits_require_a_matching_prior_rule(self):
+        def link(q):
+            return dict(question=q,answer=ask(q)["text"])
+        history = [link("为什么 ils sont entrés 要配合？")]
+        self.assertEqual(ask("改成阴性单数",turns=history)["text"],"Elle est entrée.")
+        self.assertEqual(ask("改成男性复数",turns=history)["text"],"Ils sont entrés.")
+        history[0]["answer"]="Some unrelated statement"
+        self.assertIsNone(ask("改成阴性单数",turns=history))
+        history = [link("为什么阴性要用 mon école 不用 ma？")]
+        q="再给一个例子"
+        history.append(dict(question=q,answer=ask(q,turns=history)["text"]))
+        self.assertTrue(ask("中间放 nouvelle 呢？",turns=history)["text"].startswith("ma nouvelle école"))
+        self.assertIn("mon ancienne école",ask("中间加 ancienne 呢？",turns=history)["text"])
+        self.assertIsNone(ask("中间放 grand 呢？",turns=history))
+        self.assertIsNone(ask("中间放 nouvelle 呢？",turns=history[1:]))
+
+    def test_constrained_transform_and_instruction_boundaries(self):
+        for sentence in ("Il faut dormir.", "Il faut partir tôt."):
+            r=ask("Make it negative.",turns=[dict(question="Example",answer=sentence)])
+            self.assertEqual(r,{"text":sentence.replace("Il faut","Il ne faut pas")})
+        for sentence in ("Il faut acheter des livres.","Il faut que je parte.","Il faut partir. Il faut courir."):
+            self.assertIsNone(ask("Make it negative.",turns=[dict(question="Example",answer=sentence)]))
+        self.assertIn("没有说明",ask("Veuillez valider votre billet 是什么意思？")["text"])
+        self.assertIsNone(ask("Il faut valider le ticket à 15 heures. 这句话要求乘客做什么？"))
+
+    def test_glide_patch_only_on_exact_aligned_reading(self):
+        import ipa_engine
+        with patch("ipa_engine.subprocess.run") as engine:
+            engine.return_value.stdout="dəpyi | dəpyi"
+            self.assertEqual(ipa_engine.transcribe("Depuis, depuis"),"dəpɥi | dəpɥi")
+            self.assertEqual(ipa_engine.transcribe("depuis hier soir"),"dəpyi | dəpyi")
+            engine.return_value.stdout="dəpyiz"
+            self.assertEqual(ipa_engine.transcribe("depuis"),"dəpyiz")

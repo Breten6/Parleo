@@ -118,12 +118,93 @@ def lookup(q):
     return list(candidates(q))
 
 
+def linked(key, text):
+    return {"text":text, "grammar":{"key":key,"revision":REVISION,"source":CARDS[key].source}}
+
+
+def anchored_edit(q, turns, language):
+    """Derive a new form only from an adjacent, locally reproducible answer."""
+    if not turns or not re.search("中间|单数|复数", q):
+        return
+    prev = turns[-1]
+    question = normalize(prev.question)
+    if MORE.fullmatch(question) and len(turns) > 1:
+        if prev.answer.strip() != CARDS["possessive"].examples[1]:
+            return
+        prev = turns[-2]
+        question = normalize(prev.question)
+    matches = lookup(question)
+    if len(matches) != 1:
+        return
+    match = matches[0]
+    card = CARDS[match.key]
+    focus = match.focus + "\n\n" if match.focus else ""
+    if prev.answer.strip() not in {focus + card.render(lang) for lang in ("Simplified Chinese","English","French")}:
+        return
+    if match.key == "participle":
+        change = re.fullmatch(r"(?:把主语)?(?:换成|改成|换为|改为)(单数|复数)?(女性|男性|阴性|阳性)(单数|复数)?(?:[，, ]*写出完整句子)?[。！？.?!]*", q)
+        if not change or bool(change[1]) == bool(change[3]):
+            return
+        plural = (change[1] or change[3]) == "复数"
+        female = change[2] in {"女性","阴性"}
+        subject = ("Elle" if female else "Il") + ("s" if plural else "")
+        root = match.focus.split(" → ")[0]
+        tag = (":f" if female else ":m") + (":p" if plural else ":s")
+        form = fr.conj.getConj(root, ":Q", tag)
+        # Do not silently discard time, place or other complements.
+        phrase = match.focus.split(" → ")[1]
+        if form and len(re.findall(rf"(?<![{LETTERS}])(?:ils?|elles?) (?:est|sont) {WORD}",question)) == 1 and re.search(rf"{phrase}(?! [{LETTERS}])",question):
+            return linked(match.key, f"{subject} {'sont' if plural else 'est'} {form}.")
+    if match.key == "possessive":
+        insert = re.fullmatch(rf"(?:那)?(?:如果)?(?:在)?中间(?:放|加|插入)(?:上|一个)? ?({WORD}) ?(?:呢|怎么说)?[？?。]*",q)
+        pairs = re.findall(rf"(?<![{LETTERS}])(mon|ton|son|ma|ta|sa) ({WORD})", question)
+        if not insert or not pairs:
+            return
+        adj = insert[1]
+        family = {"mon":"ma","ton":"ta","son":"sa","ma":"ma","ta":"ta","sa":"sa"}
+        choices = {(family[det],word) for det,word in pairs}
+        if len(choices) != 1 or not any(":A:f:s" in t for t in fr.morphology(adj)):
+            return
+        base, word = choices.pop()
+        if not fr.noun(word) or fr.noun(word)[0] != "f":
+            return
+        det = {"ma":"mon","ta":"ton","sa":"son"}[base] if fr.elides(adj) else base
+        return linked(match.key, f"{det} {adj} {word}\n\n" + card.render(language).split("\n")[0])
+
+
+# Negate one plain, affirmative infinitive construction. Never carry explanatory
+# prose or a competing subordinate clause into the learner's new sentence.
+def negate_obligation(q, turns):
+    if not turns or not re.fullmatch(
+            r"(?:(?:now |please )?make (?:it|that sentence|this sentence) negative|(?:改成|换成|变成)否定(?:句|形式))[.!。！ ]*", q):
+        return
+    if not re.search(r"example|exemple|例句|例子",turns[-1].question,re.I):
+        return
+    blocks = re.findall(r"(?<!\w)Il faut ([a-zà-öø-ÿœ'’ -]{2,100})\.", turns[-1].answer)
+    infs = [s for s in blocks if any("/:V" in t and ":Y" in t for t in fr.morphology(s.split()[0]))]
+    if len(infs) != 1 or re.search(r"\b(?:pas|ne|jamais|aucun|plus|des|du|un|une|et|ou)\b",infs[0]):
+        return
+    return {"text": "Il ne faut pas " + infs[0] + "."}
+
+
+def literal_instruction(q, language):
+    if re.fullmatch(r"[«“]? *(?:il faut |veuillez )?valider (?:le|votre|son) (?:ticket|billet|titre de transport) *[.»”]* *(?:这(?:条|句)(?:提示|话)?(?:要求|让)(?:乘客|我|我们)?做什么|是什么意思|什么意思)[?？。]*",q):
+        return {"text": {
+            "Simplified Chinese":"需要验票，让车票生效。原文没有说明具体时间、操作方式，也没说要交给工作人员。",
+            "English":"Validate the ticket. The instruction does not specify when, how or whether staff are involved.",
+            "French":"Il faut valider le titre de transport. La consigne ne précise ni le moment ni la méthode ni l’intervention d’un agent."
+        }[language]}
+
+
 def answer(item):
     if (item.kind not in {"chat","homework"} or item.strict or item.context
             or item.style not in {"brief","normal"}):
         return
     q=normalize(item.prompt)
     language=item.response_language()
+    if result := (literal_instruction(q, language) or negate_obligation(q, item.turns)
+                  or anchored_edit(q, item.turns, language)):
+        return result
     follow=bool(MORE.fullmatch(q) and item.turns)
     matches=lookup(normalize(item.turns[-1].question) if follow else q)
     if len(matches)==1:
@@ -137,7 +218,7 @@ def answer(item):
             text=card.render(language)
             if match.focus:
                 text=match.focus+"\n\n"+text
-        return {"text":text,"grammar":{"key":match.key,"revision":REVISION,"source":card.source}}
+        return linked(match.key, text)
     if len(matches)>1 or (not EXCLUDE.search(q) and re.fullmatch(
             r"(?:请)?(?:解释一下|讲讲|解释)?\s*(?:这[个里条]?|那[个里条]?)\s*(?:的)?语法(?:规则|点)?(?:是什么|为什么)?[?？。 ]*",q)
             and not item.turns):

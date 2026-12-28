@@ -3,7 +3,7 @@ from functools import lru_cache
 import json
 import re
 import subprocess
-import sys
+import ipa_engine
 import tempfile
 import wave
 from pathlib import Path
@@ -154,11 +154,7 @@ def read_text(action: Literal["ipa", "speech", "translation", "morphology"], ite
             return render(item)
         if action == "translation":
             return {"value": translate(item.text, item.target)}
-        result = subprocess.run([sys.executable, Path(__file__).with_name("french_ipa.py")],
-                                input=item.text, text=True, capture_output=True, timeout=6, check=True)
-        if not result.stdout.strip():
-            raise ValueError("No IPA")
-        return {"value": result.stdout.strip()}
+        return {"value": ipa_engine.transcribe(item.text)}
     except (OSError, ValueError, KeyError, TypeError, AttributeError, EOFError, wave.Error,
             subprocess.SubprocessError, httpx.HTTPError) as exc:
         raise HTTPException(503, f"{action} unavailable") from exc
