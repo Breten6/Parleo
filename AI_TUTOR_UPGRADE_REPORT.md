@@ -1,4 +1,6 @@
-# Parléo AI Tutor upgrade
+# Parléo AI Tutor upgrade · pre-release evaluation
+
+For the subsequent deployment and production checks, see [release status](STATUS.md).
 
 Branch `upgrade/ai-tutor` started at `5d7d11c` in a separate worktree. This is a local preview. The original checkout and production service stayed in place. No migration, real account test, private file upload, paid API call, deployment, push or merge was part of this upgrade.
 

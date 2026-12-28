@@ -1,10 +1,13 @@
 # Parléo development status
 
-## Current branch · AI Tutor
+## Production · AI Tutor
 
-Development and local acceptance are recorded in [the AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md). This branch is based on 5d7d11c. No merge, push, deployment, migration or production account changes were performed. The older production release section refers to the previous release only.
+The Mac origin now serves `27b79e7` on [Today](https://parleo-practice.parleo.workers.dev/#today). Local main advanced from `5d7d11c` by fast-forward. No remote Git push, gateway change, database migration or password reset was needed. The [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) covers pre-release acceptance.
 
-Next work should prioritize conflict recovery for divergent answers, reviewed evidence beyond the current workbook sample and human evaluation of A1 dialogue quality. Test the isolated branch with real mobile browsers before proposing a rollout.
+- The site initially timed out. Starting `Mobile.command` then `Online.command` restored the loopback listeners and existing tunnel. Keep both running on an awake, connected Mac. If a code rollback is needed, use the previous revision in a separate checkout and preserve current learner data.
+- SQLite backups of learner state, speech usage and recordings passed integrity checks under the ignored local `private/releases/` directory. Read-only comparisons confirmed that accounts, snapshots, history, languages, usage and recording metadata with audio lengths were retained.
+- `node tests/gateway.test.mjs` and `node tests/teaching.test.cjs` passed. `node tests/online.browser.cjs` passed against production at 375 and 390 px, including invite handling, remembered sign-in defaults and anonymous access restrictions. The public page returned HTTP 200. A retained browser session opened Today with the existing lesson, Learning memory and the new Grammar list. No live Google synthesis or new learner answers were requested.
+- Next steps include testing on physical phones, conflict recovery for divergent answers, reviewed evidence beyond the current workbook sample and human evaluation of A1 dialogue quality.
 
 ## v0.1.0-snapshot
 

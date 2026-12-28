@@ -2,12 +2,16 @@
 
 Parléo is a local French reading and listening app for macOS. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
-## AI Tutor preview
+## AI Tutor
 
-Use an isolated checkout and a private browser window. From this worktree on the development Mac, run the following command. The optional course argument points to the local directory containing the book catalog, page layouts and references. Omit it in a standalone checkout without licensed material.
+Open [Today](https://parleo-practice.parleo.workers.dev/#today) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
+
+### Isolated developer preview
+
+Use an isolated checkout and a private browser window. The optional course argument points to the local directory containing the book catalog, page layouts and references. Omit it in a standalone checkout without licensed material.
 
 ~~~sh
-PYTHONPATH=. .venv/bin/python tests/tutor_preview.py --course-root ..
+PYTHONPATH=. .venv/bin/python tests/tutor_preview.py --course-root ./private
 ~~~
 
 Choose a temporary password in the terminal. Sign in as `preview` at [Today](http://127.0.0.1:18769/#today). Use Thomas for speech. The server uses a different cookie, disables Google credentials and removes the temporary database at shutdown. Close the private window to discard browser storage. Never point the preview at a production learner database.
