@@ -90,6 +90,12 @@ const voicePractice=(()=>{
   dialog.setAttribute('aria-label',t('跟读练习','Pronunciation practice'));
   note.textContent=t('录音只在本机分析，关闭后清除。首次加载约 134 MB，建议用 Wi-Fi。','Audio stays on this device and clears on close. First load about 134 MB. Wi-Fi recommended.');
   dialog.append(top,phrase,ipa,actions,mic,status,feedback,nav,note);
+  const notices=node('small');
+  for(const [url,label] of [['/study/speech-licenses.txt',t('开源许可','Licenses')],['/speech-engine/ThirdPartyNotices.txt',t('第三方声明','Third-party notices')]]){
+   const link=node('a',label);link.href=url;link.target='_blank';link.rel='noopener';
+   notices.append(link,' ');
+  }
+  dialog.append(notices);
   document.body.append(dialog);dialog.showModal();select(index);
   function listen(slow){source?.stop();stop();play(index,slow)}
   function controls(busy=false){

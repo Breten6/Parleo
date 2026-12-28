@@ -39,7 +39,7 @@ def index():
 @core.get("/speech-engine/{asset}")
 def speech_engine(asset: str):
     # The recognizer has no upload endpoint. Never serve arbitrary private files.
-    types = {"phones.onnx": "application/octet-stream", "labels.json": "application/json",
+    types = {"ThirdPartyNotices.txt": "text/plain", "phones.onnx": "application/octet-stream", "labels.json": "application/json",
              "ort.wasm.min.mjs": "text/javascript", "ort-wasm-simd-threaded.mjs": "text/javascript",
              "ort-wasm-simd-threaded.wasm": "application/wasm"}
     folder = Path(__file__).resolve().parent / "private" / "phones"

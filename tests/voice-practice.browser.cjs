@@ -30,6 +30,11 @@ const path=require('node:path');
   await card.getByText('跟读评分',{exact:true}).last().click();
   const d=p.locator('.voiceLab'),mic=d.locator('.voiceMic');
   assert.equal(await d.locator('.voicePhrase').innerText(),'Ils vont chez elle.');
+  for(const link of await d.locator('small a').all()){
+   const notice=await p.request.get(url+await link.getAttribute('href'));
+   assert.equal(notice.status(),200);
+   assert.ok((await notice.text()).length>900);
+  }
   await mic.click();
   await p.waitForFunction(()=>/开始录音|未能运行/.test(document.querySelector('.voiceLab').innerText),null,{timeout:85000});
   console.log(await d.innerText());

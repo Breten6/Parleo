@@ -30,3 +30,8 @@ for name in ('ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs','ort-wasm-simd-thr
     shutil.copyfile(runtime/'dist'/name,dest/name)
 vocab = json.loads((src/'vocab.json').read_text())
 (dest/'labels.json').write_text(json.dumps([dict(zip(vocab.values(), vocab)).get(i, '') for i in range(61)]))
+
+# Distribute the pinned runtime notices with the locally served artifacts.
+import onnxruntime
+ort = Path(onnxruntime.__file__).parent
+shutil.copyfile(ort/'ThirdPartyNotices.txt', dest/'ThirdPartyNotices.txt')

@@ -459,3 +459,8 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Ran python -m unittest discover -s tests -p 'test_*.py' (127 passed), 11 standalone Node suites and JavaScript syntax checks. Chrome passed workbook-review, workbook, focus, context, chat, reading-list, phrase and references in the isolated checkout. The standalone language browser script hardcoded to port 8765 was excluded.
 - Three simulated Chrome mic runs used real local ONNX inference with synthetic correct, substituted and split French samples. Passed across widths 320, 375, 390, 430, 768, 1280 and 1440 including replay, repeated attempts, permission denial and track shutdown. These checks do not establish real speaker accuracy.
 - Not deployed. Next validate with consenting learners and physical phones, check model license notices and delivery, then stage private/phones and the checked private/p0/layout/workbook/12.json alongside the app before any authorized rollout. Keep assets and learner data out of Git.
+
+### Release preparation · sentence practice
+- Added runtime and model attribution and authenticated dependency notices. Checked the pinned ONNX Runtime 1.23.2 license and the phonemizer model card. The export copies dependency notices alongside the local model.
+- Isolated smoke tests with QA_PORT=18991 passed release and workbook-review. Voice-practice passed EXPECT=match, swap and weak with synthetic input. Python discovery passed 127 tests and 11 standalone Node suites passed.
+- The original ingress answered locally on v0.1.87, but the public route returned HTTP 503 before rollout. Restart the original launchers and verify public isolation and the build number.

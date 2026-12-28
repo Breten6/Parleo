@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  try{
   const p=await b.newPage({viewport:{width:390,height:844}});
   p.setDefaultTimeout(10000);
-  await p.goto('http://127.0.0.1:18766/#chat');
+  await p.goto('http://127.0.0.1:'+(process.env.QA_PORT||18766)+'/#chat');
   await p.fill('[name=name]','owner');await p.fill('[name=password]','disposable-test');await p.click('form button');
   await p.waitForFunction(()=>document.querySelector('#scope')?.options.length>1&&textbook.current());
   await p.selectOption('#language','zh-CN');await p.click('#fresh');
