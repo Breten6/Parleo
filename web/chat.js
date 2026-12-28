@@ -585,6 +585,23 @@ function archive(result,latest=false){
 }
 window.learning={
  archive,removeResult,confirmRemoval,
+ courseMatches(phrase){
+  const tokens=new Set(words(phrase).filter(x=>x.length>=4));
+  return catalog.filter(row=>row.terms?.some(w=>tokens.has(w.toLowerCase()))).slice(0,3).map(label);
+ },
+ tutorSave(record,version){
+  return update(d=>{
+   const prior=d.results[record.id];
+   if(version!==undefined&&prior?.version!==version)return false;
+   d.results[record.id]=record;
+  });
+ },
+ forgetTutor(key){
+  return update(d=>{
+   if(!['tutorial','preferences'].includes(d.results[key]?.type))return false;
+   delete d.results[key];
+  });
+ },
  recordPractice(record){
   const ok=update(d=>{d.results[record.id]=record});
   if(ok)histories.library();

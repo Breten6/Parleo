@@ -58,6 +58,7 @@ else (()=>{
  dialog.addEventListener('close',silence);
  function start(items,mode='cards',count=20,origin=''){
   const queue=unique(items).slice(0,count).map(term=>({term,answer:term}));
+  if(mode==='verb'&&window.coach)return window.coach.verb(items[0]);
   if(mode==='verb'){
    const verb=items[0];
    if(!Object.hasOwn(verbs,verb))return;
@@ -217,7 +218,7 @@ else (()=>{
    quick.onclick=()=>{if(available)start(window.currentLessonTerms,'cards',5);else location.hash='read'};
   }
   act(line,'Open words','打开词库',()=>location.hash='library');
-  home.append(lead);
+  home.append(lead);window.coach?.today(lead);
   const grid=node('div','','dailyGrid');home.append(grid);
   function tile(title,description,fn){
    const b=button('',fn);b.append(node('strong',title+'  ↗'),node('small',description));grid.append(b);
@@ -262,7 +263,7 @@ else (()=>{
   }else if(/到期|due today/i.test(q)){items=due;source='due'}
   return {mode,items:items.slice(0,count),count,source};
  }
- window.practice={start,pool,verbs,parse};bank.draw();
+ window.practice={start,pool,verbs,parse,refresh};bank.draw();
  for(const ev of ['parleo-language','parleo-bank','parleo-terms','parleo-history-loaded','practice-change','bank-selection','hashchange','focus'])window.addEventListener(ev,refresh);
  refresh();
 })();
