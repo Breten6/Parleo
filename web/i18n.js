@@ -63,7 +63,7 @@ const messages = {
   retryLine:["本句合成失败，点播放重试或切到下一句。","Speech failed. Press play to retry or go to the next line."],
   storySound:["正在合成第 {0} / {1} 句…","Synthesizing {0} / {1}…"],
   storyReady:["已就绪，点播放开始听。","Ready. Press play to listen."],
-  storyFailed:["本机生成失败，请检查 Ollama 和 qwen3:4b，或稍后重试。","Generation failed. Check Ollama and qwen3:4b or retry."],
+  storyFailed:["本机生成失败，请检查 Ollama 和本地模型，或稍后重试。","Generation failed. Check Ollama and the local model or retry."],
   storyAudioFail:["音频生成失败，可点载入上次文章重试。","Audio failed. Reload the last story to retry."],
   storyEmpty:["请录入练习词、已掌握词或勾选本课词汇。","Enter practice or mastered words, or select a lesson."],
   storySizeError:["练习词最多 12 个，已掌握词最多 2000 个。","Limit practice to 12 forms and mastered vocabulary to 2,000."],
@@ -117,7 +117,7 @@ const messages = {
   readCheck:["请核对文字，点选要读的法语。","Check the text and select French to read."],
   readBusy:["处理中…","Working…"],
   ipaFail:["音标暂不可用，请检查 eSpeak NG。","IPA unavailable. Check eSpeak NG."],
-  translationFail:["翻译暂不可用，请检查本机 Ollama 和 qwen3:4b 后重试。","Check local Ollama and qwen3:4b, then retry."],
+  translationFail:["翻译暂不可用，请检查本机 Ollama 和本地模型 后重试。","Check local Ollama and the local model, then retry."],
   speechFail:["朗读失败，请检查 Mac 的 Thomas 法语语音。","Check the Thomas French voice on your Mac."],
   tapAudio:["请点音频播放键。","Press play on the audio player."],
 

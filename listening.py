@@ -4,6 +4,7 @@ import re
 from threading import BoundedSemaphore
 
 import httpx
+import local_model
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
@@ -96,12 +97,12 @@ class LocalStory:
         elif request.target_lemmas:
             instruction += ("\n最重要：在开头几句法语里逐个用到所有指定单词，保持原拼写，不可漏掉："
                             + ", ".join(request.target_lemmas))
-        body = dict(model="qwen3:4b", stream=False, think=False, format=schema.model_json_schema(),
-                    options={"num_predict": 1600, "temperature": 0.35},
+        body = dict(model=local_model.MODEL, stream=False, think=False, format=schema.model_json_schema(),
+                    options={"num_ctx": local_model.CONTEXT, "num_predict": 1600, "temperature": 0.35},
                     messages=[{"role":"system","content":system},
                               {"role":"user","content":instruction}])
         with httpx.Client(trust_env=False, timeout=120) as client:
-            result = client.post("http://127.0.0.1:11434/api/chat", json=body)
+            result = client.post(local_model.ENDPOINT, json=body)
             content = result.raise_for_status().json()["message"]["content"]
         new_lines = schema.model_validate_json(content).lines
         if self.continuation:
