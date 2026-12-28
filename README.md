@@ -18,6 +18,16 @@ Choose a temporary password in the terminal. Sign in as `preview` at [Today](htt
 
 Open **Learning memory** to adjust explanations or inspect evidence. **Grammar** includes searchable examples, IPA and masked verb forms. Ask Chat “Quiz me on the conjugation of aller”, select Start practice, answer once, pause, then ask “Resume my quiz” in that conversation. Open Lessons to select new words before listening. Use Reader's **Study passage** menu for focused work. See [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) for the actual evaluation, limitations and rollout checks.
 
+## Chat pronunciation
+
+Paste a short French phrase or select it for Chat. Ask “How do I pronounce it?” or “Give me the IPA”. A reading card uses the learner's text, local reference IPA and a translation. Select Play to request speech with the current voice. Saved Google clips are reused. Forvo mode links to human recordings. If the target is ambiguous, select the exact sentence. A translation outage still leaves the player available. Re-ask in an older conversation to get a new card without replacing an existing answer.
+
+## Owner diagnostics
+
+Sign in as the original owner. Open Settings and tap its heading five times within 3.5 seconds, or press Alt + Shift + D. Choose a recent main Chat turn and use **Check IPA** to test a fixed French sample locally. **Refresh** reloads events and clears the optional text checkbox. Compare matching browser and server request IDs to distinguish network errors from origin responses.
+
+The report shows the routing decision, scope, language, elapsed time, status, cache signals and playback events when available. The server keeps up to 150 owner request summaries per process in memory. The current tab keeps up to 100. Reports show the last 30 minutes. Restarting the server or reloading the tab clears the corresponding buffer. The report excludes passwords, cookies, bodies, recordings and raw chat by default. Voluntary notes and the optional question and answer may contain personal information even after automatic filtering. Read the preview before using **Copy report**. Nothing is sent to a support service.
+
 ## Study studio
 
 Open the app without a fragment to start on Today. It shows the current lesson, due cards, recent mistakes, a Reader draft and first attempts from the last seven days. Press Alt with 1 through 6 to change sections. Use Settings for account controls, invitations, sync, usage and system, light or dark appearance.

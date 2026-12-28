@@ -1,5 +1,15 @@
 # Parléo development status
 
+## Candidate · Chat phrase focus and diagnostics
+
+The isolated `fix/chat-phrase-focus` branch starts at `109c8b9`. Production stays unchanged pending release confirmation.
+
+- `c90d97f` routes short French OCR instructions and pronunciation follow-ups through Reader. Main and side chat use reference IPA and a manual voice player. A unit glossary can no longer trigger the possessive grammar hint. Old answers remain intact.
+- `c3c629e` adds a bounded owner-only event buffer, request correlation, an IPA check and an export preview. See [the developer controls](README.md#owner-diagnostics). The browser and each origin process have separate buffers. Logs cannot reconstruct past HTTP exchanges from before this change.
+- Ran `python prepare_audio.py` and `python -m unittest discover -s tests -p 'test_*.py'` with 81 passes. All ten `tests/*.test.*js` scripts passed, including the language browser test. Chrome passed the actions, chat, side, reader, default_voice, voices, phrase and diagnostics browser scripts. Existing browser scripts were redirected to isolated loopback ports. The OCR binary and a synthetic start position were provided for the legacy suites.
+- To repeat the new browser checks, start a fresh `PYTHONPATH=. python tests/account_server.py` with the local four-lesson U1 catalog available to the checkout. Run `LIVE=1 node tests/phrase.browser.cjs` and `node tests/diagnostics.browser.cjs`. Set `QA_PORT` for an alternate test port. The phrase fixture supplies line-wrapped OCR text. The actions suite exercises real Vision OCR. Local Qwen, Thomas and eSpeak NG ran. Google audio was simulated. The two new suites checked 320, 375, 390, 430, 768, 1280 and 1440 px. Physical phones and live cloud billing were not tested.
+- Next, verify the owner panel and the invitation boundary after an approved deployment. Continue expanding ambiguous short follow-up tests, especially multi-question OCR selections.
+
 ## Production · AI Tutor
 
 The Mac origin now serves `27b79e7` on [Today](https://parleo-practice.parleo.workers.dev/#today). Local main advanced from `5d7d11c` by fast-forward. No remote Git push, gateway change, database migration or password reset was needed. The [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) covers pre-release acceptance.
