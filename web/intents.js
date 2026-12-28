@@ -131,6 +131,10 @@ function replyLanguage(prompt, fallback){
  if(/^(?:请)?(?:用|以)(?:英语|英文)[，,：: ]/.test(q))return 'en';
  if(/^(?:请)?(?:用|以)(?:法语|法文)[，,：: ]/.test(q))return 'fr';
  if(/\p{Script=Han}/u.test(q))return 'zh-CN';
+ // A preceding sentence can be the example, followed by the actual question.
+ const question=q.split(/[.!?]\s+/).at(-1);
+ if(/^(?:why|which|where|who|what|how)\b.*\?$/.test(question))return 'en';
+ if(/^(?:pourquoi|quels?|quelles?|où|qui|que|comment|est-ce|faut-il)\s.*\?$/.test(question))return 'fr';
  if(/^(?:now (?:make|change|use)|switch to|make (?:it|this|that)|change the subject|new subject)\b/.test(q))return 'en';
  if(/^(?:un autre exemple|peux-tu|une autre phrase)\b/.test(q))return 'fr';
  if(/^(?:in |for |now |given ).{0,120}\b(?:do|does|did|can|should|how|why|what|ask me)\b.*[?.!]$/.test(q))return 'en';

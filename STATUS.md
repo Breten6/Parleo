@@ -431,3 +431,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - The second trial scored 36/40 usable against 15/40 with one unsupported claim. Hold 6ee8b7d. Two content warnings were genuine.
 - Clarify absent pronoun context, detect alternative determiner questions, explain written negation, and anchor plural examples to the previous contraction lesson.
 - The teaching checks module passed 11 tests. Keep the blind results fixed. Recheck the four failures and run the full browser suite before release.
+
+### Language check after the combined replay
+- All six replay turns cleared the automatic checks. Inspection found the French question after an example used the UI fallback. Detect a trailing French or English question while preserving explicit language requests. Intents tests passed.
+- Verify the full combined suite again as regression evidence and keep the masked measurements separate.

@@ -33,6 +33,9 @@ for(const [prompt,expected] of [
  ['“Answer in French” 是什么意思？','zh-CN'],['bon 和 bien 有什么区别？','zh-CN']
 ])assert.equal(replyLanguage(prompt,'en'),expected,prompt);
 assert.equal(replyLanguage('bien','zh-CN'),'zh-CN');
+assert.equal(replyLanguage('Au musée il y a beaucoup de monde. Pourquoi de ici ?', 'zh-CN'),'fr');
+assert.equal(replyLanguage('Je mange. Why is there no s?', 'zh-CN'),'en');
+assert.equal(replyLanguage('Answer in English. Pourquoi du pain ?', 'zh-CN'),'en');
 assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
 
 {
