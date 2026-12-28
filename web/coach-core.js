@@ -9,11 +9,11 @@ const tutorEngine=(()=>{
  const pronouns=['je','tu','il','nous','vous','ils'];
  function conjugate(verb,forms){
   return forms.map((answer,i)=>{
-   const subject=pronouns[i],join=i===0&&/^[aeioué]/.test(answer)?"j’":subject+' ';
+   const subject=pronouns[i],join=i===0&&(verb==='habiter'||/^[aeioué]/.test(answer))?"j’":subject+' ';
    const sentence=join+answer;
    return {skill:'conjugation',key:verb+' · '+subject,prompt:verb+'  /  '+subject+' …',answer,
     accepted:[sentence],hint:subject+' · '+answer[0]+'…',why:verb+' → '+sentence+' (présent)',
-    variant:verb+'  /  '+join+'___ '+({aller:'au marché.',avoir:'un livre.',faire:'du vélo.',être:'ici.',parler:'français.'}[verb]||'')};
+    variant:verb+'  /  '+join+'___ '+({habiter:'à Paris.',aller:'au marché.',avoir:'un livre.',faire:'du vélo.',être:'ici.',parler:'français.'}[verb]||'')};
   });
  }
  function evaluate(q,input){

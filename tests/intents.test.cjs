@@ -55,3 +55,21 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  assert.equal(resolve('为什么法语的发音规则是这样？',{messages},results,1),null);
  assert.equal(resolve('Conjuguer habiter au présent.',null,{},null,'',true),null);
 }
+
+{
+ const {formQuestion,formAnswer}=require('../web/intents');
+ for(const prompt of ['habiter的多种形态','请给我 habiter 的六个人称变位表','habiter怎么变形？','forms of habiter','Conjuguez habiter au présent']){
+  assert.equal(intent(prompt,{type:'course'}),'homework');
+  assert.equal(formQuestion(prompt),'habiter');
+ }
+ for(const prompt of ['habiter 的过去时变位','不要解释habiter的多种形态','翻译 habiter','写一篇含 habiter 的文章','habiter和habitude有什么区别','habiter的否定形式']){
+  assert.equal(formQuestion(prompt),null);
+ }
+ const noun=formAnswer(formQuestion('habit的多种形态'),'zh-CN',{}).text;
+ assert.match(noun,/un habit → des habits（衣服/);
+ assert.match(noun,/une habitude → des habitudes（习惯/);
+ const verb=formAnswer(formQuestion('habiter的多种形态'),'zh-CN',{}).text;
+ for(const expected of ['J’habite','Tu habites','On habite','Nous habitons','Vous habitez','Elles habitent','habitant','habité'])assert(verb.includes(expected));
+ assert.doesNotMatch(verb,/je habite|habitude|习惯/i);
+ assert.equal(formQuestion('être的多种形式'),'être');
+}

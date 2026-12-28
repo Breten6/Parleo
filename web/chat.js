@@ -186,6 +186,11 @@ async function solve(m,signal,last){
   const label={today:t('今天实际练习过的词','Words practised today'),bank:t('词库','Word bank'),errors:t('易错词','Mistakes'),book:t('课内词汇','Lesson vocabulary'),due:t('到期词汇','Due words')}[source]||source;
   return {text:label+' · '+(n?n+t(' 题，逐题作答。',' questions, one at a time.'):t('暂无符合条件的词。','No matching words.'))};
  }
+ const form=!m.images&&!m.imported&&!m.quote&&!m.quoteRef&&['homework','chat'].includes(type)&&formQuestion(q);
+ if(form){
+  const verified=formAnswer(form,language,window.practice?.verbs||{});
+  if(verified)return verified;
+ }
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};

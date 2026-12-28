@@ -25,3 +25,10 @@ assert.deepEqual(E.missedWord(sentence,'Tu vas au cafe'),{word:'café',input:'ca
 assert.equal(E.missedWord(sentence,'Tu vas café'),null);
 assert.equal(E.missedWord(sentence,'Tu va au cafe'),null);
 assert.equal(E.missedWord(sentence,'tu vas au café !'),null);
+
+{
+ const q=E.conjugate('habiter',['habite','habites','habite','habitons','habitez','habitent'])[0];
+ assert.deepEqual(q.accepted,['j’habite']);
+ assert.equal(E.evaluate(q,"j'habite"),E.evaluate(q,"habite"));
+ assert.notEqual(E.evaluate(q,"je habite"),E.evaluate(q,"habite"));
+}

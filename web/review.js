@@ -36,6 +36,7 @@ else (()=>{
  };
  const unique=items=>[...new Set(items.map(normalize).filter(Boolean))];
  const verbs={
+  habiter:['habite','habites','habite','habitons','habitez','habitent'],
   aller:['vais','vas','va','allons','allez','vont'],être:['suis','es','est','sommes','êtes','sont'],
   avoir:['ai','as','a','avons','avez','ont'],faire:['fais','fais','fait','faisons','faites','font'],
   parler:['parle','parles','parle','parlons','parlez','parlent']
@@ -256,8 +257,8 @@ else (()=>{
  }
  function parse(q,lessons){
   if(/不要|不想|怎么|如何|翻译这|解释|don't|\bhow\b/i.test(q))return;
-  const verb=q.toLowerCase().match(/(?:^|[^a-zéê])(aller|être|avoir|faire|parler)(?![a-z])/u)?.[1];
-  if(verb&&/变位|conjugat/i.test(q)&&/考我|练习|测试|quiz|test me/i.test(q))
+  const verb=q.toLowerCase().match(/(?:^|[^a-zéê])(aller|être|avoir|faire|parler|habiter)(?![a-z])/u)?.[1];
+  if(verb&&/变位|变形|形态|conjugat/i.test(q)&&/考我|练习|测试|quiz|test me/i.test(q))
    return {mode:'verb',items:[verb],count:6,source:verb};
   if(/只(?:用|使用).{0,8}学过的?(?:单词|词汇).{0,3}出题|quiz me only on (?:my )?studied words/i.test(q)){
    const items=unique(bank.snapshot().filter(([,s])=>['studied','master'].includes(s)).map(([w])=>w));

@@ -2,6 +2,7 @@
 function intent(q,last,role,imported){
  if(imported)return 'homework';
  if(role)return 'turn';
+ if(formQuestion(q))return 'homework';
  if(/怎么|怎样|what happens|how would|如何|功能|怎么生成|怎么写|怎么保存|how (?:can|do|should|would|to|does)|不要|别帮|不想|what is the/i.test(q))return 'chat';
  if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$))\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
  /^(?:请)?把\s*(?:这个词|它|[\p{Script=Latin}’'-]+)\s*(?:加入词库|存入词库|保存到词库)[。！!]?$/iu.test(q))return 'save';
@@ -34,6 +35,36 @@ function sizeChoice(q,standard,dialogue){
  }
  return dialogue&&standard==='extended'?null:standard;
 }
+// A newly named word takes priority over the model's previous explanation.
+function formQuestion(input){
+ const q=input.normalize().trim().toLowerCase().replace(/[。？！?.!]+$/,'').trim();
+ const zh=q.replace(/\s/g,'').match(/^(?:请|帮我|列出|给出|给我|看看|解释|写出|说说|一下|动词|法语)*([a-zà-öø-ÿœ]+)(?:的|有|怎么|如何|有哪些|都有|各种|多种|不同|所有|几种|哪些|什么|动词|现在时|六个|六种|人称|各个)*(?:形态|形式|变位|变形|变化)(?:表|列表|有哪些|是什么|呢|吗|一下)?$/);
+ const other=q.match(/^(?:forms of|present tense of|conjugate|les formes de|conjuguez?|conjugaison de)\s+([a-zà-öø-ÿœ]+)(?: au présent| in the present tense)?$/)
+  ||q.match(/^([a-zà-öø-ÿœ]+) (?:forms|conjugation|au présent)$/);
+ const word=(zh||other)?.[1];
+ return word&&/^(habit|habits|habitude|habiter|aller|avoir|faire|être|parler)$/.test(word)?word:null;
+}
+function formAnswer(word,language,verbs){
+ const zh=language==='zh-CN',fr=language==='fr';
+ if(['habit','habits','habitude'].includes(word)){
+  return {text:zh?'un habit → des habits（衣服，阳性名词）。\nune habitude → des habitudes（习惯，阴性名词）。\n如果你想问“居住”的动词变位，原形是 habiter。例如 J’habite à Paris.（我住在巴黎。）':
+   fr?'Un habit → des habits (vêtements). Une habitude → des habitudes (ce que l’on fait régulièrement). Pour le lieu de résidence, on emploie habiter. J’habite à Paris.':
+   'Un habit → des habits (clothes). Une habitude → des habitudes (a habit). For “to live somewhere”, use habiter. J’habite à Paris.'};
+ }
+ if(word==='habiter'){
+  const heading=zh?'habiter（居住）· 直陈式现在时':fr?'Habiter · présent de l’indicatif':'Habiter (to live) · present indicative';
+  const extra=zh?'现在分词 habitant · 过去分词 habité':fr?'Participe présent habitant · participe passé habité':'Present participle habitant · past participle habité';
+  return {text:heading+'\n'+habiter(false,!zh&&!fr,fr)+'\n\n'+extra,paradigm:true};
+ }
+ if(!Object.hasOwn(verbs,word))return null;
+ const subjects=['je','tu','il / elle / on','nous','vous','ils / elles'];
+ const title=zh?'直陈式现在时':fr?'présent de l’indicatif':'present indicative';
+ const header=zh?'人称 | 变位':fr?'Sujet | Forme':'Subject | Form';
+ return {text:word+' · '+title+'\n'+header+'\n'+verbs[word].map((v,i)=>{
+  const subject=subjects[i];
+  return subject+' | '+(i===0&&/^[aeioué]/.test(v)?'j’':subject+' ')+v;
+ }).join('\n')};
+}
 function habiter(question,english,fr=false){
  const rows=[
  ["J’habite","à Paris"],["Tu habites","près de la gare"],["Il / Elle / On habite","dans un petit village"],
@@ -47,7 +78,7 @@ function habiter(question,english,fr=false){
   return form+' | '+(question?'Est-ce '+(/^I/.test(phrase)?"qu’":'que ')+phrase[0].toLowerCase()+phrase.slice(1)+' ?':phrase+'.');
  }).join('\n');
 }
-if(typeof module!=='undefined')module.exports={inheritedScope,intent,extractFrench,sizeChoice,habiter};
+if(typeof module!=='undefined')module.exports={inheritedScope,intent,extractFrench,sizeChoice,habiter,formQuestion,formAnswer};
 
 function recentTurns(thread,results,parent){
  const end=thread?.messages.findIndex(m=>m.id===parent)??-1;

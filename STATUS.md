@@ -1,5 +1,11 @@
 # Parléo development status
 
+## Candidate · Named form questions
+
+- The isolated branch `fix/french-form-questions` distinguishes habit, habitudes and habiter in form requests. A named form question takes precedence over the previous answer. Six common verbs use reference present forms, and habiter practice accepts the elided first person. This branch has not been deployed.
+- Tested all ten JavaScript unit scripts with Node, including 99 tutor checks. Ran `node tests/forms.browser.cjs` with a disposable loopback server on 18973. Both original Chinese questions, reload, a question transformation, a switch to aller and the habiter quiz passed with model requests blocked. The actions, chat, language and contrast browser regressions passed with separate temporary data.
+- Next, evaluate a larger local model against the same open questions before replacing Qwen 3 4B. This patch does not validate arbitrary tenses or repair previously stored responses.
+
 ## Production · Chat screenshots, contrast, phrase focus and diagnostics
 
 The Mac origin serves `ce51417` at [Chat](https://parleo-practice.parleo.workers.dev/#chat). Local main advanced from `109c8b9` by fast-forward. The Vision helper was rebuilt. Mobile.command and Online.command restarted with existing settings. No gateway deployment, Git push or password change was required.
