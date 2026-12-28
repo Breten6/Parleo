@@ -12,7 +12,7 @@
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const headers={'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'};
  async function request(data){
-  const response=await fetch('/learner',{headers,method:data?'PUT':'GET',body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(12000)});
+  const response=await debugTrace.request('/learner',{headers,method:data?'PUT':'GET',body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(response.status===401||response.status===403)location.reload();
   if(!response.ok)throw Error(response.status);
   return response.json();

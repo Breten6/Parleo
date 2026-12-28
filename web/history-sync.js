@@ -43,7 +43,7 @@
  }
  let busy=false,again=false,timer,cleanRaw,cleanRevision;
  function exchangeRequest(revision,changes){
-  return fetch('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'},
+  return debugTrace.request('/learner/history',{method:'POST',headers:{'X-Parleo':'sync','X-Profile':profile||'personal','Content-Type':'application/json'},
    body:JSON.stringify({revision,changes}),signal:AbortSignal.timeout(15000)});
  }
  function schedule(){

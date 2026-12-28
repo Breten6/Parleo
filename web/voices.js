@@ -82,7 +82,7 @@ const voices=(()=>{
   const headers={'X-Parleo':'reader','X-Profile':profile||'personal','Content-Type':'application/json'};
   async function speech(item,out,signal,playLocal){
     const voice=item.voice||current;
-    const send=extra=>fetch('/reader/speech',{method:'POST',headers,signal,
+    const send=extra=>debugTrace.request('/reader/speech',{method:'POST',headers,signal,
       body:JSON.stringify({...item,voice,...extra})});
     if(voice==='Thomas')return send({});
     const initial=await send({});

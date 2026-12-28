@@ -20,8 +20,8 @@
   const timed=signal=>AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(60000)]):signal;
   async function analyze(action,text,signal,target='zh-CN'){
     const key=action+'|'+(action==='translation'?target:'')+'|'+text;
-    if(cache.has(key))return cache.get(key);
-    const response=await fetch('/reader/'+action,{method:'POST',signal:timed(signal),
+    if(cache.has(key)){debugTrace.cached(action);return cache.get(key)}
+    const response=await debugTrace.request('/reader/'+action,{method:'POST',signal:timed(signal),
       body:JSON.stringify(action==='translation'?{text,target}:{text}),headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
     if(!response.ok)throw Error();
     const {value}=await response.json();
@@ -36,7 +36,7 @@
     localText(status,'readScan');
     try{
       if(file.size>12*1024*1024)throw Error();
-      const response=await fetch('/slides/ocr',{method:'POST',headers:{'X-Parleo':'slides'},body:file,signal:timed(signal)});
+      const response=await debugTrace.request('/slides/ocr',{method:'POST',headers:{'X-Parleo':'slides'},body:file,signal:timed(signal)});
       if(!response.ok)throw Error();
       const {lines}=await response.json();
       if(signal.aborted)return;

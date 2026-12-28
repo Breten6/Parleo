@@ -1,4 +1,5 @@
 """Private household profiles backed by the local learner database."""
+import diagnostics
 import hashlib
 import os
 import re
@@ -98,6 +99,7 @@ INVITES = "CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires IN
 
 def protect(core):
     app = FastAPI(openapi_url=None)
+    diagnostics.install(app)
     login_page = (ROOT / "login.html").read_text().replace("<html ", "<html data-session-options ", 1)
 
     @app.middleware("http")

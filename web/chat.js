@@ -40,7 +40,7 @@ function api(path,data,signal){
 }
 async function requestJSON(path,data,signal){
  const service=path.split('/')[1];
- const res=await fetch(path,{headers:{'X-Parleo':service,...(data&&service!=='slides'?{'Content-Type':'application/json'}:{})},
+ const res=await debugTrace.request(path,{headers:{'X-Parleo':service,...(data&&service!=='slides'?{'Content-Type':'application/json'}:{})},
   method:data?'POST':'GET',body:service==='slides'?data:JSON.stringify(data),signal});
  if(!res.ok)throw Error(String(res.status));
  return res.json();
@@ -436,6 +436,7 @@ function submit(retry,chosen,version){
  if(!retry)setQuote('');
  if($('ask').value.trim()===q){$('ask').value='';imported=false}
  warn('');draw();
+ debugTrace.route(m);
  solve(m,ctrl.signal,last).then(answer=>{
   if(job!==ctrl||ctrl.signal.aborted)return;
   const original=read('learning');
@@ -523,6 +524,8 @@ window.addEventListener('pagehide',stopSpeech);
 window.addEventListener('parleo-voice',stopSpeech);
 function wordPlayback(box,r){
  const bar=el('div','','phrasePlayer'),audio=el('audio'),status=el('small');
+ audio.onplaying=()=>debugTrace.playback('playing');
+ audio.onerror=()=>{if(audio.hasAttribute('src'))debugTrace.playback('failed')};
  audio.controls=true;audio.preload='none';audio.setAttribute('aria-label',r.word);
  status.setAttribute('role','status');
  const human=()=>$('readerMode').value==='forvo';
@@ -531,7 +534,7 @@ function wordPlayback(box,r){
    window.open('https://forvo.com/search/'+encodeURIComponent(r.word)+'/fr/','_blank','noopener,noreferrer');return;
   }
   if(activeSpeech?.audio===audio&&audio.src){
-   audio.currentTime=0;await audio.play().catch(()=>localText(status,'tapAudio'));return;
+   audio.currentTime=0;await audio.play().catch(()=>{debugTrace.playback('blocked');localText(status,'tapAudio')});return;
   }
   stopSpeech();
   const controller=new AbortController(),{signal}=controller;
@@ -547,7 +550,7 @@ function wordPlayback(box,r){
    clearText(status);
    status.textContent=(voices.cloud?'Google HD · ':'')+voices.current.replace('-Chirp3-HD-',' · ')+(res.headers.get('X-Parleo-Speech')==='saved'?t(' · 已缓存',' · Cached'):'');
    audio.src=URL.createObjectURL(data);
-   await audio.play().catch(()=>localText(status,'tapAudio'));
+   await audio.play().catch(()=>{debugTrace.playback('blocked');localText(status,'tapAudio')});
   }catch{if(!signal.aborted)localText(status,voices.cloud?'cloudFail':'speechFail')}
   finally{play.disabled=false}
  });
@@ -865,6 +868,7 @@ async function sendSide(){
  sideLabels();sideStatus.textContent=t('Qwen 正在回答…','Qwen is answering…');
  try{
   const reading=phraseRequest(prompt,th,{},parent,th.quote);
+  debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
   const answer=reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,

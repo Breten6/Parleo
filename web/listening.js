@@ -214,7 +214,7 @@
       do{
         if(data.extended)localText(message,'writingLong',result?.metrics.total||0);
         const lines=result?.lines.map(([fr,zh])=>({fr,zh}))||[];
-        const res=await fetch('/listening',{method:'POST',headers:{'X-Parleo':'listening',
+        const res=await debugTrace.request('/listening',{method:'POST',headers:{'X-Parleo':'listening',
           'Content-Type':'application/json'},body:JSON.stringify({...data,previous:lines})});
         const next=await res.json();
         if(!res.ok){
