@@ -44,6 +44,23 @@ class TeachingChecks(unittest.TestCase):
         with self.assertRaises(checks.Rejected):
             checks.claims("**Maison** is a masculine noun.")
 
+    @patch("tutor.complete")
+    def test_preserve_negation_and_direct_question(self,model):
+        first=[dict(question="An example",answer="Je cherche une librairie.")]
+        answer=self.send("Now make that negative, without explanation.",first)
+        self.assertEqual(answer,"Je ne cherche pas de librairie.")
+        self.assertEqual(self.send("Switch to nous and keep the negation.",[dict(question="Negative",answer=answer)]),
+                         "Nous ne cherchons pas de librairie.")
+        prev=[dict(question="他住在哪里？",answer="Il habite à Dijon.")]
+        self.assertEqual(self.send("直接用 vous 问这个问题。",prev),"Où habitez-vous ?")
+        for value,expected in [(8,"8 岁属于"),(9,"9 岁不属于"),(10,"10 岁不属于")]:
+            self.assertIn(expected,self.send(f"« Accès gratuit pour les moins de 9 ans » {value}岁能免费吗？"))
+        model.assert_not_called()
+
+    def test_no_placeholders(self):
+        with self.assertRaises(checks.Rejected):
+            checks.example("Je ne ... que du riz.")
+
     def test_no_implicit_selection(self):
         for answer in ("Il lit. Elle écrit.","J’aime lire.\nTu chantes.","Je suis prête.","Je parle à ma tante."):
             self.assertIsNone(checks.edit(Turn(kind="chat",prompt="改成 nous",turns=[dict(question="Example",answer=answer)])))

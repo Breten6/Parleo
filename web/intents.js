@@ -131,6 +131,8 @@ function replyLanguage(prompt, fallback){
  if(/^(?:请)?(?:用|以)(?:英语|英文)[，,：: ]/.test(q))return 'en';
  if(/^(?:请)?(?:用|以)(?:法语|法文)[，,：: ]/.test(q))return 'fr';
  if(/\p{Script=Han}/u.test(q))return 'zh-CN';
+ if(/^(?:now (?:make|change|use)|switch to|make (?:it|this|that)|change the subject|new subject)\b/.test(q))return 'en';
+ if(/^(?:un autre exemple|peux-tu|une autre phrase)\b/.test(q))return 'fr';
  if(/^(?:in |for |now |given ).{0,120}\b(?:do|does|did|can|should|how|why|what|ask me)\b.*[?.!]$/.test(q))return 'en';
  if(/^(?:dans |avec |pour |en ).{0,120}\b(?:pourquoi|comment|quelle?|est-ce|faut-il)\b.*\?/.test(q))return 'fr';
  if(/^(?:in (?:one|two|a single) sentences?|briefly|please |hi,? )?\s*(?:quiz me|test me|what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:gender of|meaning|means|difference between|in english|please|word list)\b/i.test(q))return 'en';

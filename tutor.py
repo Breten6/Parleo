@@ -558,7 +558,7 @@ def reply(item: Turn, request: Request):
     if parts and not pending:
         request.state.engine = "reference"
         return sentence_writing.render(lines)
-    if not parts and item.kind in ("chat","homework") and (lesson := checks.edit(item) or grammar_match.answer(item) or checks.form_reason(item)):
+    if not parts and item.kind in ("chat","homework") and (lesson := checks.edit(item) or checks.evidence(item) or grammar_match.answer(item) or checks.form_reason(item)):
         request.state.engine = "reference"
         request.state.teaching_policy = "grammar." + lesson.get("grammar", {}).get("key", "clarify")
         return lesson

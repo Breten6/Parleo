@@ -112,3 +112,5 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  assert.equal(columnFollowup('右边',edited,results,'c'),'');
  assert.equal(replyLanguage('Dans « Elle court », pourquoi ce verbe ?', 'en'),'fr');
 }
+assert.equal(replyLanguage('Switch to nous, please.', 'zh-CN'),'en');
+assert.equal(replyLanguage('Un autre exemple avec un animal.', 'zh-CN'),'fr');

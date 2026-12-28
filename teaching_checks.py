@@ -48,6 +48,8 @@ def example(line):
     """Check a French field without treating typography as a grammar error."""
     if not line or len(line)>500 or re.search(r"[一-鿿]|https?://|<[^>]*>", line) or not re.search(WORD,line,re.I):
         raise Rejected("Use only a short French example.")
+    if re.search(r"(?:\.\.\.|…|___|\[[^\]]+\])",line):
+        raise Rejected("Fill every slot with words in a complete example.")
     line = polish_sentence(line)
     with fr._lock:
         errors, spelling = fr.checker().getParagraphErrors(line)
@@ -101,7 +103,8 @@ def edit(item):
         return
     q=item.prompt.strip(" .。!！?？").lower()
     q=re.sub(r"^(?:(?:now|please|then) |请|再|然后|帮我|把这句|把它|把上句|[,， ])+", "",q)
-    target=re.fullmatch(r"(?:把主语|主语)?(?:换成|改成|换为|改为|用|change (?:the )?subject to |use |replace the subject with |with |avec )\s*[«“]?(je|tu|ils?|elles?|nous|vous|on)[»”]?(?:作主语|做主语|呢| as (?:the )?subject)?",q)
+    q=re.sub(r"[, ]+(?:with no explanation|no explanation|without explanation|please)$","",q)
+    target=re.fullmatch(r"(?:把主语|主语)?(?:换成|改成|换为|改为|用|switch to |change (?:the )?subject to |use |replace the subject with |with |avec )\s*[«“]?(je|tu|ils?|elles?|nous|vous|on)[»”]?(?:作主语|做主语|呢| as (?:the )?subject| and keep (?:the )?negation)?",q)
     negative=re.fullmatch(r"(?:(?:改成|变成|换成|改为|变为|用)?否定(?:句|形式)?|(?:make (?:it|that|this) |in the )?negative|negate (?:it|that)|à la forme négative)",q)
     positive=re.fullmatch(r"(?:改回|改成|变成|恢复成|改为)肯定句?|make it (?:positive|affirmative)(?: again)?",q)
     interrogative=re.fullmatch(r"(?:用\s*est-ce que\s*)?(?:改成|变成|换成|改为)疑问句|make it a question(?: with est-ce que)?",q)
@@ -121,6 +124,8 @@ def edit(item):
     root, tense=choices.pop()
     neg=bool(match[2])
     if target:
+        if "keep" in q and not neg:
+            return
         if root=="être" or re.search(r"\b(?:mon|ma|mes|tes|ta|ton|son|sa|ses|notre|nos|vos|votre|leur|leurs)\b",tail,re.I):
             return
         subject=target[1]
@@ -162,7 +167,7 @@ def uncertain(language):
     }[language]}
 
 OUTPUT = re.compile(
-    r"法语(?:怎么说|怎么问|问|说|告诉|写|表达)|怎么用法语|翻译成法语|法语句子|写一句|造句|改成|改为|换成|"
+    r"用法语.{1,12}问|法语(?:怎么说|怎么问|问|说|告诉|写|表达)|怎么用法语|翻译成法语|法语句子|写一句|造句|改成|改为|换成|"
     r"\b(?:how (?:do|can|would) (?:i|we) (?:say|ask|tell)|ask me|write (?:one|a) (?:short |simple )?(?:french )?sentence|"
     r"translate into french|make it|rewrite|give me (?:one|a) (?:short |simple )?(?:french )?example|donne (?:un|une)|traduis en français)\b",re.I)
 WHY = re.compile(r"为什么|为何|语法|配合|词尾|性数|变位|冠词|原形|规则|区别|\b(?:why|grammar|agree(?:ment)?|conjugation|pourquoi|accord|règle)\b",re.I)
@@ -173,7 +178,11 @@ def compact(item, body, generate, check_direct):
     """Only request content appropriate to this turn. Do not manufacture a pitfall."""
     q=item.prompt
     language=item.response_language()
-    french=bool(OUTPUT.search(q) and not WHY.search(q))
+    follow_example=bool(item.turns and re.search(r"另.{0,5}例|换.{0,5}例|another .*example|un autre exemple",q,re.I))
+    french=bool((OUTPUT.search(q) or follow_example) and not WHY.search(q))
+    translation=bool(item.turns and re.search(r"traduire en anglais|translate (?:it|that) (?:in|into) english|翻译成英语",q,re.I))
+    if translation:
+        language="English"
     quoted=QUOTE.findall(q)
     reading=bool(quoted and not french and not WHY.search(q))
     instruction=(
@@ -186,6 +195,12 @@ def compact(item, body, generate, check_direct):
         f"Answer directly in {language}. Use a short precise answer for an A1 learner. Only explain what was asked. "
         "If context is missing, ask for it. Never invent a general rule or a correction. "
         "Put one optional illustrative French sentence in the separate example field, or leave it empty.")
+    if translation:
+        instruction="Translate only the most recent French example into English. No comments or further examples."
+    if follow_example:
+        instruction+=" Retain the previous grammar construction and satisfy the requested theme. No ellipses or empty slots."
+    if french and item.turns and re.search(r"这个问题|这句|该问题|本人|same question",q):
+        instruction+=" Reformulate only the very last question, keeping its verb and the fact being asked about. Choose the requested person."
     body["messages"][0]["content"] += (
         " Do not treat previous replies as facts. For a follow-up, edit the latest relevant sentence, retaining "
         "all details except the requested change. No invented examples about the learner. "+instruction)
@@ -197,6 +212,9 @@ def compact(item, body, generate, check_direct):
     draft=generate()
     answer=check_direct(draft["answer"]).strip("«»“”\" ")
     if french:
+        if follow_example and re.search(r"ne *(?:\.\.\.|…) *que",item.turns[-1].answer,re.I) and not re.search(
+                r"\bn(?:e |[’']).+? qu(?:e |[’'])",answer,re.I):
+            raise Rejected("Keep the previous restrictive construction in the new example.")
         return {"text":example(answer)}
     claims(answer)
     if reading and set(re.findall(r"\d+",answer))-set(re.findall(r"\d+",q)):
@@ -205,9 +223,52 @@ def compact(item, body, generate, check_direct):
             r"变位|冠词|性数|语法|词尾|过去分词|虚拟式|subjonctif|subjunctive|agreement|conjugation|grammar rule",q,re.I):
         # A plausible but ungrounded explanation is not a verified rule.
         raise Rejected("No matching rule in the offline grammar library.")
-    if "example" in keys and draft.get("example","").strip():
+    if not translation and "example" in keys and draft.get("example","").strip():
         answer+="\n\n"+example(draft["example"].strip())
     return {"text":answer}
+
+
+def evidence(item):
+    """Resolve a strict age threshold or an anchored location question without adding facts."""
+    if item.context or item.style=="guided" or item.strict:
+        return
+    q=item.prompt.strip()
+    match=re.fullmatch(
+        r'[\s«“"]*(?:entrée|accès|billets?) gratuit(?:e|s)? pour les (moins|plus) de (\d{1,3}) ans[. »”"]*'
+        r'(?:刚满|满|已经|年龄是)?(\d{1,3}|[一二三四五六七八九十]{1,3})岁(?:还|的孩子)?(?:能|在|可以|算|是|属于).{0,12}免费.{0,8}[？?]',q,re.I)
+    if match and item.response_language()=="Simplified Chinese":
+        token=match[3]
+        if token.isdecimal():
+            age=int(token)
+        else:
+            digits="零一二三四五六七八九"
+            if not re.fullmatch("[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九]",token):
+                return
+            tens,sep,ones=token.partition("十")
+            age=(digits.index(tens or "一")*10+digits.index(ones or "零")) if sep else digits.index(token)
+        limit=int(match[2])
+        less=match[1].lower()=="moins"
+        inside=age<limit if less else age>limit
+        label="属于" if inside else "不属于"
+        sense="小于" if less else "大于"
+        return {"text":f"{age} 岁{label}这条规定的免费范围。{match[1]} de {limit} ans 要求年龄严格{sense} {limit} 岁，不含刚满 {limit} 岁。"}
+    if not item.turns or not re.search("这个问题|刚才的问题|same question",q,re.I):
+        return
+    who=re.search(r"(?<![a-z])(tu|vous)(?![a-z])",q,re.I)
+    if not who or not re.search(r"问|ask",q,re.I) or re.search(r"是否|是不是|否定|过去|when|yes or no",q,re.I):
+        return
+    last=item.turns[-1]
+    if not re.search(r"哪里|哪[个座]城市|哪儿|where",last.question,re.I):
+        return
+    topics=[verb for name,verb in (("工作|work","travailler"),("居住|住在|live","habiter"),("学习|上学|study","étudier"))
+            if re.search(name,last.question,re.I)]
+    if len(topics)!=1:
+        return
+    forms=fr.forms(topics[0])
+    if not any(re.search(rf"\b{form}\b",last.answer,re.I) for form in forms):
+        return
+    pronoun=who[1].lower()
+    return {"text":f"Où {forms[fr.PERSON[pronoun]]}-{pronoun} ?"}
 
 
 def form_reason(item):

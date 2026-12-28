@@ -418,3 +418,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Additional development probes
 - Separate development checks found missed compound ages with être and false spelling alerts for the unligated form of sœur. Verify the replacement with the dictionary before applying it. Strip Markdown wrappers while checking gender claims.
 - 122 Python tests and ten Node suites passed. These fixes are outside the frozen teaching trial and receive no credit in its score.
+
+### Repairs after masked review
+- Adjusted impersonal subject, quantity pronoun and restriction matching. Added strict age comparison for simple admission notices, two-step English edits and anchored location questions. Reject unfinished examples.
+- Eight teaching checks, ten grammar checks and the Node intent tests passed. Replays are development evidence only. The frozen candidate failed the deployment gate.
