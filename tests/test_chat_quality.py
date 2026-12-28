@@ -86,3 +86,13 @@ class ChatQualityTests(unittest.TestCase):
         repeated = self.ask(question, [dict(question=question,answer=answer)], detailed=True)
         self.assertEqual(repeated.json()["text"], answer)
         model.assert_not_called()
+
+    @patch("tutor.complete")
+    def test_incomplete_generation_gets_one_fresh_attempt(self, model):
+        model.side_effect = [tutor.IncompleteDraft("length"), '{"answer":"Tomorrow.","example":"À demain !"}']
+        response = self.ask("Explain demain")
+        self.assertEqual(response.json()["text"], "Tomorrow.\nÀ demain !")
+        self.assertEqual(model.call_count, 2)
+        model.side_effect = [tutor.IncompleteDraft("length")] * 2
+        self.assertEqual(self.ask("Explain demain").status_code, 503)
+        self.assertEqual(model.call_count, 4)

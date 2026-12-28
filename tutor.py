@@ -188,6 +188,10 @@ def language_question(prompt):
     return query
 
 
+class IncompleteDraft(ValueError):
+    """Ollama stopped before providing a usable answer."""
+
+
 def complete(client, body):
     response = client.post(local_model.ENDPOINT, json=body)
     if response.status_code == 429:
@@ -195,7 +199,7 @@ def complete(client, body):
     result = response.raise_for_status().json()
     content = result["message"]["content"].strip()
     if not content or result.get("done_reason") == "length":
-        raise ValueError("Incomplete")
+        raise IncompleteDraft("Incomplete")
     return content
 
 
@@ -398,7 +402,7 @@ def teach(item, body, *, revision=False):
                    "(un bon café); bien is typically an invariable adverb modifying a verb (il chante bien).")
     fresh_example = bool(item.turns and chat_quality.new_example(item.prompt))
     if revision:
-        system += (" The previous draft repeated itself or an older reply. Answer the latest question "
+        system += (" The previous draft was incomplete or repetitive. Answer the latest question "
                    "from scratch. Give distinct new examples. Do not repeat any explanation or example.")
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
@@ -443,7 +447,7 @@ def teach(item, body, *, revision=False):
             "Give one NEW, short, natural French example illustrating the learner's most recent topic. "
             f"Change the situation and vocabulary. Give its meaning in {language}. No rule or commentary.")
         body["format"] = dict(type="object", required=["example","meaning"], additionalProperties=False,
-                              properties={k:dict(type="string",minLength=1) for k in ("example","meaning")})
+                              properties={k:dict(type="string",minLength=1,maxLength=240) for k in ("example","meaning")})
         with httpx.Client(trust_env=False,timeout=90) as client:
             data = json.loads(complete(client,body))
         return {"text":french_tools.corrected(direct(data["example"]))+"\n"+direct(data["meaning"])}
@@ -501,16 +505,14 @@ def teach(item, body, *, revision=False):
             return {"drill":list(rows.values())}
         if not subjects:
             key = explanation if item.language else "answer"
-            body["format"] = dict(type="object", properties={key:{"type":"string"},"example":{"type":"string"}},
-                                  required=[key,"example"], additionalProperties=False)
-            if item.language:
-                sample = {"French":"Chat est un nom masculin qui désigne un animal domestique.",
-                          "English":"Chat is a masculine noun meaning cat.",
-                          "Simplified Chinese":"chat 是阳性名词，意思是猫。"}[language]
-                body["messages"][0]["content"] += (
-                    " Write directly to the student. Never describe the user or your reasoning. "
-                    "Example output for chat (the French noun): "
-                    + json.dumps({key:sample,"example":"Le chat dort."},ensure_ascii=False))
+            body["format"] = dict(type="object", properties={
+                key:dict(type="string", minLength=1, maxLength=480),
+                "example":dict(type="string", minLength=1, maxLength=220)},
+                required=[key,"example"], additionalProperties=False)
+            body["messages"][0]["content"] += (
+                " Write directly to the student. Never describe the user or your reasoning. "
+                "Use at most two short sentences for the answer. In the example field give only "
+                "one short French example specific to the current question.")
             reply = json.loads(complete(client,body))
             return {"text":direct(reply[key]+"\n"+french_tools.corrected(reply["example"]))}
         result = json.loads(complete(client,body))
@@ -633,7 +635,12 @@ def reply(item: Turn, request: Request):
             if checked := checked_basics(item, item.response_language()):
                 return {"text":checked}
             for revision in (False, True):
-                draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision)
+                try:
+                    draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision)
+                except (IncompleteDraft, json.JSONDecodeError):
+                    if revision:
+                        raise
+                    continue
                 if verified_address(item) or not chat_quality.repeated(item,draft["text"]):
                     return draft
                 request.state.repeated = True
