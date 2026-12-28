@@ -7,6 +7,8 @@ const url='https://parleo-practice.parleo.workers.dev/'
   const page=await browser.newPage({viewport:{width:390,height:844}})
   await page.goto(url)
   await page.locator('input[name=name]').waitFor()
+  assert.ok(await page.locator('html[data-session-options]').count())
+  assert.ok(await page.locator('[name=remember]').isChecked())
   assert.equal(await page.locator('[name=invite]').count(),1)
   assert.equal(await page.locator('[name=owner]').count(),0)
   assert.equal((await page.request.post(url+'account/invite',{headers:{Origin:url.slice(0,-1),'X-Parleo':'account'}})).status(),401)

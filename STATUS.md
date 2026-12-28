@@ -286,3 +286,9 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Completed this local release cycle with 73 Python tests, 8 Node suites, 38 local Chrome scripts and one anonymous production check passing. Kept the preview isolated and used simulated Google audio. See UPGRADE_REPORT.md for reproduction and limitations. Next, verify physical mobile playback and design cross-device draft conflict handling before deployment.
 
 - Completed automatic sign-in and temporary sessions on the upgrade branch. Kept the 30-day default and strict cookies. Added an optional 12-hour session cookie, external link recovery, and server-side revocation tests. Passed python -m unittest discover -s tests (75), node --check web/app.js and Chrome remember, accounts and recovery suites with disposable databases. Next, check session restoration on physical mobile browsers. Production remains unchanged.
+
+## Study studio production release
+
+- Deployed application af262e5 from local main and gateway 4223cc66-1d35-4d6e-9fa8-65a2f6e982c1 to the existing public address. The earlier local report describes pre-release validation. Preserved all ten original changes at 9a9f0cd. Previous Worker version was 056d326c-444b-496b-beec-879260f098ac. Verified private SQLite backups before switching. No migration or change to access scope.
+- Used the existing launchers and original accounts, speech meter and archive. The tunnel briefly timed out during restart, then returned the updated login. Wrangler dry run, node tests/gateway.test.mjs and the online Chrome checks passed. Anonymous requests to protected resources were rejected.
+- Verified the Google French voice inventory and replayed all 23 non-silent owner recordings through the Reader API on an isolated copy with synthesis disabled. No new cloud synthesis or production account sign-in was performed. Next, confirm fresh speech in a signed-in browser and test physical mobile playback.
