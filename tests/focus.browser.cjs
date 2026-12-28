@@ -30,6 +30,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await shot('focus');await p.click('.related');
   assert.match(await p.innerText('#recallSession'),/frère/);await p.click('#endPractice');
   await p.setViewportSize({width:1280,height:820});await shot('focusDesktop');
+  await p.check('#only');
+  let calls=0;p.on('request',r=>{if(r.url().endsWith('/tutor/reply'))calls++});
+  const strict=await send('为什么这里用这个');
+  assert.doesNotMatch(strict,/américain|辅导示例|Tutor example/);
+  await p.fill('#ask','考我 avoir 的变位');await p.click('#submitChat');
+  await p.waitForSelector('#warning:not(:empty)');
+  assert.equal(calls,0);
   assert.deepEqual(errors,[]);
   console.log('PASS focus');
  }finally{await browser.close()}

@@ -304,3 +304,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Chrome passed studytools, coaching, focus, continuity, Chat, Side Chat, accounts and blocked storage recovery after retries. Direct review found a leaked guided answer and a false age rule. Added checked grammar handling and stricter guided prompts. Final seven local endpoint checks passed with four Qwen calls.
 
 - History accepts forward tutorial updates with a matching saved prefix during overlapping requests. Conflicting earlier answers and stale writes after deletion were rejected in temporary SQLite tests. Accounts, continuity and history sync passed in Chrome.
+
+- Book-only requests now exclude outside tutoring and generated practice. Chrome passed focus, recovery, chat and real unavailable-page checks. Node evaluated 99 synthetic teaching decisions with zero model calls.

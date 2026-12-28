@@ -165,6 +165,10 @@ function workbookReply(query,page,language){
 function teachWorkbook(query,page,language,prompt,pinned,only){
  const reply=workbookReply(query,page,language);
  if(!reply.solutions)return reply;
+ if(only){
+  const rows=Object.fromEntries(Object.entries(page.exercises).map(([key,row])=>[key,{...row,hintZh:'',hintEn:''}]));
+  reply.solutions=workbookReply(query,{...page,exercises:rows},language).solutions;
+ }
  const ids=exerciseNumbers(query),depth=pinned?.depth||0;
  const numbers=ids.length?ids:Object.keys(page.exercises);
  const part=prompt.match(/第\s*([一二三四五六七八九十\d]+)\s*个/);
@@ -175,7 +179,7 @@ function teachWorkbook(query,page,language,prompt,pinned,only){
  if(numbers.length!==1)return reply;
  const row=page.exercises[numbers[0]];
  if(!row)return reply;
- const hint=zh?row.hintZh:fr?'':row.hintEn;
+ const hint=only?'':zh?row.hintZh:fr?'':row.hintEn;
  if(hint&&!/简单|simpler/i.test(prompt))reply.text+='\n\n'+hint;
  if(index){
   const line=s=>s.split('\n').find(x=>x.startsWith(index+'. '));

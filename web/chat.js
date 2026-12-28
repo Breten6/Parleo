@@ -179,6 +179,9 @@ async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
  const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr||en:en;
+ if(m.only&&(m.quote||m.imported||!['course','bankImport'].includes(type))){
+  return {text:t('仅限教材。请指定教材页码或课次，或取消此限制再使用其他工具。','Book only. Specify a page or lesson, or turn off this limit to use other tools.'),sources:[]};
+ }
  if(m.studyTool)return coach.tool(m.studyTool,m.threadId,language);
  const style=m.teaching||{detailed:true};
  if(m.practicePlan){
@@ -336,6 +339,10 @@ function submit(retry,chosen,version){
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
+ if(!retry&&$('only').checked&&
+    (quote||imported||!['course','bankImport'].includes(type))){
+  warn(t('仅限教材。请指定教材页码或课次，或取消此限制。','Book only. Specify a textbook page or lesson, or turn off this limit.'));return;
+ }
  const profile=coach.preferences();
  const clean=!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&!locator(q);
  const studyTool=clean&&!$('only').checked&&teachingTool(q);
@@ -344,7 +351,7 @@ function submit(retry,chosen,version){
   (prev?.quote?prev.id:prev?.quoteRef);
  const discussion=quote?/讨论|对话|ask one|conversation/i.test(q):!!quoteRef&&prev?.discussion;
  const teaching=teachingStyle(imported?'':q,profile,!freeTopic(q)&&prev?.teaching?.style==='guided'?'guided':null);
- const plan=retry?.practicePlan||(!studyTool&&!retry&&!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
+ const plan=retry?.practicePlan||(!studyTool&&!$('only').checked&&!retry&&!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
  if(plan||studyTool)type='chat';
  const generation=['article','dialogue'].includes(type);
  const mistakes=generation&&!retry&&/写错|错词|mistakes/i.test(q)?window.practice.pool().errors.slice(0,12):null;
@@ -921,7 +928,7 @@ function draw(){
     launch.className='primary related';row.append(launch);
    }
    const plan=m.practicePlan;
-   if(plan?.items?.length&&Array.isArray(plan.items)&&plan.items.every(x=>typeof x==='string')){
+   if(!m.only&&plan?.items?.length&&Array.isArray(plan.items)&&plan.items.every(x=>typeof x==='string')){
     const go=button(t('开始练习','Start practice'),()=>{
      const active=coach.sessions().find(s=>s.source?.messageId===m.id&&s.phase!=='done');
      if(active)return coach.draw(active);
