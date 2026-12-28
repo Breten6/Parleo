@@ -169,19 +169,27 @@ else {
       }
     }
     const scope=$('chapterScope');
-    for(const option of scope.options)option.disabled=!list.ordered&&option.value!=='current';
+    list.unit=[...new Set([...entries,...linked].filter(x=>x.position?.unit===position.unit&&x.position.volume===position.volume).flatMap(x=>x.terms).map(w=>w.toLowerCase().replaceAll('’',"'")))];
+    for(const option of scope.options)option.disabled=!list.ordered&&!['current','custom'].includes(option.value);
     if(!list.ordered)scope.value='current';
     function draw(){
-      const terms=list[scope.value];
+      const en=locale==='en';
+      scope.querySelector('[value=unit]').text=en?'Whole unit':'本单元';
+      scope.querySelector('[value=custom]').text=en?'Custom':'自选词';
+      const field=$('customRange');
+      field.hidden=scope.value!=='custom';
+      const terms=field.hidden?list[scope.value]:[...new Set(words(field.value))];
+      window.chapterRange={key:scope.value,terms};
+      $('collectChapter').disabled=$('hearChapter').disabled=!terms.length;
       $('chapterTerms').replaceChildren(...terms.map(key=>spellings.get(key)||key).map(term=>button(term,()=>{
         window.dispatchEvent(new CustomEvent('parleo-term',{detail:term}));
       })));
       if(!terms.length)$('chapterTerms').textContent=msg('emptyScope');
     }
-    scope.onchange=draw;
+    scope.onchange=$('customRange').oninput=draw;
     draw();
     window.chapterTermsSet=new Set(list.all);
-    window.unitTerms=[...entries,...linked].filter(x=>x.position?.unit===position.unit&&x.position.volume===position.volume).flatMap(x=>x.terms);
+    window.unitTerms=list.unit;
     window.currentLessonTerms=list.current;
     window.dispatchEvent(new Event('parleo-terms'));
     if(lesson)vocabulary();

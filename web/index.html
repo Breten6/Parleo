@@ -113,8 +113,8 @@
 <option value="current" data-msg="thisLesson"></option>
 <option value="fresh" data-msg="freshTerms"></option>
 <option value="repeated" data-msg="oldTerms"></option>
-<option value="all" data-msg="allTerms"></option></select></div>
-<p id="chapterCount"></p>
+<option value="unit"></option><option value="custom"></option><option value="all" data-msg="allTerms"></option></select></div>
+<input id="customRange" hidden placeholder="âge, aller, bien" aria-label="Custom words / 自选词"><p id="chapterCount"></p>
 <div class="tools"><button id="collectChapter" data-msg="collectChapter"></button><button id="hearChapter" data-msg="hearChapter"></button></div><p id="chapterNotice" role="status"></p><div id="chapterTerms" lang="fr"></div>
 <p><small id="chapterHint"></small></p></section>
 <div id="cloze" hidden>
@@ -148,13 +148,13 @@
 <section id="library" class="panel" hidden>
 <article id="wordBank">
 <div class="bar"><h2 data-msg="navLibrary"></h2><small data-msg="bankHint"></small></div>
-<form id="addWords">
+<details id="wordEntry"><summary data-msg="addWords"></summary><form id="addWords">
 <textarea id="words" rows="2" aria-label="Français" data-placeholder="addHint"></textarea>
 <div class="tools"><select id="addState" aria-label="状态 / Status"></select>
-<button class="primary" data-msg="addWords"></button></div></form>
-<div id="filters"></div>
+<button class="primary" data-msg="addWords"></button></div></form></details>
 <div class="tools"><input type="search" id="bankSearch" data-placeholder="searchWord" aria-label="搜索 / Search">
-<button id="sendWords" data-msg="sendWords"></button></div>
+</div><details id="wordOptions"><summary></summary><div id="filters"></div></details>
+<div class="tools" id="bulkWords" hidden><button id="sendWords" data-msg="sendWords"></button></div>
 <p role="status" id="bankNote"></p>
 <div id="bankRows"></div>
 </article></section>

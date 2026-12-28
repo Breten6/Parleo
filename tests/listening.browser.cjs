@@ -17,7 +17,7 @@ const {chromium}=require('playwright');
     await p.fill('#storyTopic','在巴黎咖啡馆认识新朋友，短句');
     await p.click('a[href="#library"]');
     const known='je suis à Paris dans un café bonjour madame vous êtes et moi mon ami une le la avec il elle est parle français nous très bien comment allez';
-    await p.fill('#words',known);await p.selectOption('#addState','master');
+    await p.click('#wordEntry summary');await p.fill('#words',known);await p.selectOption('#addState','master');
     await p.click('#addWords button');
     for(const word of ['bonjour','café'])await p.getByLabel('磨耳朵 '+word,{exact:true}).check();
     await p.click('#sendWords');

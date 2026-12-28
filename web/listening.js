@@ -36,15 +36,40 @@
     localText($('masterCount'),'mastered',bank.mastered().length);
     $('restoreRow').hidden=!last;
   }
-  let lastPosition;
+  let lastPosition,pick;
+  const scopeInfo=document.createElement('small');scopeInfo.id='listeningScope';
+  $('chapterLabel').parentElement.after(scopeInfo);
+  const functions=words("le la les l un une des de d du au aux à et ou mais je j tu il elle on nous vous ils elles ce c ça ne n pas en pour avec dans qui que qu est sont a ai");
+  window.addEventListener('lesson-listen',()=>{
+    pick=structuredClone(window.chapterRange);
+    $('useChapter').checked=true;chapter();
+  });
+  $('useChapter').onchange=chapter;
+  window.addEventListener('parleo-language',chapter);
   function chapter(){
-    const terms=[...(window.chapterTermsSet||[])];
+    const pos=JSON.stringify(textbook.current());
+    if(lastPosition&&pos!==lastPosition)pick=null;
+    const terms=pick?.terms||[...(window.chapterTermsSet||[])];
     $('useChapter').disabled=!terms.length;
     const position=JSON.stringify(textbook.current());
     if(position!==lastPosition||!terms.length)$('useChapter').checked=!!terms.length;
     lastPosition=terms.length?position:null;
     if(terms.length)localText($('chapterLabel'),'chapterOpt',terms.length,textbook.label(textbook.current())+' '+window.lessonTitle);
     else localText($('chapterLabel'),'chapterOff');
+    const name=$('chapterScope').querySelector('[value="'+(pick?.key||'all')+'"]')?.textContent;
+    scopeInfo.textContent=$('useChapter').checked?name+' · '+terms.length+(locale==='en'?' allowed entries + basic function words. Required targets below.':' 个可用词条，另含基础功能词。必用词见下方。'):'';
+    scopeInfo.title=terms.join(', ');
+  }
+  function measureScope(result,data){
+    if(!data.chapter)return;
+    const allowed=new Set(words(data.chapter)),basic=new Set(functions),target=new Set(words(data.practice));
+    const tokens=words(result.lines.map(row=>row[0]).join(' ')),seen=new Set(tokens);
+    const matches=tokens.filter(w=>allowed.has(w)).length;
+    const extra=tokens.filter(w=>!allowed.has(w)&&!basic.has(w)&&!target.has(w));
+    result.chapterWords=data.chapter;result.rangeMetrics={name:data.rangeName,entries:data.chapter.split(', ').length,matches,total:tokens.length,outside:[...new Set(extra)],targets:[...target].filter(w=>seen.has(w)).length,required:target.size};
+    const m=result.rangeMetrics;
+    report.append(Object.assign(document.createElement('p'),{textContent:m.name+' · '+(locale==='en'?'In range ':'范围内 ')+matches+'/'+tokens.length+(locale==='en'?' · Targets ':' · 必用词 ')+m.targets+'/'+target.size+(locale==='en'?' · Outside scope ':' · 范围外 ')+(m.outside.join(', ')||'0')}));
+
   }
   labels();chapter();
   window.addEventListener('parleo-terms',chapter);
@@ -152,7 +177,7 @@
     const data={requestId:crypto.randomUUID(),scope:$('useChapter').checked?textbook.current():null,topic:$('storyTopic').value.trim(),known:bank.mastered().join(' '),
       practice:$('storyFocus').value,short:$('storySize').value==='short',
       extended:$('storySize').value==='extended',
-      chapter:$('useChapter').checked?[...new Set([...window.currentLessonTerms,...window.chapterTermsSet])].join(', '):'',
+      chapter:$('useChapter').checked?(pick?.terms||[...window.chapterTermsSet]).join(', '):'',rangeName:scopeInfo.textContent.split(' · ')[0],
       coverage:strict?95:0,new_limit:strict?3:100};
     if(!data.topic||!forms(data.known+data.practice+data.chapter).length){
       localText(message,'storyEmpty');return;
@@ -206,7 +231,7 @@
         }
       }while(result.status==='continue');
       $('pauseDraft').hidden=true;
-      showReport(result);
+      showReport(result);measureScope(result,data);
       if(result.status!=='ready'){
         const m=result.metrics,reasons=[];
         const [lo,hi]=data.extended?[1000,1200]:data.short?[20,45]:[60,100];

@@ -41,7 +41,7 @@ else (()=>{
   parler:['parle','parles','parle','parlons','parlez','parlent']
  };
  const dialog=node('dialog');dialog.id='recallSession';document.body.append(dialog);
- const settings=node('div','','tools');settings.id='studyActions';$('filters').before(settings);
+ const settings=node('div','','tools');settings.id='studyActions';$('wordOptions').after(settings);
  const method=choice([],()=>{});method.id='practiceMode';settings.append(method);
  const act=(root,en,zh,fn,id='')=>{
   const b=button(t(en,zh),fn);if(id)b.id=id;root.append(b);return b;
@@ -56,7 +56,7 @@ else (()=>{
  let sound,controller;
  function silence(){controller?.abort();if(sound){sound.pause();URL.revokeObjectURL(sound.src);sound=null}}
  dialog.addEventListener('close',silence);
- function start(items,mode='cards',count=20){
+ function start(items,mode='cards',count=20,origin=''){
   const queue=unique(items).slice(0,count).map(term=>({term,answer:term}));
   if(mode==='verb'){
    const verb=items[0];
@@ -65,7 +65,7 @@ else (()=>{
   }
   if(!dialog.open)dialog.showModal();
   const total=queue.length,attempts=[],id=crypto.randomUUID(),created=Date.now();
-  const title=t('Practice','复习');
+  const title=origin||t('Practice','复习');
   let first=0,correct=0;
   const shell=()=>{
    silence();dialog.replaceChildren();
@@ -177,17 +177,31 @@ else (()=>{
   method.value=chosen;
   method.setAttribute('aria-label',t('Practice mode','练习模式'));
   settings.replaceChildren(method);
-  act(settings,'Due · '+due.length,'待复习 · '+due.length,()=>start(due,method.value),'duePractice').className='primary';
-  act(settings,'Selected','练习选中词',()=>start(bank.checked(),method.value),'practiceSelected');
-  act(settings,'Mistakes','错词',()=>start(errors,method.value),'practiceErrors');
-  act(settings,'Mark for review','选中待复习',()=>bank.flag());
+  const visible=new Set(bank.matching()),subset=due.filter(w=>visible.has(w)),missed=errors.filter(w=>visible.has(w));
+  const pick=bank.checked(),bulk=$('bulkWords');
+  bulk.replaceChildren($('sendWords'));
+  const source=$('wordOptions').querySelector('summary').textContent+($('bankSearch').value?' · '+$('bankSearch').value:'');
+  function run(root,id,title,items,limit=20){
+   const count=Math.min(limit,items.length),caption=title+' · '+(count<items.length?count+' / ':'')+items.length;
+   const b=act(root,caption,caption,()=>start(items,method.value,limit,title+' · '+source),id);
+   b.disabled=!count;return b;
+  }
+  run(settings,'duePractice',bank.filtered()?t('Due here','范围内到期'):t('Due','待复习'),subset).className='primary';
+  if(bank.filtered())run(settings,'filterPractice',t('Results','结果'),bank.matching());
+  if(missed.length)run(settings,'practiceErrors',t('Mistakes','错词'),missed);
+  run(bulk,'practiceSelected',t('Selected','选中词'),pick, pick.length);
+  act(bulk,'Mark for review · '+pick.length,'标为待复习 · '+pick.length,()=>bank.flag());
+  if(bank.filtered()){
+   const global=act(settings,'All due ↗ '+due.length,'全部到期 ↗ '+due.length,()=>location.hash='today','globalDue');
+   global.title=t('Global review on Today','前往今天查看全局复习');
+  }
   lessonActions.replaceChildren();
   const terms=()=>[...$('chapterTerms').querySelectorAll('button')].map(b=>b.textContent);
   act(lessonActions,'Review','复习',()=>start(terms()));
   act(lessonActions,'Dictate','听写',()=>start(terms(),'listen'));
   act(lessonActions,'Fill gaps','填空',()=>start(terms(),'cloze'));
-  if(errors.length)act(settings,'Listen to mistakes','错词听力',()=>{
-   $('storyFocus').value=errors.slice(0,12).join(' ');
+  if(missed.length)act(settings,'Listen · '+Math.min(12,missed.length),'错词听力 · '+Math.min(12,missed.length),()=>{
+   $('storyFocus').value=missed.slice(0,12).join(' ');
    $('storyTopic').value=t('An A1 story using these difficult words','用这些易错词写一篇 A1 故事');
    location.hash='listen';$('storyTopic').focus();
   });
@@ -248,7 +262,7 @@ else (()=>{
   }else if(/到期|due today/i.test(q)){items=due;source='due'}
   return {mode,items:items.slice(0,count),count,source};
  }
- window.practice={start,pool,verbs,parse};
- for(const ev of ['parleo-language','parleo-bank','parleo-terms','parleo-history-loaded','practice-change','hashchange','focus'])window.addEventListener(ev,refresh);
+ window.practice={start,pool,verbs,parse};bank.draw();
+ for(const ev of ['parleo-language','parleo-bank','parleo-terms','parleo-history-loaded','practice-change','bank-selection','hashchange','focus'])window.addEventListener(ev,refresh);
  refresh();
 })();

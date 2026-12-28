@@ -205,7 +205,7 @@ function vocabulary(){
   const known=new Set(stats.known_forms);
 
   const tokens=words(lesson.lines.map(r=>r[0]).join(' '));
-  const chapter=window.chapterTermsSet;
+  const chapter=lesson.data?.chapterWords?new Set(words(lesson.data.chapterWords)):window.chapterTermsSet;
   $('chapterCoverage').hidden=!chapter?.size;
   if(chapter?.size){
     const matches=tokens.filter(w=>chapter.has(w)).length;

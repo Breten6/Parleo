@@ -24,7 +24,7 @@ const {chromium}=require('playwright');
  await p.goto('http://127.0.0.1:8765/#library');
   await p.selectOption('#language','zh-CN');
   await p.waitForFunction(()=>locale==='zh-CN');
- await p.click('[data-filter=courseScope]');
+ await p.click('#wordOptions summary');await p.click('[data-filter=courseScope]');
  async function countAll(){
   const rows=p.locator('#bankRows select');
   while(await p.isVisible('#moreWords')){
@@ -52,7 +52,7 @@ const {chromium}=require('playwright');
  assert(await p.isVisible('#player'));
  await p.click('a[href="#textbook"]');await p.click('#advance');
  await p.click('a[href="#library"]');
- await p.click("[data-filter=courseScope]");
+ await p.click('#wordOptions summary');await p.click("[data-filter=courseScope]");
  assert(await countAll()>count);
  await p.click('a[href="#listen"]');
  assert.match(await p.innerText('#chapterLabel'),/Correspondants/);

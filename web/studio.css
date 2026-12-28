@@ -105,3 +105,13 @@ html.night{color-scheme:dark;--paper:#101e1c;--panel:#192c29;--rule:#39524d;--in
 #reader #passageBar{gap:5px}
 #reader #passageBar button{padding-inline:8px}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #298d7a;outline-offset:3px}
+
+#wordBank details{padding:9px 0;margin:4px 0;border:0}
+#wordBank summary{cursor:pointer;color:var(--ink);font-weight:600;line-height:2}
+#bankSearch{width:100%;min-width:0}
+#wordOptions select{width:auto;max-width:100%;margin:5px 6px 0 0}
+#studyActions button,#studyActions select{font-size:14px;padding:8px 10px;min-width:0;width:auto}
+#wordBank .bar small,#bankNote:empty{display:none}
+#bulkWords[hidden]{display:none!important}
+#latestReply{align-self:center;padding:6px 12px;background:var(--glow);color:var(--ink)}
+#listeningScope{display:block;overflow-wrap:anywhere}

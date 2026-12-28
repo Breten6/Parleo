@@ -824,7 +824,25 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('hashchange',()=>{if(panel.hidden)expandChat(false)});
 window.addEventListener('parleo-language',()=>expandChat(panel.classList.contains('expanded')));
 expandChat(false);
-let visibleTurns=50;
+let visibleTurns=50,shownThread,renderedTail;
+const positions=new Map(),logView=$('thread');
+const jump=button('',()=>{logView.scrollTop=logView.scrollHeight;savePosition()});
+jump.id='latestReply';jump.hidden=true;logView.after(jump);
+function savePosition(){
+ if(!logView.clientHeight||!shownThread)return;
+ const atEnd=logView.scrollHeight-logView.scrollTop-logView.clientHeight<32;
+ positions.set(shownThread,{top:logView.scrollTop,atEnd,count:visibleTurns});
+ jump.hidden=atEnd;
+}
+function restorePosition(){
+ if(!logView.clientHeight)return;
+ const anchor=positions.get(shownThread);
+ logView.scrollTop=anchor&&!anchor.atEnd?anchor.top:logView.scrollHeight;
+ savePosition();
+}
+logView.addEventListener('scroll',savePosition);
+window.addEventListener('hashchange',()=>{if(!panel.hidden)requestAnimationFrame(restorePosition)});
+
 function draw(){
  const c=current(),s=c?.scope||textbook.current();
  $('scope').replaceChildren(new Option(t('本课','Lesson'),''),...catalog.map(x=>new Option(label(x),positionKey(x))));
@@ -843,7 +861,14 @@ function draw(){
  $('scope').setAttribute('aria-label',t('对话课次','Chat lesson'));
  $('fresh').title=t('新对话','New chat');$('drawer').title=t('对话列表','Conversations');
  drawRail();
- const thread=$('thread');thread.replaceChildren();
+ const thread=$('thread');
+ savePosition();
+ if(shownThread!==c?.id){shownThread=c?.id;visibleTurns=positions.get(shownThread)?.count||50}
+ const tail=c?.messages.at(-1);
+ if(positions.get(shownThread)&&!positions.get(shownThread).atEnd&&renderedTail!==tail?.id&&c.messages.length>visibleTurns)visibleTurns++;
+ renderedTail=tail?.id;
+ jump.textContent=t('↓ 最新消息','↓ Latest reply');
+ thread.replaceChildren();
  if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
  if(c?.messages.length>visibleTurns)thread.append(button(t('加载之前的消息','Load earlier messages'),()=>{
   const top=thread.scrollHeight;visibleTurns+=50;draw();thread.scrollTop=thread.scrollHeight-top;
@@ -879,9 +904,7 @@ function draw(){
  }));
  Object.values(histories).forEach(f=>f());
  glossaryPlayer.afterDraw();
- const latest=thread.lastElementChild;
- if(latest?.querySelector('.glossary,.answer details'))thread.scrollTop=latest.offsetTop-thread.offsetTop;
- else thread.scrollTop=thread.scrollHeight;
+ restorePosition();
 }
 $('fresh').onclick=()=>openThread(null);
 $('drawer').onclick=()=>{
