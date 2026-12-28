@@ -2,7 +2,7 @@
 
 ## Evidence and reproducibility
 
-Run the local study server on its original loopback origin with Ollama serving qwen3:4b. Use Chrome and Playwright in throwaway contexts. The private OCR cache must match the installed first volume. No browser test needs the learner's profile. Never run real generation suites concurrently. Keep private text and derived data out of Git.
+Run the local study server on its original loopback origin with Ollama serving qwen3.5:9b. Use Chrome and Playwright in throwaway contexts. The private OCR cache must match the installed first volume. No browser test needs the learner's profile. Never run real generation suites concurrently. Keep private text and derived data out of Git.
 
 - Run `.venv/bin/python -m unittest discover -s tests` and `node --check` on all web scripts and test scripts. Run `node tests/NAME.test.cjs` for book, slides, grounding and intents.
 - Run `node tests/NAME.browser.cjs` for chat, actions, history, recovery, controls and tabs. Use `LIVE=1` with chat and actions for real model requests. Run course_live separately with the private edition installed.

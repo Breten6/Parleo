@@ -1,10 +1,18 @@
 # Parléo development status
 
-## Candidate · Named form questions
+## Qwen3.5 9B and offline French tools · release checks
+
+- 71f813c handles named forms before stale conversation context. 6a87652 switches local Chat, Reader, cards and listening to Qwen3.5 9B, including a local-only 4B rollback. 4bd6585 integrates Grammalecte, 100 bilingual cards, grammatical hints, selected corrections, morphology in the word popup and conjugation follow-ups. No database migration.
+- Synthetic model-only comparison on this Mac, one run per model via tests/local_french_eval.py. Structured output with the same 20 prompts and strict normalized exact matches. Qwen3 4B scored 16/20, Qwen3.5 9B scored 18/20. The first request took 1.833 and 15.510 seconds respectively, with different initial residency. Median of the following 19 requests was 0.591 and 1.094 seconds. Two 4B paraphrases were valid French but did not match the target constructions. Both models missed ton adresse and 9B also missed le héros. Direct tool checks for both forms passed. This is a small diagnostic set, not a general accuracy estimate.
+- Run PYTHONPATH=. python tests/local_tutor_eval.py. Both builds passed 7/7 targeted checks. The candidate served five through local references and two via Ollama (4.38 and 2.31 seconds in the acceptance run). A detailed history probe initially failed with HTTP 503 after 66.89 seconds. After bounding generation and resolving known grammar cases locally, the same request returned J’habite and an elision explanation in under 0.1 seconds. Two open-ended explanations took about 11 seconds each. Generated wording can still be awkward or overgeneralized. Review before memorizing.
+- Local 9B smoke checks included a French phrase translation, a generated card, detailed explanations, a six-turn dialogue and strict listening. A ten-word synthetic bank failed 95% coverage as expected and remained needs_revision. A larger synthetic bank passed unchanged thresholds in 12.4 seconds. No real speech charges or learner changes.
+- Ran python -m unittest discover -s tests -p 'test_*.py' (93 passed), all ten Node test scripts including the browser language script, and Chrome tests for forms, french-tools, actions, chat, contrast, diagnostics, chat-images with LIVE=1 and phrase. Disposable loopback accounts and fixtures only. The six dictionary interactions completed in 64–177 ms on the final browser run. Mobile and desktop viewports are simulated. Speech playback used fixtures. pip check flagged existing unreadable WHEEL metadata for uvicorn and pydantic. Runtime imports, FastAPI tests and real server launches passed. Avoid reinstalling the live environment in place.
+- Next, expand blind testing for free-form French usage and monitor longer listening jobs. Rebuild dependency metadata in an isolated environment before the next dependency update.
+
+## Earlier validation · Named form questions
 
 - The isolated branch `fix/french-form-questions` distinguishes habit, habitudes and habiter in form requests. A named form question takes precedence over the previous answer. Six common verbs use reference present forms, and habiter practice accepts the elided first person. This branch has not been deployed.
 - Tested all ten JavaScript unit scripts with Node, including 99 tutor checks. Ran `node tests/forms.browser.cjs` with a disposable loopback server on 18973. Both original Chinese questions, reload, a question transformation, a switch to aller and the habiter quiz passed with model requests blocked. The actions, chat, language and contrast browser regressions passed with separate temporary data.
-- Next, evaluate a larger local model against the same open questions before replacing Qwen 3 4B. This patch does not validate arbitrary tenses or repair previously stored responses.
 
 ## Production · Chat screenshots, contrast, phrase focus and diagnostics
 

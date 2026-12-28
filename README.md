@@ -46,15 +46,32 @@ Start a review in Words or Lessons. Choose a flashcard, spelling, dictation or g
 
 ## Run the study app
 
-Use Python 3.13 and macOS with Swift command-line tools. Install the Thomas French system voice for local speech. For translation and story writing, run Ollama locally with the qwen3:4b model available at 127.0.0.1:11434. No cloud account is required for the local path.
+Use Python 3.13 and macOS with Swift command-line tools. Install the Thomas French system voice for local speech. For translation and story writing, run Ollama locally with the qwen3.5:9b model available at 127.0.0.1:11434. No cloud account is required for the local path.
 
 ~~~sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
+ollama pull qwen3.5:9b
 # First installation only, skip if the owner already exists
 .venv/bin/python accounts.py
 ./Parleo.command
 ~~~
+
+### French reference tools
+
+The Mac uses [Qwen3.5 9B](https://ollama.com/library/qwen3.5:9b) for open-ended work and [Grammalecte 2.3.0](https://www.grammalecte.net/) for offline French morphology, verb tables and selected grammar checks. The GPLv3 Python package is installed separately from a pinned archive. Do not bundle third-party resources into a distributable build without a license review. The optional Singapore demo adapter is separate from the study app.
+
+In Chat try *conjugate écrire*, *what about nous?*, *gender of maison* or *correct Je habite à Paris*. Tap a French word for its candidate lemmas. Grammalecte supplies grammatical information, not bilingual definitions. The app uses 100 local cards and asks the model for additional definitions. Ambiguous words may have several readings. Check generated explanations before memorizing them. OCR still runs in Vision on the Mac.
+
+The local profile caps context at 12,288 tokens. To roll back the model, set PARLEO_MODEL=qwen3:4b in the backend launch environment and restart the service. There is no automatic cloud fallback. Run the synthetic probes from the project root with PYTHONPATH=. and the virtual environment active.
+
+~~~sh
+python tests/local_french_eval.py qwen3:4b
+python tests/local_french_eval.py qwen3.5:9b
+python tests/local_tutor_eval.py
+~~~
+
+### Start the local app
 
 The launcher builds the Vision OCR helper as needed and opens [the study app](http://127.0.0.1:8765/). Keep the terminal open. To run the server manually after setup, use the following command.
 
