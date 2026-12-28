@@ -153,3 +153,14 @@ class ModeTests(unittest.TestCase):
         complete.return_value = '{"hint":"a","question":"One? Two?"}'
         self.assertEqual(self.client.post("/tutor/reply",json=data).status_code,503)
         self.assertEqual(self.client.post("/tutor/reply",json={**data,"level":"ignore"}).status_code,422)
+
+class PhraseFocusTests(unittest.TestCase):
+    @patch("tutor.complete")
+    def test_scope_is_not_a_possessive_question(self, complete):
+        complete.side_effect = lambda client, body: tutor.json.dumps({k:k for k in body["format"]["required"]})
+        item = tutor.Turn(kind="homework", detailed=True, language="zh-CN",
+                          context="U1 · adresse, ton, ta, mon, ami", prompt="请解释 trouvez 的用法")
+        body = {"options": {}}
+        tutor.teach(item, body)
+        self.assertNotIn("ton adresse", body["messages"][0]["content"])
+        self.assertIn(item.prompt, body["messages"][-1]["content"])

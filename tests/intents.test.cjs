@@ -34,3 +34,24 @@ for(const [prompt,expected] of [
 ])assert.equal(replyLanguage(prompt,'en'),expected,prompt);
 assert.equal(replyLanguage('bien','zh-CN'),'zh-CN');
 assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
+
+{
+ const {phraseRequest:resolve}=require('../web/intents');
+ const fr='Trouvez un ami français';
+ const messages=[
+  {id:1,imported:true,prompt:'Trouvez un ami\nfrançais',resultId:1},
+  {id:2,parent:1,prompt:'我要意思和音标和发音',resultId:2}
+ ];
+ const results={1:{type:'homework',text:'Find a French friend'},2:{type:'homework',text:'ton adresse'}};
+ assert.equal(resolve(messages[0].prompt,null,{},null,'',true).text,fr);
+ assert.equal(resolve(messages[1].prompt,{messages},results,1).text,fr);
+ for(const q of [fr+'的啊',fr+'的发音','给我音标','这句话的语音','How do I pronounce it?', 'IPA please']){
+  assert.equal(resolve(q,{messages},results,2)?.text,fr,q);
+ }
+ assert.equal(resolve('请朗读 Vous êtes Madame Falco ?', {messages},results,2).text,'Vous êtes Madame Falco ?');
+ assert.equal(resolve('给我发音',{messages:[]},results,2).source,'missing');
+ assert.equal(resolve('给我发音',{messages},results,2,'Ça va ?').text,'Ça va ?');
+ assert.equal(resolve('我要发音',{messages},{1:{drill:[['ami']]}},1),null);
+ assert.equal(resolve('为什么法语的发音规则是这样？',{messages},results,1),null);
+ assert.equal(resolve('Conjuguer habiter au présent.',null,{},null,'',true),null);
+}

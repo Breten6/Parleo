@@ -276,7 +276,7 @@ def generate_explanation(item, body, language, fields):
     prompt = {"Simplified Chinese":"第一栏只写一句中文结论。第二栏解释原因。例句、翻译和纠错分栏填写，不重复。",
               "French":"Explique en français avec deux exemples différents et une erreur à éviter.",
               "English":"Explain in English with two different French examples, translations and a common mistake."}[language]
-    if re.search(r"(?i)\b(?:mon|ton|son|ma|ta|sa)\b", item.context+" "+item.prompt):
+    if re.search(r"(?i)\b(?:mon|ton|son|ma|ta|sa)\b", item.prompt):
         system["content"] += (
             " Possessive determiners agree with the possessed noun, never the owner's gender. "
             "Before a feminine singular word starting with a vowel sound or silent h, use mon/ton/son "

@@ -18,11 +18,11 @@
   function edit(){reset()}
   const cache=new Map();
   const timed=signal=>AbortSignal.any?AbortSignal.any([signal,AbortSignal.timeout(60000)]):signal;
-  async function analyze(action,text,signal){
-    const key=action+'|'+text;
+  async function analyze(action,text,signal,target='zh-CN'){
+    const key=action+'|'+(action==='translation'?target:'')+'|'+text;
     if(cache.has(key))return cache.get(key);
     const response=await fetch('/reader/'+action,{method:'POST',signal:timed(signal),
-      body:JSON.stringify({text}),headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
+      body:JSON.stringify(action==='translation'?{text,target}:{text}),headers:{'X-Parleo':'reader','Content-Type':'application/json'}});
     if(!response.ok)throw Error();
     const {value}=await response.json();
     signal.throwIfAborted();

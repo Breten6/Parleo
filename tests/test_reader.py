@@ -50,3 +50,10 @@ class ReaderTests(unittest.TestCase):
     def test_notes_error_does_not_block_ipa(self, notes):
         self.assertEqual(self.client.post("/reader/cards/notes",json={"text":"chat"}).status_code,503)
         self.assertEqual(self.client.post("/reader/ipa",json={"text":"chat"}).status_code,200)
+
+class PhraseTests(unittest.TestCase):
+    def test_imperative_ipa(self):
+        client = TestClient(app, headers={"X-Parleo":"reader"})
+        ipa = client.post("/reader/ipa",json={"text":"Trouvez un ami\nfrançais"}).json()["value"]
+        self.assertRegex(ipa, r"tʁuvez? œ̃n ami fʁɑ̃sɛ")
+        self.assertNotIn("æ",ipa)

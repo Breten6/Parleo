@@ -112,3 +112,54 @@ function teachingStyle(q,profile,prior){
  return {style,level,detailed:style!=='guided'&&style!=='brief'};
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{teachingTool,teachingStyle});
+
+// Resolve a reading from learner text only. Never mine generated answers or a unit glossary.
+function phraseRequest(prompt,history,results,parent,quote='',imported=false){
+ const clean=s=>(s||'').normalize().replace(/\s+/g,' ').trim().replace(/^[“"«「]\s*|\s*[”"»」]$/g,'');
+ const valid=s=>s.length<=500&&/[a-zà-ÿœ]/i.test(s)&&/^[a-zA-ZÀ-ÖØ-öø-ÿŒœŸ0-9 '’‘".,;:?!…«»()/–—%€&-]+$/.test(s)
+  &&! /^(?:ipa|hello|what|how|why|please|can you|give me|explain|help|translate|read|show|tell|this|the|pronounce|it|that|and|meaning|audio|play|lesson|unit|workbook|page|vocabulary|quiz|conjugate|write|generate|find|repeat|i want|u\d+|p\d+)\b/i.test(s);
+ function explicit(s){
+  const zh=s.replace(/\bipa\b/ig,'').match(/[a-zÀ-ÿœŒ][a-zÀ-ÿœŒ0-9 ’'.,;:?!…–—-]*/gi);
+  if(/\p{Script=Han}/u.test(s))return zh?.length===1?clean(zh[0]).replace(/[,:;]$/,''):'';
+  const quoted=s.match(/[“"«「](.*?)[”"»」]/);
+  if(quoted)return clean(quoted[1]);
+  const match=s.match(/^(?:(?:please |can you |could you |how (?:do i|to) |give me |show me |what(?:'s| is) (?:the )?)*(?:pronounce|play|read(?: aloud)?|translate|(?:pronunciation|audio|ipa|meaning)(?: and (?:audio|ipa|meaning|pronunciation))*(?: of| for)?|comment prononcer|prononce[rz]?|lis|lire)\s*[:：]?\s+)(.+)$/i);
+  if(match)return clean(match[1]).replace(/\?$/,'').trim();
+  return clean(s.replace(/\s+(?:pronunciation|ipa|meaning|audio)\s*[?!.]*$/i,''));
+ }
+ const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^(?:play|read|translate)\s/i.test(s);
+ const q=clean(prompt);
+ const reject=s=>/不要|不想|别读|为什么|区别|规则|什么是音标|教材|练习册|单词表|词表|词汇表|选择题|怎么设置|设置|切换|语音额度|不能|不了|没有|出错|失败|doesn.t work|\b(?:why|rules?|settings|quota|error|don.t|what is ipa)\b/i.test(s);
+ if(imported||/^(?:trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(q)&&valid(q)){
+  // A single OCR instruction is a phrase. Keep multi-question assignments in Homework.
+  return valid(q)&&q.length<=180&&!/[.!?]\s+\S|\d|^(?:conjugu|complét|répond|écri|transform|associez|choisi|mettez)/i.test(q)
+    ?{text:q,source:imported?'ocr':'explicit'}:null;
+ }
+ if(reject(q)||/怎么翻译成法语|用法语怎么说|翻译成法语|translate .* into french/i.test(q))return null;
+ const correction=/的(?:啊|呀|呢|啦)[！。？!?.]*$/.test(q);
+ const requested=ask(q);
+ if(!requested&&!correction)return null;
+ const text=explicit(q);
+ if(valid(text)&&(!correction||requested||history?.messages.some(m=>m.id===parent&&ask(m.prompt))))return {text,source:'explicit'};
+ if(correction)return null;
+ if(text&&!/^(?:it|this|that|this (?:phrase|sentence|word)|that (?:phrase|sentence|word))\??$/i.test(text)
+    &&!/^(?:(?:the|give|me|its|and|ipa|pronunciation|meaning|audio|please|phonetics?|for|this|that|word|sentence|phrase|of|it)[ ,.!?]*)+$/i.test(q))return null;
+ if(quote)return valid(clean(quote))?{text:clean(quote),source:'quote'}:{source:'missing'};
+ const messages=history?.messages||[];
+ let key=parent;
+ for(let i=0;i<8&&key;i++){
+  const m=messages.findLast(x=>x.id===key);
+  if(!m)break;
+  const r=results[m.resultId]||m.answer;
+  if(r?.drill||r?.lines||m.practicePlan||m.studyTool||m.type==='course'||m.type==='bankImport')return null;
+  if(r?.word&&valid(r.word))return {text:r.word,source:'reading'};
+  const prior=clean(m.prompt);
+  const target=ask(prior)||/的[啊呀呢啦]$/.test(prior)?explicit(prior):prior;
+  if(valid(target)&&!reject(prior))return {text:target,source:m.imported?'ocr':'previous'};
+  if(m.quote&&valid(clean(m.quote)))return {text:clean(m.quote),source:'quote'};
+  if(!ask(prior)||reject(prior))break;
+  key=m.parent;
+ }
+ return {source:'missing'};
+}
+if(typeof module!=='undefined')module.exports.phraseRequest=phraseRequest;
