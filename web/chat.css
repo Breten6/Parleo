@@ -188,7 +188,7 @@ main:has(>#chat:not([hidden])) header strong{font-size:29px}
 .chatThumb img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;min-width:0}
 #chat .dropImage{position:absolute;top:-4px;left:52px;min-height:30px;width:30px;padding:0;border-radius:50%;font-size:20px;background:var(--panel);color:var(--ink)}
 .sentImages{display:flex;flex-wrap:wrap;gap:6px;margin-block:3px}
-#thread .sentImages .chatThumb{width:min(212px,100%);height:auto;max-height:166px}
+#thread .sentImages .chatThumb{width:212px;max-width:100%;height:auto;max-height:166px}
 #thread .sentImages img{width:100%;height:auto;max-height:164px;min-height:50px}
 .chatViewer{width:min(1120px,96vw);max-height:93dvh;overflow:auto;padding:12px;background:var(--panel);color:var(--ink)}
 .chatViewer::backdrop{background:#071915cc}

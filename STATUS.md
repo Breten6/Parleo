@@ -1,5 +1,16 @@
 # Parléo development status
 
+## Candidate · Chat screenshots and control contrast
+
+Work remains isolated on `fix/chat-phrase-focus`. No deployment, real learner edits, cloud voice calls or changes to network permissions.
+
+- `e231916` applies accessible disabled states across the app. The saved vocabulary control includes a check mark. Chrome measured minima of 6.52 to 1 in light mode and 6.18 to 1 in dark mode across the 17 tested controls.
+- `e90a232` adds the main Chat attachment picker, paste, drop, cancellable queued send, editable recognition, thumbnail history, original viewer, private per-account storage, retry and automatic answers. See [Chat screenshots](README.md#chat-screenshots). Images are accessible to their account even when the textbook is shared. Existing data and Reader OCR are unchanged.
+- Rebuild the chat-aware Vision helper with `swiftc SlideOCR.swift -o .venv/bin/slide-ocr` in a prepared isolated checkout. Run `python -m unittest discover -s tests -p 'test_*.py'` (86 passed). All ten JavaScript test scripts passed, including 99 deterministic tutor cases. Chrome passed the actions, chat, language, contrast, phrase and chat-images workflows with temporary data on loopback ports 18972 and 18973. Use a fresh database per fixture run to avoid counting earlier archived results.
+- With `PYTHONPATH=. python tests/account_server.py` and the local catalog available, run `LIVE=1 SCREENS=1 node tests/chat-images.browser.cjs` and `node tests/phrase.browser.cjs`. These exercise actual macOS Vision on a synthetic worksheet, local Qwen on a custom question, simulated Google playback, reload, independent browser contexts, upload failure, retry, removal and widths 320, 375, 390, 430, 768, 1280 and 1440. The phrase fixture supplies wrapped OCR lines. Use `node tests/contrast.browser.cjs` against the standalone loopback fixture.
+- Vision can split a sentence at a blank. The Chat helper now orders fragments in the same row left to right. Qwen sometimes explained a correct verb form incorrectly. A narrowly matched present-tense exercise now uses the existing five-verb table. Generated answers may still contain mistakes, awkward punctuation or repetition. Text-free diagrams and complex page geometry remain outside the text model's input.
+- Next, verify the authenticated gateway and physical phone file picker after release approval. Include both private databases in backups. Check long multi-image questions against the installed model's context limit.
+
 ## Candidate · Chat phrase focus and diagnostics
 
 The isolated `fix/chat-phrase-focus` branch starts at `109c8b9`. Production stays unchanged pending release confirmation.
