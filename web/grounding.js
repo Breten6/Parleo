@@ -126,7 +126,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{requestedLessons,ba
 function exerciseNumbers(text){
  const n='[0-9零一二三四五六七八九十]+';
  const sequence=n+'(?:\\s*(?:[.、,，和及与&–—-]|and|to|至|到)\\s*第?\\s*'+n+')*';
- const input=text.normalize('NFKC').replace(/第?([0-9一二三四五六七八九十]+)题(?=[、,，和及与])/g,'第$1');
+ const input=text.normalize('NFKC').replace(/第?([0-9一二三四五六七八九十]+)题(?=[、,，和及与]\s*第?\s*[0-9一二三四五六七八九十])/g,'第$1');
  const matched=input.match(new RegExp('(?:第\\s*)?('+sequence+')\\s*(?:道)?题|(?:exercises?|questions?|ex\\.)\\s*('+sequence+')','i'));
  if(!matched)return [];
  const parts=(matched[1]||matched[2]).split(/\s*([.、,，和及与&–—至到-]|and|to)\s*第?\s*/i);
@@ -144,23 +144,28 @@ function workbookReply(query,page,language){
  const requested=exerciseNumbers(query);
  const available=page?.exercises||{};
  const keys=requested.length?requested:Object.keys(available);
- const sections=[],solutions=[],missing=[];
+ const sections=[],solutions=[],missing=[],keyPages=new Map();
  for(const number of keys){
   const row=available[number];
-  if(!row){missing.push(number);continue}
+  if(!row?.question?.trim()||!row.answer?.trim()){missing.push(number);continue}
+  for(const pair of row.keyPages||[[page.answerPdf,page.answerPrinted]]){
+   if(Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isSafeInteger(n)&&n>0))
+    keyPages.set(pair[0],pair[1]);
+  }
   const title=zh?'第 '+number+' 题':(fr?'Exercice ':'Exercise ')+number;
   sections.push([title,fr?'':zh?row.zh:row.en,row.question].filter(Boolean).join('\n'));
   solutions.push([title,row.answer,fr?'':zh?row.hintZh:row.hintEn].filter(Boolean).join('\n'));
  }
  if(!page)return {text:zh?'没有找到该练习册页面，请核对印刷页码或 PDF 页码。':'Workbook page not found. Check the print or PDF page number.',sources:[]};
  if(missing.length||!sections.length){
-  sections.push((zh?'尚无逐题校对的文本，请查看练习册原页。':'Open the original workbook page for exercises without a verified transcription.')+
-    (missing.length?' ('+missing.join(', ')+')':''));
-  if(!solutions.length&&page.text)sections.push('OCR\n'+page.text);
+  const ids=missing.join(', ');
+  sections.push(zh?(ids?'第 '+ids+' 题':'本页')+'还没有核对过的题目和答案。请打开练习册原页，或发题目截图让我帮你分析。':
+   fr?'Exercice(s) '+ids+' sans corrigé vérifié. Consulte la page ou envoie une capture.':
+   (ids?'Exercise(s) '+ids:'This page')+' — no verified solution yet. Open the page or send a screenshot for help.');
  }
  const {exercises,vocabulary,...source}=page;
- return {text:sections.join('\n\n'),solutions:solutions.join('\n\n'),reveal:/答案|解答|answers?|solutions?/i.test(query),
-  sources:[{...source,text:solutions.length?sections.join('\n\n'):page.text}]};
+ return {text:sections.join('\n\n'),solutions:solutions.join('\n\n'),reveal:!/不要.{0,5}答案|不看答案|先不.{0,4}答案|只[给看]题|without answers|no answers|hide answers|sans (?:les )?réponses/i.test(query)&&/答案|解答|完成|核对|answers?|solutions?|corrigé/i.test(query),
+  keyPages:[...keyPages],sources:[{...source,text:sections.join('\n\n')}]};
 }
 function teachWorkbook(query,page,language,prompt,pinned,only){
  const reply=workbookReply(query,page,language);

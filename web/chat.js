@@ -92,7 +92,11 @@ function evidence(item,q,sources,only,t){
  ].filter(([re])=>refs.some(x=>x.kind==='book'&&re.test(x.text))).map(x=>x[1]);
  const head=supported?t('本课摘录 · ','Lesson highlights · ','Extraits du cours · ')+item.title+'\n'+topics.join(' · '):
  t('仅凭以下资料无法确认该说法或页码。','The available evidence cannot verify that claim or page.','Ces sources ne permettent pas de vérifier cette affirmation ou cette page.');
- return {text:[head,...quotes].join('\n\n'),sources:refs,supplement:!supported&&!only};
+ // Keep OCR for page lookup, never use an arbitrary scan as the answer.
+ const excerpts=supported?quotes.filter((_,i)=>refs[i]?.kind!=='book'):[];
+ const summary=supported&&!excerpts.length&&!topics.length?
+  t('已定位原页，尚无核对过的摘要。请查看原页或发送题目截图。','Page found. No verified summary yet. Open the page or send a screenshot.'):head;
+ return {text:[summary,...excerpts].join('\n\n'),sources:refs,supplement:!supported&&!only};
 }
 const types={practice:['复习','Practice'],bankImport:['词库导入','Vocabulary import'],glossary:['单词表','Word list'],article:['文章','Article'],dialogue:['对话','Dialogue'],course:['学习记录','Lesson'],homework:['作业','Homework'],lookup:['查询','Lookup'],save:['存词','Saved word'],read:['阅读','Reading'],role:['角色扮演','Role-play']};
 const name=k=>types[k]?t(...types[k]):'Chat';
@@ -764,6 +768,10 @@ const legacyIpa=new Map();
 let ipaQueue=Promise.resolve();
 modal.addEventListener('close',glossaryPlayer.stop);
 function renderResult(r,inside){
+ // Hide legacy OCR dumps without changing the saved conversation.
+ if(r.sources?.some(s=>s.source==='workbook')&&/\n\nOCR\n/.test(r.text||'')){
+  r={...r,text:r.text.split('\n\nOCR\n')[0],sources:r.sources.map(s=>({...s,text:''}))};
+ }
  const box=el('div','','answer');
  box.append(el('small',[name(r.type),r.scopes?.length>1?describe(r.scopes):label(r.scope),r.original?t('原创练习','Original practice'):''].filter(Boolean).join(' · ')));
  if(r.metrics&&r.size)box.append(el('small',({short:'20–45',long:'60–100',extended:'1000–1200'})[r.size]+' · '+Math.round(100*r.metrics.coverage||0)+'% '+t('已掌握词覆盖','known coverage')));
@@ -776,7 +784,11 @@ function renderResult(r,inside){
   glossaryPlayer.render(box,{id:r.id,text:describe(r.scopes||[]),drill:cards.map(x=>[x,'',''])});
  }else if(r.sentenceList)sentencePlayer(box,r);
  else if(r.word&&r.target)phraseCard(box,r);
- else if(!r.drill?.length)box.append(formatted(content(r)));
+ else if(r.solutions&&r.reveal&&r.keyPages?.length&&!r.task?.index&&!r.task?.depth){
+  const questions=el('details');
+  questions.append(el('summary',t('查看题目与原文','Questions and source text')),formatted(content(r)));
+  box.append(questions);
+ }else if(!r.drill?.length)box.append(formatted(content(r)));
  const source=r.grammar?.source;
  if(r.grammar?.revision===1&&typeof source==='string'&&/^(?:adv2|det[45678]|neg[14]|taf1|vpr1|pre2|prep1|pro[234678]|pror1|tap3|vim1|virr(?:2|3|10))$/.test(source)){
   const ref=el('a',t('语法依据','Grammar reference')+" · UT Austin · "+source);
@@ -805,9 +817,15 @@ function renderResult(r,inside){
   box.append(button(t('开始背诵','Practice'),()=>show(0)));
  }
  if(r.solutions){
-  const answers=el('details');answers.open=!!r.reveal;
-  const page=r.sources[0].answerPrinted;
+  const answers=el('details');answers.className='workbookKey';answers.open=!!r.reveal;
+  const page=r.keyPages?.map(pair=>pair[1]).join(' / ')||r.sources[0].answerPrinted;
   answers.append(el('summary',t('参考答案与讲解','Answers and explanations')+(page?' · '+t('答案册第 '+page+' 页','Answer key p. '+page):'')),formatted(r.solutions));
+  for(const [pdf,printed] of r.keyPages||[]){
+   if(!Number.isSafeInteger(pdf)||pdf<1)continue;
+   const a=el('a',t('查看答案册第 '+printed+' 页','Open answer key p. '+printed),'grammarReference');
+   a.href='/textbook/assets/answers.pdf#page='+pdf;
+   a.target='_blank';a.rel='noopener noreferrer';answers.append(a);
+  }
   box.append(answers);
  }
  if(r.word&&!r.target&&r.type!=='save')wordPlayback(box,r);
@@ -824,7 +842,7 @@ function renderResult(r,inside){
  }
  const bar=el('div','','actions');
  for(const s of r.sources||[]){
-  bar.append(cite(s));
+  if(s.text)bar.append(cite(s));
   if(['student','workbook'].includes(s.source)&&Number.isInteger(s.pdf)&&s.pdf>0){
    const link=el('a',s.source==='student'?t('打开教材原页','Open textbook page'):t('打开练习册原页','Open workbook page'));
    link.href='/textbook/assets/'+s.source+'.pdf#page='+s.pdf;

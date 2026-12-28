@@ -448,3 +448,8 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - See [teaching trial](TEACHING_TRIAL.md). Two independent comparisons used real local Qwen3.5 9B through temporary Chrome profiles. The second met all numerical requirements. Both warning cases were fixed and reviewed. Keep independent and replay results separate.
 - c1490e0 passed 127 Python tests, syntax checks, ten Node suites, 42 shared browser suites, the separate release suite, citation persistence, 40/40 combined replay and 14/14 first-set replay. Original login timeout unchanged.
 - Next, verify live health and sign-in protections with the original launchers. Test longer multi-turn reference resolution on fresh examples in future work.
+
+### Workbook review
+- Fixed the exercise-number parser when a comma precedes an instruction, filtered missing layouts and removed raw scan dumps from answers and saved display. The key can span more than one page. For missing rows cite the workbook instead of making a claim.
+- Verified P9 exercises 1 and 2 against the local workbook PDF page 12 and key PDF pages 1 and 2. The local transcription stays outside Git. The source does not establish nationality despite the key supplying it.
+- Node grounding and isolated Chrome workbook-review, workbook, focus and context passed. Updated the P7 test to check both links separately after its single-link assertion detected the new answer link. No learner data changed.
