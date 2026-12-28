@@ -10,6 +10,11 @@ The links support the central construction. Local explanations, example sentence
 
 | Rule key | What to check | Reference |
 | --- | --- | --- |
+| near | Near future | [Tex’s French Grammar][taf1] |
+| negative-position | Negative word order | [Tex’s French Grammar][neg1] |
+| reflexive | Pronominal verbs | [Tex’s French Grammar][vpr1] |
+| place | Place pronoun | [Tex’s French Grammar][pro6] |
+| amount | Quantity pronoun | [Tex’s French Grammar][pro7] |
 | duration | Ongoing, bounded and intended durations | [Time expressions][prep1] |
 | age | Years with avoir | [Avoir][virr2] |
 | sensation | Bodily states | [Expressions with avoir][virr3] |
@@ -20,6 +25,7 @@ The links support the central construction. Local explanations, example sentence
 | front-adjective | Plural des before an adjective | [Indefinite articles][det4] |
 | mass | Partitives under negation | [Partitive articles][det5] |
 | relative | Missing subject or direct object | [Relative pronouns][pror1] |
+| stressed | Pronouns following a preposition | [Stressed forms][pro4] |
 | indirect | Personal indirect objects | [Indirect object pronouns][pro8] |
 | restrict | Restriction with ne … que | [Negation and restriction][neg4] |
 | necessity | Obligation with il faut | [Impersonal expressions][vim1] |
@@ -36,7 +42,7 @@ The links support the central construction. Local explanations, example sentence
 1. Read the relevant source. Check scope and exceptions. Write original examples and concise explanations in all three languages. Keep citations separate from generated text.
 2. Update grammar_library.py, grammar_match.py and the link allowlist in web/chat.js together. Keep stored revisions stable and support previously saved links when changing the schema.
 3. Add a positive probe and neighboring negative cases. Exercise explicit short-answer requests, instructions to translate or rewrite, false premises, ambiguous prompts and a subject switch. Check the link after reload with a disposable login.
-4. Run the isolated grammar trial on the evaluation branch. Keep the evaluation prompts out of the application and out of model requests except for the current learner conversation.
+4. Run the [comparison protocol](grammar-trial.md). Keep the evaluation prompts out of the application and out of model requests except for the current learner conversation.
 
 [prep1]: https://www.laits.utexas.edu/tex/gr/prep1.html
 [virr2]: https://www.laits.utexas.edu/tex/gr/virr2.html
@@ -47,6 +53,7 @@ The links support the central construction. Local explanations, example sentence
 [det4]: https://www.laits.utexas.edu/tex/gr/det4.html
 [det5]: https://www.laits.utexas.edu/tex/gr/det5.html
 [pror1]: https://www.laits.utexas.edu/tex/gr/pror1.html
+[pro4]: https://www.laits.utexas.edu/tex/gr/pro4.html
 [pro8]: https://www.laits.utexas.edu/tex/gr/pro8.html
 [neg4]: https://www.laits.utexas.edu/tex/gr/neg4.html
 [vim1]: https://www.laits.utexas.edu/tex/gr/vim1.html
@@ -56,3 +63,8 @@ The links support the central construction. Local explanations, example sentence
 [virr10]: https://www.laits.utexas.edu/tex/gr/virr10.html
 [det6]: https://www.laits.utexas.edu/tex/gr/det6.html
 [det7]: https://www.laits.utexas.edu/tex/gr/det7.html
+[pro7]: https://www.laits.utexas.edu/tex/gr/pro7.html
+[pro6]: https://www.laits.utexas.edu/tex/gr/pro6.html
+[taf1]: https://www.laits.utexas.edu/tex/gr/taf1.html
+[neg1]: https://www.laits.utexas.edu/tex/gr/neg1.html
+[vpr1]: https://www.laits.utexas.edu/tex/gr/vpr1.html

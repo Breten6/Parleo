@@ -9,6 +9,11 @@ from grammar_match import answer
 
 
 PROBES = {
+    "amount":"What does en replace in j’en ai deux?",
+    "place":"J’y vais 中 y 指什么地点？",
+    "reflexive":"Pourquoi utilise-t-on deux nous dans nous nous levons ?",
+    "negative-position":"Where do ne and pas go in a negative sentence?",
+    "near":"为什么近期将来时用 aller 加原形？",
     "duration":"depuis 和 pendant 的用法有什么不同？",
     "age":"为什么法语说年龄要用 avoir？",
     "sensation":"Why do I say j’ai froid?",
@@ -19,6 +24,7 @@ PROBES = {
     "mass":"为什么否定中 du 变成 de？",
     "front-adjective":"de beaux livres 和 des beaux livres 哪个对？",
     "relative":"关系代词 qui 和 que 怎么选",
+    "stressed":"avec lui 的 lui 可以指女性吗？",
     "indirect":"lui 一定是男的吗？",
     "restrict":"ne ... que 是否表示否定？",
     "necessity":"il faut 后面接什么？",
@@ -51,7 +57,7 @@ class GrammarLibraryTests(unittest.TestCase):
         for q in ("Is there a minimum age?", "Pourquoi est-ce que tu ne viens jamais ?", "Il faut composter votre billet. composter 要做什么？","Translate il faut partir",
                   "Il faut partir. Quelle heure est-il ?", "我跟 lui 有什么故事？", "为什么 elles sont arrivé？",
                   "elle est contente 为什么有 e？","说明 leur 的物主限定词用法是什么",
-                  "为什么 avec lui 指男性？","解释 pourquoi 和 parce que", "Je ne pense pas que tu sois là. 为什么用虚拟式？"):
+                  "avec lui 能翻译成什么？","解释 pourquoi 和 parce que", "Je ne pense pas que tu sois là. 为什么用虚拟式？"):
             self.assertIsNone(ask(q),q)
         for setting in [dict(context="a reference"),dict(strict=True),dict(style="guided"),dict(style="detailed", detailed=True)]:
             self.assertIsNone(ask(PROBES["duration"],**setting))
@@ -128,3 +134,22 @@ class GrammarLibraryTests(unittest.TestCase):
             self.assertEqual(ipa_engine.transcribe("depuis hier soir"),"dəpyi | dəpyi")
             engine.return_value.stdout="dəpyiz"
             self.assertEqual(ipa_engine.transcribe("depuis"),"dəpyiz")
+
+    def test_contrast_and_followup_state(self):
+        self.assertEqual(ask("pour lui 可以是女性吗？")["grammar"]["key"],"stressed")
+        self.assertEqual(ask("je lui parle，lui 可以指女性吗？")["grammar"]["key"],"indirect")
+        self.assertIn("Mes filles ont 7 ans.",ask("My daughters are seven. How do I give their age with avoir?")["text"])
+        q = "她们走了。为什么 elles sont parties 是阴性复数？"
+        turns = [dict(question=q,answer=ask(q)["text"])]
+        q = "改为阳性单数。"
+        turns.append(dict(question=q,answer=ask(q,turns=turns)["text"]))
+        self.assertEqual(ask("加上昨晚",turns=turns)["text"],"Il est parti hier soir.")
+        turns[-1]["answer"]="Une autre réponse."
+        self.assertIsNone(ask("加上昨晚",turns=turns))
+
+    def test_predicative_question_agreement(self):
+        from teaching_checks import polish_sentence
+        self.assertEqual(polish_sentence("Quel est votre adresse ?"), "Quelle est votre adresse ?")
+        self.assertEqual(polish_sentence("Quelle est ton prénom ?"), "Quel est ton prénom ?")
+        for text in ("Quel est votre code postal ?", "« Quel est votre adresse ? »", "Quel est votre xyzzy ?"):
+            self.assertEqual(polish_sentence(text), text)

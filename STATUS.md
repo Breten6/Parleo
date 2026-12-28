@@ -402,3 +402,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Checked the preview at 127.0.0.1 port 18769 with a random test password. Chrome verified Google disabled, a local workbook PDF byte range, anchored follow-ups and course grammar headings. All 78 Python tests passed. Workbook, references, focus, context, columns_live and immersion passed again.
 
 - Final branch checks passed 78 Python tests, 10 standalone Node scripts, 44 local browser scripts and a separate browser language suite across iterative runs. The final local endpoint sample used four Qwen calls for seven checked responses. Preview stopped after validation. No production rollout. See AI_TUTOR_UPGRADE_REPORT.md for scope, failures, local reproduction and remaining work.
+
+### Teaching checks candidate
+- Extended the offline library to 26 constructions. Follow only parent links when available. Retain linear history for old imports.
+- Passed `node tests/intents.test.cjs` and 10 tests from `python -m unittest discover -s tests -p test_grammar_library.py`. Pending generated-draft checks and a new paired trial.

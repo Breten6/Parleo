@@ -11,7 +11,7 @@ LETTERS = "a-zà-öø-ÿœ"
 WORD = rf"[{LETTERS}]{{1,35}}"
 QUESTION = re.compile(
     r"何时|为什么|为何|为啥|怎么|如何|区别|区分|差别|不同|哪[个种]|能否|可以|能用|该用|规则|语法|解释|讲解|"
-    r"是不是|一定|必须|什么|指谁|还是|是否|这里|指的是|代表|对吗|吗[？? ]*$|变成|用法|怎么选|选谁|冠词|配合|"
+    r"是不是|一定|必须|什么|指谁|指什么|还是|是否|这里|指的是|代表|对吗|吗[？? ]*$|变成|用法|怎么选|选谁|冠词|配合|"
     r"\b(why|which|explain|difference|compare|when|can|should|could|must|does|is|are|how|"
     r"do|what|always|vs|grammar|rule|pourquoi|comment|quelle?|quand|différence|explique[z]?)\b")
 EXCLUDE = re.compile(
@@ -52,11 +52,31 @@ def candidates(q):
     def has(pattern):
         return re.search(rf"(?<![{LETTERS}])(?:{pattern})(?![{LETTERS}])", q)
 
+    if has("futur proche") or re.search("近期将来时|近将来时", q) or (
+            has("aller|vais|vas|allons|allez|vont") and re.search("原形|不定式|infinitive|infinitif", q)):
+        if not re.search(r"imparfait|simple future|futur simple|简单将来|未完成",q):
+            yield Match("near")
+    if has("ne|n'") and has("pas") and re.search("哪里|位置|放在|顺序|where|order|place|placer|position|否定句",q) and not has("de|du|que|jamais|rien"):
+        yield Match("negative-position")
+    if has(r"nous nous|vous vous|je me|tu te|se lever|s'appeler|je m'appelle") and re.search(
+            "自反|代词式|两个|重复|reflexive|twice|two|pronomin|réfléchi|deux",q) and not has("passé|impératif"):
+        yield Match("reflexive")
+    if has("y") and not has("il y a|en") and re.search("地点|代词|指什么|代替|replace|refer|lieu|remplace",q):
+        yield Match("place")
+    if has("en") and (has("j'en|tu en|il en|elle en|nous en|vous en|ils en|elles en") or has("pronom en")) and re.search("数量|代词|指什么|代替|replace|refer|quantité|remplace",q):
+        yield Match("amount")
     if has("depuis") and (has("pendant|pour") or re.search(
             r"时长|持续|现在|还在|多久|时态|still|tense|continu|présent", q)):
         yield Match("duration")
     if (has("âge|age") or re.search("岁|年龄",q)) and (has("avoir|ai|as|avons|avez|ont|être|suis") or has("a (?:[0-9]+|un|deux|trois|vingt) ans?")):
-        yield Match("age")
+        age = re.search(r"\bmy (kids|children|sons|daughters) are (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[1-9][0-9]?)\b(?![- ](?:months|days|weeks|and|or|hundred))",q)
+        if age:
+            children = {"sons":"fils","daughters":"filles"}.get(age[1],"enfants")
+            n = "one two three four five six seven eight nine ten eleven twelve".split()
+            number = int(age[2]) if age[2].isdigit() else n.index(age[2])+1
+            yield Match("age",f"Mes {children} ont {number} " + ("an." if number==1 else "ans."))
+        else:
+            yield Match("age")
     if has("chaud|froid|faim|soif") and has("avoir|ai|as|avons|avez|ont|être|suis") and not has("météo|il fait"):
         yield Match("sensation")
     if has("très") and has("beaucoup") and not has("plus|moins|mieux"):
@@ -80,6 +100,8 @@ def candidates(q):
     if has("qui") and has("que|qu'") and not re.search("疑问|interrogat|qui est-ce",q) and (
             re.search(r"关系|从句|relati|主语|宾语|怎么选|区别|区分|choose|difference|différence",q)):
         yield Match("relative")
+    if has("(?:pour|avec|chez) (?:lui|elle)") and re.search("男|女|性别|gender|male|female|woman|man|féminin|masculin|重读|tonique|stressed",q):
+        yield Match("stressed")
     if has("lui|leur") and not re.search(r"物主|possess|限定|leurs",q) and (has("coi") or re.search(r"间接|男|女|性别|gender|indirect|male|female|him|her|féminin",q)
                                or has("lui (?:parle|donne|téléphone|écris|écrit|dis|dit|prête|envoie)")) and not has("avec lui|chez lui|pour lui|à lui"):
         yield Match("indirect")
@@ -92,10 +114,10 @@ def candidates(q):
             len(set(re.findall(rf"(?<![{LETTERS}])(?:cet|cette|ce|ces)(?![{LETTERS}])",q)))>1
             or re.search("指示|demonstr|démonstr",q)):
         yield Match("demonstrative")
-    if has("mon|ton|son") and has("ma|ta|sa") and re.search("元音|阴性|vowel|feminine|féminin|voyelle|物主",q):
+    if has("mon|ton|son") and has("ma|ta|sa") and re.search("元音|阴性|女性名词|vowel|feminine|féminin|voyelle|物主",q):
         yield Match("possessive")
     if has("au|aux|du|des") and (has(r"à (?:le|les)|de (?:le|les)") or
-            re.search("缩合|contraction|contracté",q) or (has("au") and has("aux"))):
+            re.search("缩合|contraction|contracté",q) or (has("au") and (has("aux") or (has("à la") and re.search("规则|区别|怎么选|difference|rule",q))))):
         if not has("beaucoup|assez|peu|trop") and not re.search("国家|pays|countr",q):
             yield Match("contract")
     if has("de|d'") and has("des") and not has("pas|beaucoup|assez|peu|trop|jamais"):
@@ -124,10 +146,17 @@ def linked(key, text):
 
 def anchored_edit(q, turns, language):
     """Derive a new form only from an adjacent, locally reproducible answer."""
-    if not turns or not re.search("中间|单数|复数", q):
+    if not turns or not re.search("中间|单数|复数|时间|昨天|前天|昨晚", q):
         return
     prev = turns[-1]
     question = normalize(prev.question)
+    time = re.fullmatch(r"(?:请|帮我)?(?:把时间)?(?:补上|加上|补充)(?:时间)?[，,:： ]*(昨天|前天|昨晚)[。.!！ ]*", q)
+    if time and len(turns) > 1 and re.search("单数|复数", question):
+        prior = anchored_edit(question, turns[-2:-1], language)
+        if prior and prior["grammar"]["key"] == "participle" and prior["text"] == prev.answer.strip():
+            when = {"昨天":"hier","前天":"avant-hier","昨晚":"hier soir"}[time[1]]
+            return linked("participle",prior["text"][:-1]+" "+when+".")
+        return
     if MORE.fullmatch(question) and len(turns) > 1:
         if prev.answer.strip() != CARDS["possessive"].examples[1]:
             return

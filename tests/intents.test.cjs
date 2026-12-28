@@ -106,3 +106,9 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  const long='Bonjour '.repeat(42).trim();
  assert.equal(parse('朗读«'+long+'»«'+long+'»',null,{}).text.length,2*long.length+1);
 }
+{
+ const edited={messages:[...th.messages,{id:'edit',parent:'a',prompt:'Edited',answer:{text:'New'}}]};
+ assert.deepEqual(recentTurns(edited,results,'edit').map(v=>v.question),['P31','Edited']);
+ assert.equal(columnFollowup('右边',edited,results,'c'),'');
+ assert.equal(replyLanguage('Dans « Elle court », pourquoi ce verbe ?', 'en'),'fr');
+}

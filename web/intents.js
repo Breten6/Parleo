@@ -80,11 +80,26 @@ function habiter(question,english,fr=false){
 }
 if(typeof module!=='undefined')module.exports={inheritedScope,intent,extractFrench,sizeChoice,habiter,formQuestion,formAnswer};
 
+// Old imports have no parent links. Only wholly linear archives may use position.
+function ancestors(thread,parent,limit=8){
+ const all=thread?.messages||[];
+ const end=parent==null?-1:all.findIndex(m=>m.id===parent);
+ if(end<0)return [];
+ const linked=all.some(m=>m.parent!=null),chain=[];
+ let key=parent;
+ for(let i=end;i>=0&&chain.length<limit;i--){
+  const m=all[i];
+  if(linked&&m.id!==key)continue;
+  chain.push(m);
+  if(linked&&m.parent==null)break;
+  key=m.parent;
+ }
+ return chain;
+}
 function recentTurns(thread,results,parent){
- const end=thread?.messages.findIndex(m=>m.id===parent)??-1;
  const turns=[];
- for(let i=end;i>=0&&turns.length<8;i--){
-  const m=thread.messages[i],answer=results[m.resultId]||m.answer;
+ for(const m of ancestors(thread,parent)){
+  const answer=results[m.resultId]||m.answer;
   if(!answer)continue;
   const text=answer.text||answer.lines?.map(row=>row.join(' ')).join('\n');
   if(text)turns.unshift({question:(m.prompt.slice(0,450)+(m.images?'\nScreenshot: '+m.images.map(x=>x.text).join('\n').slice(0,500):'')+(m.quote?'\nQuote: '+m.quote.slice(0,140):'')).slice(0,600),answer:text.slice(0,turns.length?900:2400)});
@@ -93,9 +108,8 @@ function recentTurns(thread,results,parent){
 }
 function columnFollowup(q,thread,results,parent){
  if(!/(?:左|右)(?:边|侧|列|栏)|(?:left|right) (?:column|side)/i.test(q)||/页|教材|课|\d|page|lesson/i.test(q))return '';
- const end=thread?.messages.findIndex(m=>m.id===parent)??-1;
- for(let i=end;i>=0&&i>end-8;i--){
-  const r=results[thread.messages[i].resultId];
+ for(const m of ancestors(thread,parent)){
+  const r=results[m.resultId];
   if(r?.type!=='course')continue;
   const page=r.drill&&r.sources?.[0]?.printed;
   return page?'P'+page+' vocabulary '+q:'';
@@ -108,7 +122,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{recentTurns,columnF
 function replyLanguage(prompt, fallback){
  const q=prompt.replace(/“[^”]*”|"[^"]*"|«[^»]*»|「[^」]*」|`[^`]*`/g,' ').trim().toLowerCase();
  const names={'中文':'zh-CN','汉语':'zh-CN','普通话':'zh-CN','英文':'en','英语':'en','法语':'fr','法文':'fr',english:'en',anglais:'en',french:'fr',français:'fr',chinese:'zh-CN',chinois:'zh-CN'};
- const requested=q.match(/(?:用|以|换成|切换到|^)(?:简体)?(中文|汉语|普通话|英文|英语|法语|法文)(?=来?\s*(?:答|回答|回复|说|讲|解释|说明|写|输出|解答|介绍|分析|总结|翻译|[，,。！!]|$))/)
+ const requested=q.match(/^(?:请)?只(?:给我|给|要|用|看|保留|输出)(中文|汉语|普通话|英文|英语|法语|法文)(?:的)?(?:例句|句子|答案|译文|原文|版)?[!。！. ]*$/)
+  ||q.match(/(?:用|以|换成|切换到|^)(?:简体)?(中文|汉语|普通话|英文|英语|法语|法文)(?=(?:来|重新|再|重)?\s*(?:答|回答|回复|说|讲|解释|说明|写|输出|解答|介绍|分析|总结|翻译|[，,。！!]|$))/)
   ||q.match(/(中文|汉语|英文|英语|法语|法文)\s*(?:回答|回复|解答|解释)/)
   ||q.match(/(?:\b(?:answer|reply|respond|explain|write|réponds?|répondez|explique[rz]?)(?:\s+\w+){0,4}\s+|^|[,，。.!?]\s*)(?:in|en)\s+(english|french|chinese|anglais|français|chinois)\b/);
  if(requested)return names[requested[1]];
@@ -116,7 +131,9 @@ function replyLanguage(prompt, fallback){
  if(/^(?:请)?(?:用|以)(?:英语|英文)[，,：: ]/.test(q))return 'en';
  if(/^(?:请)?(?:用|以)(?:法语|法文)[，,：: ]/.test(q))return 'fr';
  if(/\p{Script=Han}/u.test(q))return 'zh-CN';
- if(/^(?:please |hi,? )?(?:what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:meaning|means|difference between|in english|please|word list)\b/i.test(q))return 'en';
+ if(/^(?:in |for |now |given ).{0,120}\b(?:do|does|did|can|should|how|why|what|ask me)\b.*[?.!]$/.test(q))return 'en';
+ if(/^(?:dans |avec |pour |en ).{0,120}\b(?:pourquoi|comment|quelle?|est-ce|faut-il)\b.*\?/.test(q))return 'fr';
+ if(/^(?:in (?:one|two|a single) sentences?|briefly|please |hi,? )?\s*(?:quiz me|test me|what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:gender of|meaning|means|difference between|in english|please|word list)\b/i.test(q))return 'en';
  if(/^(?:bonjour[, !]+)?(?:qu[’']|quel(?:le)?s?\b|que |qui |pourquoi\b|où\b|quand\b|comment(?=\s)|combien\b|est-ce|peux|pouvez|explique|donne|conjugue|traduis|je |j[’']|c[’']est|ça va|tu |vous |est |fais )/i.test(q)||/\b(?:veux|suis|signifie|veut dire|sont|voudrais)\b.*[?？]/.test(q))return 'fr';
  return fallback;
 }
