@@ -726,7 +726,7 @@ function attach(text){
  if(next.length>12000){alert(t('引用最长 12000 字符。','Quotes can contain up to 12,000 characters.'));return}
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  if(!side.hidden)closeSide();
- location.hash='chat';showPanel();setQuote(next);$('ask').focus();
+ location.hash='chat';showPanel();setQuote(next);$('ask').focus();return true;
 }
 function closeSide(){
  sideJob?.abort();sideJob=null;side.hidden=true;

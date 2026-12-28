@@ -1,0 +1,52 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
+ try{
+  const url='http://127.0.0.1:18766/#today';
+  const p=await browser.newPage({viewport:{width:390,height:844}});
+  const errors=[];
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  p.setDefaultTimeout(8500);
+  const go=async id=>{await p.click('a[href="#'+id+'"]');await p.waitForSelector('#'+id)};
+  const shot=async key=>p.screenshot({path:'private/screens/'+key+'.png'});
+  await p.goto(url);
+  await p.fill('[name=name]','owner');await p.fill('[name=password]','disposable-test');await p.click('form button');
+  await p.waitForFunction(()=>window.practice&&textbook.current()&&/synced/i.test(document.querySelector('#historySync').textContent));
+  p.on('dialog',d=>d.accept());
+  await go('textbook');await p.selectOption('#chapterScope','fresh');await p.click('#hearChapter');
+  const range=await p.innerText('#listeningScope');assert.match(range,/31 /);
+  await p.fill('#storyTopic','A1. Une rencontre à Paris. Présente deux amis. Phrases courtes.');
+  await p.selectOption('#storySize','short');await p.fill('#storyFocus','ami');
+  const start=Date.now();await p.click('#composeNow');
+  await p.waitForFunction(()=>!$('storyFields').disabled,null,{timeout:75000});
+  console.log(Date.now()-start,await p.innerText('#storyMessage'),await p.innerText('#storyReport'));
+  const data=await p.evaluate(()=>lesson?.data);
+  assert.equal(data.rangeMetrics.entries,31);assert.ok(data.rangeMetrics.matches>0);
+  assert.ok(data.rangeMetrics.total>=20&&data.rangeMetrics.total<=45);
+  assert.equal(data.rangeMetrics.targets,1);
+  await p.click('#play');await p.waitForFunction(()=>mode==='playing'||mode==='waiting');
+  if(await p.evaluate(()=>mode==='playing'||mode==='waiting'))await p.click('#play');
+  await p.locator('#player').scrollIntoViewIfNeeded();await shot('transfer');
+  const row=p.locator('#lines .row').first();
+  await row.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const pos=await row.evaluate(el=>{
+   const text=el.childNodes[1],range=document.createRange();
+   const start=text.textContent.search(/\p{L}/u);
+   range.setStart(text,start);range.setEnd(text,start+1);
+   const r=range.getBoundingClientRect();
+   return [r.x+2,r.y+5];
+  });
+  await p.mouse.click(...pos);await p.waitForSelector('#wordPopup[open]');await p.keyboard.press('Escape');
+  const current=await p.evaluate(()=>lesson.lines[line][0]);
+  const answer=current.replace(/\p{L}+/u,'xyz');
+  await p.click('#dictateLine');await p.fill('#recall',answer);await p.click('#checkCard');
+  assert.match(await p.innerText('#recallSession'),/Word to review/);
+  assert.ok(await p.evaluate(()=>tutorEngine.schedule(coach.sessions(),Date.now()+86400000).some(q=>q.skill==='listening'&&q.key.length<lesson.lines[line][0].length)));
+  await shot('miss');await p.click('#endPractice');
+  await p.click('#meaningQuiz');await p.waitForSelector('dialog[open] h3');
+  await p.locator('dialog[open] .tools button').first().click();
+  await p.keyboard.press('Escape');await p.setViewportSize({width:1280,height:840});await shot('transferDesktop');
+  assert.deepEqual(errors,[]);
+  console.log('PASS transfer');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

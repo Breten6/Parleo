@@ -43,7 +43,7 @@
  });
  add(tools,'dictateLine','Dictate','听写本句',()=>{
   pause();hidden=true;revealed.clear();render();
-  window.practice.start([lesson.lines[line][0]],'listen');
+  coach.dictate([lesson.lines[line][0]],{origin:'Listening',article:lesson.data?.id,line});
  });
  add(tools,'discussLine','Discuss','讨论本篇',()=>{
   pause();

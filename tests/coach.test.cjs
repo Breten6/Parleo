@@ -19,3 +19,9 @@ assert.equal(E.evaluate({answer:'âge',skill:'spelling'},'age'),'accent');
 assert.equal(E.evaluate({answer:'Salut',open:true},'Bonjour'),'unverified');
 assert.equal(E.history([E.step(E.create('third','open',[{key:'x',answer:'oui',open:true}],{},next),fail)]).length,0);
 console.log('PASS practice idempotency, dates, evidence and open responses');
+
+const sentence={answer:'Tu vas au café.',skill:'listening'};
+assert.deepEqual(E.missedWord(sentence,'Tu vas au cafe'),{word:'café',input:'cafe'});
+assert.equal(E.missedWord(sentence,'Tu vas café'),null);
+assert.equal(E.missedWord(sentence,'Tu va au cafe'),null);
+assert.equal(E.missedWord(sentence,'tu vas au café !'),null);

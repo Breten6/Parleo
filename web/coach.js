@@ -97,6 +97,8 @@ window.coach=(()=>{
     const other=forms?.indexOf(E.norm(a.input));
     if(other>=0)info.append(node('p',t('Your form goes with ','你写的变位对应 ')+tutorEngine.conjugate(q.key.split(' · ')[0],forms)[other].key.split(' · ')[1]+'.'));
    }
+   const miss=E.wrong(a)&&E.missedWord(q,a.input);
+   if(miss&&!a.hint&&!a.retry)info.append(node('p',t('Word to review','待复习单词')+' · '+miss.input+' → '+miss.word));
    if(s.added)info.append(node('small',t('Extra practice queued.','已追加一道加练题。')));
    D.append(info,actions);
    const next=b(actions,s.index+1<s.items.length?t('Next','下一题'):t('Finish','完成'),()=>act('next'),'nextCard',true);
@@ -269,6 +271,24 @@ window.coach=(()=>{
   };
   search.oninput();
  }
- return {today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
+ function dictate(lines,source){
+  start(t('Dictation','听写'),lines.filter(Boolean).map(answer=>({key:answer,answer,prompt:t('Listen and write','听音写法语'),skill:'listening'})),source);
+ }
+ function comprehension(lines,source){
+  const pool=lines.filter(([fr,zh])=>fr&&zh);
+  const prompts=[];
+  for(const [fr,zh] of pool){
+   const options=[...new Set(pool.filter(x=>x[0]!==fr&&x[1]!==zh).map(x=>x[1]))].slice(0,2);
+   if(!options.length)continue;
+   options.splice(Math.floor(Math.random()*(options.length+1)),0,zh);
+   prompts.push({skill:'reading',key:fr,prompt:fr,answer:zh,options});
+   if(prompts.length===5)break;
+  }
+  if(!prompts.length){
+   shell(t('Reading','阅读'));D.append(node('p',t('Use bilingual view first. Two different translations are required.','请先开启逐句对照，需要两条不同译文。')));return;
+  }
+  start(t('Check meaning','理解练习'),prompts,source);
+ }
+ return {dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
 })();
 practice.refresh();

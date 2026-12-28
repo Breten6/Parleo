@@ -298,3 +298,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Added version-checked tutorial sessions to account history with per-skill evidence and next-day plans. No database migration. Passed node tests/coach.test.cjs and Chrome continuity, practice and coaching including a wrong answer, assisted answer, second account, new browser, completion and next-day scheduling.
 
 - Workbook P7 exercise 2 stayed on PDF 10 across three follow-ups after an aller prompt. Chrome passed focus, workbook with the model offline, and continuity. Verified transcriptions remain limited.
+
+- Chrome passed Reader, immersion and transfer. Local Qwen produced 43 tokens with 20 matching selected word forms and one required target in the successful U1 L3 run. Simulated audio. A single substitution scheduled the missed word. No word-level inference for shifted sentences.

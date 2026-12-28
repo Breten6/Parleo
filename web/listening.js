@@ -67,8 +67,10 @@
     const matches=tokens.filter(w=>allowed.has(w)).length;
     const extra=tokens.filter(w=>!allowed.has(w)&&!basic.has(w)&&!target.has(w));
     result.chapterWords=data.chapter;result.rangeMetrics={name:data.rangeName,entries:data.chapter.split(', ').length,matches,total:tokens.length,outside:[...new Set(extra)],targets:[...target].filter(w=>seen.has(w)).length,required:target.size};
-    const m=result.rangeMetrics;
-    report.append(Object.assign(document.createElement('p'),{textContent:m.name+' · '+(locale==='en'?'In range ':'范围内 ')+matches+'/'+tokens.length+(locale==='en'?' · Targets ':' · 必用词 ')+m.targets+'/'+target.size+(locale==='en'?' · Outside scope ':' · 范围外 ')+(m.outside.join(', ')||'0')}));
+    showRange(result.rangeMetrics);
+  }
+  function showRange(m){
+    report.append(Object.assign(document.createElement('p'),{textContent:m.name+' · '+(locale==='en'?'In range ':'范围内 ')+m.matches+'/'+m.total+(locale==='en'?' · Targets ':' · 必用词 ')+m.targets+'/'+m.required+(locale==='en'?' · Outside scope ':' · 范围外 ')+(m.outside.join(', ')||'0')}));
 
   }
   labels();chapter();
@@ -80,7 +82,7 @@
     if(!m.total)return;
     const summary=document.createElement('p');
     localText(summary,'storyStats',m.hits,m.total,(100*m.coverage).toFixed(1),m.unknown_forms.length,data.attempts);
-    report.append(summary);
+    report.append(summary);if(data.rangeMetrics)showRange(data.rangeMetrics);
     if(m.missing_targets.length){
       const missing=document.createElement('p');
       localText(missing,'storyMissing',m.missing_targets.join(', '));
@@ -231,7 +233,7 @@
         }
       }while(result.status==='continue');
       $('pauseDraft').hidden=true;
-      showReport(result);measureScope(result,data);
+      showReport(result);if(!result.rangeMetrics)measureScope(result,data);
       if(result.status!=='ready'){
         const m=result.metrics,reasons=[];
         const [lo,hi]=data.extended?[1000,1200]:data.short?[20,45]:[60,100];

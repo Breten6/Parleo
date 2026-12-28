@@ -132,6 +132,21 @@ else (()=>{
  },'saveSentence');
  action(actions,'Ask Chat','发送到对话',()=>window.studyChat.attach(focusText()),'passageChat');
  action(actions,'Side chat','侧边提问',()=>window.studyChat.side(focusText()),'passageSide');
+ const tutoring=node('details'),menu=node('div','','tools');
+ tutoring.append(label(node('summary'),'Study passage','精读训练'),menu);actions.after(tutoring);
+ const sourceInfo=()=>({origin:'Reader',line:cursor});
+ action(menu,'Dictation','全文听写',()=>{playing=false;readerAPI.cancel();coach.dictate(list.map(x=>x.text),sourceInfo())},'passageDictate');
+ action(menu,'Check meaning','理解练习',()=>coach.comprehension(list.map(({text},i)=>[text,rows.children[i].querySelector('small')?.textContent]),sourceInfo()),'passageQuiz');
+ for(const [key,en,zh,question] of [
+  ['Grammar','Grammar','语法','Explain gender, articles, verb forms and infinitives in this sentence at A1.'],
+  ['Speech','Pronunciation','发音','Explain IPA, liaison, elision and nasal vowels only where applicable in this sentence.'],
+  ['Talk','Discuss','讨论本篇','Ask one simple question in French about the text. Wait for my answer and correct it before continuing.']
+ ])action(menu,en,zh,()=>{
+  const text=key==='Talk'?(selected()||input.value):focusText();
+  if(!text||text.length>12000){$('readStatus').textContent=t('Select a shorter passage (up to 12,000 characters).','请选取不超过 12000 字的片段。');return}
+  if(!window.studyChat.attach(text))return;
+  if(!$('ask').value)$('ask').value=question+(locale==='en'?'':' Explain in Chinese.');
+ },'passage'+key);
  action(actions,'Listen to passage','转到听力',()=>{
   if(!list.length)return;
   const lines=list.map(({text},i)=>[text,rows.children[i].querySelector('small')?.textContent||'']);

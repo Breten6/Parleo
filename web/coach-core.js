@@ -68,13 +68,28 @@ const tutorEngine=(()=>{
    helped:eligible.filter(a=>a.grade==='correct'&&a.hint).length,missed:eligible.filter(wrong).length,
    ungraded:s.attempts.filter(a=>!a.retry&&!eligible.includes(a)).length};
  }
+ // Attribute one localized substitution only. An omission can shift the entire sentence.
+ function missedWord(item,input){
+  const parts=s=>norm(s).match(/\p{L}+(?:['-]\p{L}+)*/gu)||[];
+  const target=parts(item.answer),actual=parts(input);
+  if(item.skill!=='listening'||target.length<2||target.length!==actual.length)return null;
+  const differences=target.map((word,i)=>({word,input:actual[i]})).filter(x=>x.word!==x.input);
+  return differences.length===1?differences[0]:null;
+ }
  function history(results){
   const seen=new Set(),groups=new Map(),attempts=[];
   for(const r of results){
    if(r.type!=='tutorial'||!Array.isArray(r.attempts))continue;
    for(const a of r.attempts){
     if(!Number.isFinite(a.at)||!(wrong(a)||a.grade==='correct')||seen.has(a.id)||!r.items?.[a.index])continue;
-    seen.add(a.id);attempts.push({...a,session:r.id,source:r.source,item:r.items[a.index]});
+    seen.add(a.id);
+    const entry={...a,session:r.id,source:r.source,item:r.items[a.index]};
+    const miss=wrong(a)&&missedWord(entry.item,a.input);
+    if(miss){
+     entry.sentence=a.answer;entry.key=entry.answer=miss.word;entry.input=miss.input;
+     entry.item={key:miss.word,answer:miss.word,prompt:entry.item.prompt,skill:'listening',why:a.answer};
+    }
+    attempts.push(entry);
    }
   }
   for(const a of attempts.sort((a,b)=>a.at-b.at)){
@@ -103,6 +118,6 @@ const tutorEngine=(()=>{
   if(/继续上一轮|再考|解释一下.{3,}|讲讲.{2,}/.test(q)||!follow.test(q.trim())||/\b(aller|faire|avoir|être)\b.*(?:变位|conjugat)/i.test(q))return null;
   return {...previous,depth:previous.depth+1};
  }
- return {norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
+ return {missedWord,norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
 })();
 if(typeof module!=='undefined')module.exports=tutorEngine;
