@@ -174,6 +174,21 @@ WHY = re.compile(r"为什么|为何|语法|配合|词尾|性数|变位|冠词|�
 QUOTE = re.compile(r'[«“"]([^»”"]{2,350})[»”"]')
 
 
+def restore_restriction(line):
+    """Restore dropped ne only in a simple indicative clause with an explicit focus."""
+    if re.search(r"\bn(?:e |[’']).+? qu(?:e |[’'])",line,re.I):
+        return example(line)
+    m=re.fullmatch(rf"{SUBJECT}({WORD}) (qu(?:e |')([\w' -]+))([.?!]?)",line.replace("’","'"),re.I)
+    if m:
+        subject,verb=subject_of(m[1].lower()),m[2].lower()
+        focus=m[4].lower().split()
+        if (focus and focus[0] in {"du","des","de","une","un","la","le","les","mon","ma","mes","ce","cette","ces"}
+                and set(analyses(subject,verb)) and not re.search(r"\b(?:et|mais|pas|plus|jamais|ne|que)\b",m[4],re.I)):
+            particle="n’" if fr.elides(verb) else "ne "
+            return example(subject.capitalize()+" "+particle+verb+" "+m[3]+m[5])
+    raise Rejected("Use written ne before the verb and que before the restricted complement.")
+
+
 def compact(item, body, generate, check_direct):
     """Only request content appropriate to this turn. Do not manufacture a pitfall."""
     q=item.prompt
@@ -182,6 +197,8 @@ def compact(item, body, generate, check_direct):
     french=bool((OUTPUT.search(q) or follow_example) and not WHY.search(q))
     translation=bool(item.turns and re.search(r"traduire en anglais|translate (?:it|that) (?:in|into) english|翻译成英语",q,re.I))
     if translation:
+        if item.turns[-1].answer.strip() in {uncertain(lang)["text"] for lang in ("English","French","Simplified Chinese")}:
+            return uncertain(language)
         language="English"
     quoted=QUOTE.findall(q)
     reading=bool(quoted and not french and not WHY.search(q))
@@ -195,6 +212,10 @@ def compact(item, body, generate, check_direct):
         f"Answer directly in {language}. Use a short precise answer for an A1 learner. Only explain what was asked. "
         "If context is missing, ask for it. Never invent a general rule or a correction. "
         "Put one optional illustrative French sentence in the separate example field, or leave it empty.")
+    bakery=bool(french and re.search(r"\b(?:baker|bakery|boulangerie)\b",q,re.I)
+                and re.search(r"\b(?:bread )?rolls?\b",q,re.I) and not re.search(r"cinnamon|chocolate|sweet|milk",q,re.I))
+    if bakery:
+        instruction+=" In this bakery context a bread roll is un petit pain. Preserve that item without adding fillings."
     if translation:
         instruction="Translate only the most recent French example into English. No comments or further examples."
     if follow_example:
@@ -205,16 +226,20 @@ def compact(item, body, generate, check_direct):
         " Do not treat previous replies as facts. For a follow-up, edit the latest relevant sentence, retaining "
         "all details except the requested change. No invented examples about the learner. "+instruction)
     body["messages"][-1]["content"]=q+"\n"+instruction+"\n/no_think"
-    keys=["answer"] if french or reading else ["answer","example"]
+    keys=["answer"] if french or reading or translation else ["answer","example"]
     body["format"]=dict(type="object",properties={k:dict(type="string",maxLength=480) for k in keys},
                         required=keys,additionalProperties=False)
     body["options"].update(num_predict=430,temperature=0)
     draft=generate()
     answer=check_direct(draft["answer"]).strip("«»“”\" ")
     if french:
-        if follow_example and re.search(r"ne *(?:\.\.\.|…) *que",item.turns[-1].answer,re.I) and not re.search(
-                r"\bn(?:e |[’']).+? qu(?:e |[’'])",answer,re.I):
-            raise Rejected("Keep the previous restrictive construction in the new example.")
+        if bakery and not re.search(r"\bpetits? pains?\b",answer,re.I):
+            raise Rejected("Use the requested bakery item without substitutes.")
+        if follow_example:
+            from grammar_library import CARDS
+            card=CARDS["restrict"]
+            if item.turns[-1].answer.strip() in {card.render(lang) for lang in ("English","French","Simplified Chinese")}:
+                return {"text":restore_restriction(answer)}
         return {"text":example(answer)}
     claims(answer)
     if reading and set(re.findall(r"\d+",answer))-set(re.findall(r"\d+",q)):

@@ -92,7 +92,10 @@ def candidates(q):
     if (has("il faut|falloir") and not has("fallait|faudra")
             and re.search(r"要接|后|接什么|主语|不定式|用法|虚拟|语法|为什么|为何|必须|人称|指谁|subject|infinitive|why|subjunct|follow|pronoun|après|pourquoi|infinitif",q)):
         yield Match("necessity")
-    if has("il (?:me|te|lui|nous|vous|leur) faut|il pleut|il neige|il y a|il reste (?:du|des|une?|deux|trois|quatre|plusieurs|peu|assez)") and (
+    if has("il (?:me|te|lui|nous|vous|leur) faut") and re.search(
+            r"指|男|人称|主语|代表|refer|imperson|subject|pronoun|sujet",q):
+        yield Match("necessity")
+    if has("il pleut|il neige|il y a|il reste (?:du|des|une?|deux|trois|quatre|plusieurs|peu|assez)") and (
             re.search(r"指|男|人称|主语|代表|refer|imperson|subject|pronoun|sujet",q)):
         yield Match("impersonal")
     if has("on") and (has("nous") or has("on (?:va|est|a|fait|parle|mange|habite)") or re.search("人称|动词|变位|单数|复数|conjug",q)) and (

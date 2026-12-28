@@ -57,6 +57,13 @@ class TeachingChecks(unittest.TestCase):
             self.assertIn(expected,self.send(f"« Accès gratuit pour les moins de 9 ans » {value}岁能免费吗？"))
         model.assert_not_called()
 
+    def test_restore_written_restriction_with_inflection_proof(self):
+        self.assertEqual(checks.restore_restriction("Nous buvons que du lait."),"Nous ne buvons que du lait.")
+        self.assertEqual(checks.restore_restriction("J’aime que les romans."),"Je n’aime que les romans.")
+        for invalid in ("Il pense que je lis.", "Nous lis que ce livre.", "Je lis ... que ce livre."):
+            with self.assertRaises(checks.Rejected):
+                checks.restore_restriction(invalid)
+
     def test_no_placeholders(self):
         with self.assertRaises(checks.Rejected):
             checks.example("Je ne ... que du riz.")

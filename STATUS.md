@@ -422,3 +422,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Repairs after masked review
 - Adjusted impersonal subject, quantity pronoun and restriction matching. Added strict age comparison for simple admission notices, two-step English edits and anchored location questions. Reject unfinished examples.
 - Eight teaching checks, ten grammar checks and the Node intent tests passed. Replays are development evidence only. The frozen candidate failed the deployment gate.
+
+### Second replay repairs
+- Use the falloir reference for an intervening object pronoun. Restore dropped ne only when a recognized restrictive lesson, inflection and restricted noun phrase support it. Preserve the intended bakery sense of a bread roll.
+- Nine teaching tests passed. Pending integrated replay and full regression.
