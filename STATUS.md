@@ -435,3 +435,8 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Language check after the combined replay
 - All six replay turns cleared the automatic checks. Inspection found the French question after an example used the UI fallback. Detect a trailing French or English question while preserving explicit language requests. Intents tests passed.
 - Verify the full combined suite again as regression evidence and keep the masked measurements separate.
+
+### Release candidate v0.1.87
+- See [teaching trial](TEACHING_TRIAL.md). Two independent comparisons used real local Qwen3.5 9B through temporary Chrome profiles. The second met all numerical requirements. Both warning cases were fixed and reviewed. Keep independent and replay results separate.
+- c1490e0 passed 127 Python tests, syntax checks, ten Node suites, 42 shared browser suites, the separate release suite, citation persistence, 40/40 combined replay and 14/14 first-set replay. Original login timeout unchanged.
+- Next, verify live health and sign-in protections with the original launchers. Test longer multi-turn reference resolution on fresh examples in future work.
