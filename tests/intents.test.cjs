@@ -50,6 +50,7 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  }
  assert.equal(resolve('请朗读 Vous êtes Madame Falco ?', {messages},results,2).text,'Vous êtes Madame Falco ?');
  assert.equal(resolve('给我发音',{messages:[]},results,2).source,'missing');
+ assert.equal(resolve('什么意思？',{messages:[{id:2,prompt:'用法语解释 bien'}]},results,2),null);
  assert.equal(resolve('给我发音',{messages},results,2,'Ça va ?').text,'Ça va ?');
  assert.equal(resolve('我要发音',{messages},{1:{drill:[['ami']]}},1),null);
  assert.equal(resolve('为什么法语的发音规则是这样？',{messages},results,1),null);

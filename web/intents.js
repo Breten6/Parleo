@@ -228,6 +228,8 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   if(!ask(prior)||reject(prior))break;
   key=m.parent;
  }
+ // A meaning question with no safe reading target belongs in the conversation.
+ if(/意思|翻译|meaning|translate/i.test(q)&&!/音标|发音|朗读|读音|语音|IPA|audio|pronunc/i.test(q)&&!aloud)return null;
  return {source:'missing'};
 }
 if(typeof module!=='undefined')module.exports.phraseRequest=phraseRequest;
