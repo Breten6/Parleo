@@ -179,6 +179,8 @@ async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
  const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr||en:en;
+ if(m.studyTool)return coach.tool(m.studyTool,m.threadId,language);
+ const style=m.teaching||{detailed:true};
  if(m.practicePlan){
   const {items,mode,source}=m.practicePlan;
   const n=mode==='verb'?6:items.length;
@@ -190,7 +192,10 @@ async function solve(m,signal,last){
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};
  const turns=recentTurns(history,db.results,m.parent);
  const followup=columnFollowup(q,history,db.results,m.parent);
- if(m.quote)return api('/tutor/reply',{kind:'chat',detailed:true,language,prompt:q,context:m.quote,turns},signal);
+ const quoteText=m.quote||history?.messages.find(x=>x.id===m.quoteRef)?.quote;
+ if(quoteText)return api('/tutor/reply',{kind:'chat',...style,language,
+  prompt:m.discussion?'Discuss the quoted text. Give brief feedback on my French, then ask one A1 question in French. My turn: '+q:q,
+  detailed:m.discussion?false:style.detailed,context:quoteText,turns},signal);
  const rows=(m.scopes||[scope]).filter(Boolean).map(x=>catalog.find(y=>positionKey(y)===positionKey(x))).filter(Boolean);
  const terms=[...new Set(rows.flatMap(x=>x.terms))];
  const material=rows.map(x=>label(x)+' · '+x.terms.join(', ')).join('\n');
@@ -273,7 +278,7 @@ async function solve(m,signal,last){
   }while(result.status==='continue');
   return {...result,topic,original:true,sources:refs};
  }
- return api('/tutor/reply',{kind:type,detailed:true,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:material,turns},signal);
+ return api('/tutor/reply',{kind:type,...style,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:material,turns},signal);
 }
 function checkpoint(m,draft,signal){
  signal.throwIfAborted();
@@ -331,8 +336,16 @@ function submit(retry,chosen,version){
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
- const plan=retry?.practicePlan||(!retry&&!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
- if(plan)type='chat';
+ const profile=coach.preferences();
+ const clean=!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&!locator(q);
+ const studyTool=clean&&!$('only').checked&&teachingTool(q);
+ const quoteRef=clean&&!studyTool&&!requested&&type==='chat'&&!freeTopic(q)&&
+  (/^(请|再|帮我)*(这里|这个|那|它|为什么|解释|第二|用中|用英|why|explain|what about|and )/i.test(q)||prev?.discussion)&&
+  (prev?.quote?prev.id:prev?.quoteRef);
+ const discussion=quote?/讨论|对话|ask one|conversation/i.test(q):!!quoteRef&&prev?.discussion;
+ const teaching=teachingStyle(imported?'':q,profile,!freeTopic(q)&&prev?.teaching?.style==='guided'?'guided':null);
+ const plan=retry?.practicePlan||(!studyTool&&!retry&&!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&window.practice?.parse(q,requested||(/课|单元|lesson|unit/i.test(q)?picked:null)));
+ if(plan||studyTool)type='chat';
  const generation=['article','dialogue'].includes(type);
  const mistakes=generation&&!retry&&/写错|错词|mistakes/i.test(q)?window.practice.pool().errors.slice(0,12):null;
  if(mistakes&&!mistakes.length){warn(t('暂无错词，请先完成一次练习。','No mistakes recorded. Complete a practice session first.'));return}
@@ -347,7 +360,7 @@ function submit(retry,chosen,version){
   return;
  }
  const useSelection=!imported&&!independent&&(requested||c?.selection?.length)&&['chat','homework','glossary'].includes(type);
- const wants=!plan&&!independent&&(useSelection||type==='bankImport'||type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope));
+ const wants=!studyTool&&!quoteRef&&!plan&&!independent&&(useSelection||type==='bankImport'||type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope));
  const explicitLesson=scopeNumbers(q).number;
  const multi=wants&&!glossary&&!locator(workbookQuery||q)&&!followup&&(requested||c?.selection&&!explicitLesson&&picked);
  const item=glossary?.scope||multi?.[0]||wants&&!inheritedScope(q,last)&&resolveScope(workbookQuery||q,requested||(c?.selection&&!workbookPage?picked:catalog),c?.scope,textbook.current());
@@ -364,7 +377,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,locale),only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
   word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -897,6 +910,10 @@ function draw(){
   if(r){
    row.append(renderResult(r,true));
    const source={threadId:m.threadId,messageId:m.id,origin:'Chat'};
+   if(r.tool){
+    const btn=button(r.tool==='plan'?t('今日计划','Today'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));
+    btn.className='primary tutorTool';row.append(btn);
+   }
    const extension=r.extension&&grammarTopics.find(x=>x.en===r.extension);
    if(extension){
     row.append(el('p',t('相似练习 · 非教材','Related practice · original')+' · '+extension.prompt));
@@ -905,7 +922,13 @@ function draw(){
    }
    const plan=m.practicePlan;
    if(plan?.items?.length&&Array.isArray(plan.items)&&plan.items.every(x=>typeof x==='string')){
-    const go=button(t('开始练习','Start practice'),()=>plan.mode==='verb'?coach.verb(plan.items[0],false,source):window.practice.start(plan.items,plan.mode,plan.count));
+    const go=button(t('开始练习','Start practice'),()=>{
+     const active=coach.sessions().find(s=>s.source?.messageId===m.id&&s.phase!=='done');
+     if(active)return coach.draw(active);
+     if(plan.mode==='verb')return coach.verb(plan.items[0],false,source);
+     if(plan.mode==='listen')return coach.dictate(plan.items,source);
+     window.practice.start(plan.items,plan.mode,plan.count);
+    });
     go.className='primary launchPractice';row.append(go);
    }
    if(!job&&!c.role&&m.type!=='bankImport'){

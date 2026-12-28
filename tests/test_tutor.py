@@ -126,3 +126,30 @@ class DetailedLessonTests(unittest.TestCase):
             self.assertIn("ton adresse",text)
             self.assertIn("Ta maison",text)
         complete.assert_not_called()
+
+class CheckedBasicsTests(unittest.TestCase):
+    def test_age_and_continuation(self):
+        for n,expected in [(1,"J’ai 1 an."),(12,"J’ai 12 ans.")]:
+            item=tutor.Turn(kind="chat",prompt=f"Je suis {n} ans.")
+            self.assertTrue(tutor.checked_basics(item,"English").startswith(expected))
+        item=tutor.Turn(kind="chat",prompt="What about nous?",
+                        turns=[dict(question="aller in the present",answer="je vais")])
+        self.assertIn("nous allons", tutor.checked_basics(item,"English"))
+        item.context="Different task"
+        self.assertIsNone(tutor.checked_basics(item,"English"))
+
+
+class ModeTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app, headers={"X-Parleo":"tutor"})
+
+    @patch("tutor.complete")
+    def test_guided_mode(self, complete):
+        data = dict(kind="chat", prompt="a hint please", style="guided", level="A2")
+        complete.return_value = '{"hint":"Look at the subject.","question":"Which person?"}'
+        res = self.client.post("/tutor/reply",json=data)
+        self.assertEqual(res.json()["text"], "Look at the subject.\nWhich person?")
+        self.assertIn("A2", complete.call_args.args[1]["messages"][0]["content"])
+        complete.return_value = '{"hint":"a","question":"One? Two?"}'
+        self.assertEqual(self.client.post("/tutor/reply",json=data).status_code,503)
+        self.assertEqual(self.client.post("/tutor/reply",json={**data,"level":"ignore"}).status_code,422)

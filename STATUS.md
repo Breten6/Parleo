@@ -300,3 +300,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Workbook P7 exercise 2 stayed on PDF 10 across three follow-ups after an aller prompt. Chrome passed focus, workbook with the model offline, and continuity. Verified transcriptions remain limited.
 
 - Chrome passed Reader, immersion and transfer. Local Qwen produced 43 tokens with 20 matching selected word forms and one required target in the successful U1 L3 run. Simulated audio. A single substitution scheduled the missed word. No word-level inference for shifted sentences.
+
+- Chrome passed studytools, coaching, focus, continuity, Chat, Side Chat, accounts and blocked storage recovery after retries. Direct review found a leaked guided answer and a false age rule. Added checked grammar handling and stricter guided prompts. Final seven local endpoint checks passed with four Qwen calls.

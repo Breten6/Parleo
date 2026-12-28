@@ -13,7 +13,7 @@ const tutorEngine=(()=>{
    const sentence=join+answer;
    return {skill:'conjugation',key:verb+' · '+subject,prompt:verb+'  /  '+subject+' …',answer,
     accepted:[sentence],hint:subject+' · '+answer[0]+'…',why:verb+' → '+sentence+' (présent)',
-    variant:verb+'  /  '+subject+' ___ '+({aller:'au marché.',avoir:'un livre.',faire:'du vélo.',être:'ici.',parler:'français.'}[verb]||'')};
+    variant:verb+'  /  '+join+'___ '+({aller:'au marché.',avoir:'un livre.',faire:'du vélo.',être:'ici.',parler:'français.'}[verb]||'')};
   });
  }
  function evaluate(q,input){

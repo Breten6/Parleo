@@ -90,3 +90,25 @@ function replyLanguage(prompt, fallback){
  return fallback;
 }
 if(typeof module!=='undefined')module.exports.replyLanguage=replyLanguage;
+
+// Only explicit learner requests can start a local study tool.
+function teachingTool(prompt){
+ const q=prompt.trim();
+ if(/不要|不想|怎么|如何|don't|how (to|do)|[“”「」"\x60]|\n/i.test(q))return null;
+ if(/^(请|帮我|please )*(继续(上次|上一轮|刚才|未完成的)?(的)?(练习|训练|测试)|resume (my |the )?(last |previous )?(quiz|practice|session))/i.test(q))return 'resume';
+ if(/^(请|帮我|please )*(再考我|再练一次|quiz me again|test me again)/i.test(q)&&!/(变位|单词|课|语法)/.test(q))return 'again';
+ if(/^(请|帮我|please )*(把刚才错的|整理.{0,6}错题|复习错题|重练错题|review (my )?(last )?mistakes|show (my )?mistakes)/i.test(q))return 'mistakes';
+ if(/^(请|帮我|给我)*(今日计划|今天学什么|五分钟快练|制定.{0,4}学习计划|today.s plan|quick practice)/i.test(q))return 'plan';
+ if(/^(请|帮我|给我|来一次|开始|start |a )*(模拟考试|模拟测验|mock exam)/i.test(q))return 'exam';
+ if(/^(请|帮我|开始|来一轮|start )*(语法专项|语法练习|练习语法|grammar practice)/i.test(q))return 'grammar';
+ return null;
+}
+function teachingStyle(q,profile,prior){
+ const level=/^[ABC][12]$/.test(profile.level)?profile.level:'A1';
+ const guided=/苏格拉底|引导我|不要直接给答案|socratic|guide me/i.test(q);
+ const brief=/简单一点|简短|简洁|brief|simpler/i.test(q);
+ const detail=/详细|detail/i.test(q);
+ const style=guided?'guided':brief?'brief':detail?'detailed':/普通问答|直接回答|normal mode/i.test(q)?'normal':prior||profile.depth||'normal';
+ return {style,level,detailed:style!=='guided'&&style!=='brief'};
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{teachingTool,teachingStyle});

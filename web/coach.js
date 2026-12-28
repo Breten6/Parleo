@@ -1,7 +1,10 @@
 'use strict';
 window.coach=(()=>{
  const {node,t}=studio,E=tutorEngine,D=$('recallSession');
- const records=()=>Object.values(read('learning')?.results||{});
+ function records(){
+  try{return Object.values(read('learning')?.results||{})}
+  catch{return []} // Writes still require a successful read in learning.tutorSave.
+ }
  const sessions=()=>records().filter(r=>r.type==='tutorial').sort((a,b)=>b.updated-a.updated);
  const history=()=>E.history(sessions());
  const preferences=()=>records().filter(r=>r.type==='preferences').sort((a,b)=>b.created-a.created)[0]||{};
@@ -289,6 +292,38 @@ window.coach=(()=>{
   }
   start(t('Check meaning','理解练习'),prompts,source);
  }
- return {dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
+ function tool(name,threadId,lang){
+  const zh=lang==='zh-CN';
+  const pick=(en,cn)=>zh?cn:en;
+  if(name==='plan')return {tool:name,text:pick('Open your current plan and choose a duration.','打开今日计划，选择练习时长。')};
+  if(['grammar','exam'].includes(name)){
+   const topics=history().filter(g=>g.errors).map(g=>g.key);
+   const items=grammarTopics.slice().sort((a,b)=>Number(topics.includes(b.key))-Number(topics.includes(a.key))).slice(0,name==='exam'?10:5);
+   return {tool:name,text:(name==='exam'?pick('A1 mini exam','A1 模拟测验'):pick('Grammar','语法专项'))+' · '+items.length,topics:items.map(q=>q.key)};
+  }
+  const session=sessions().find(s=>s.source?.threadId===threadId&&(name!=='resume'||s.phase!=='done'));
+  if(!session)return {text:pick('No matching practice in this chat. Check Today for other sessions.','此对话没有对应练习。其他任务可在今日查看。')};
+  const result={tool:name,session:session.id,text:session.title};
+  if(name==='resume')result.text+=' · '+(session.index+1)+' / '+session.items.length;
+  if(name==='mistakes'){
+   const missed=session.attempts.filter(a=>!a.retry&&E.wrong(a));
+   if(!missed.length)return {text:pick('No graded mistakes in this practice.','这一轮还没有已判定的错题。')};
+   result.text+='\n'+missed.map(a=>a.key+' · '+a.input+' → '+a.answer).join('\n');
+   result.indices=missed.map(a=>a.index);
+  }
+  return result;
+ }
+ function launch(r,source){
+  if(r.tool==='plan'){location.hash='today';showPanel();return}
+  const prior=sessions().find(s=>s.source?.messageId===source.messageId&&s.phase!=='done');
+  if(prior){draw(prior);return}
+  if(r.topics){start(r.text,r.topics.map(k=>grammarTopics.find(q=>q.key===k)).filter(Boolean),source);return}
+  const session=sessions().find(s=>s.id===r.session&&s.source?.threadId===source.threadId);
+  if(!session){shell(t('Session unavailable','原练习不可用'));return}
+  if(r.tool==='resume'){draw(session);return}
+  const items=r.indices?r.indices.map(i=>session.items[i]).filter(Boolean):session.items.filter(q=>!q.retry);
+  start(session.title,items.map(q=>({...E.variant(q),retry:false})),{...source,lesson:session.source.lesson});
+ }
+ return {tool,launch,dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
 })();
 practice.refresh();
