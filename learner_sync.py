@@ -61,6 +61,26 @@ class HistoryChanges(BaseModel):
     changes: dict[str, dict | None]
 
 
+def extends_tutorial(previous, incoming):
+    """Accept an in-flight update only when it preserves the entire saved attempt prefix."""
+    if previous.get("type") != "tutorial" or incoming.get("type") != "tutorial":
+        return False
+    before, after = previous.get("version"), incoming.get("version")
+    if type(before) is not int or type(after) is not int or after <= before:
+        return False
+    if previous.get("phase") == "done" and incoming.get("phase") != "done":
+        return False
+    if any(incoming.get(k) != previous.get(k) for k in ("created","source","title")):
+        return False
+    if previous.get("notedAt",0) != incoming.get("notedAt",0) and "notedAt" in previous:
+        return False
+    for key in ("items","attempts"):
+        old, new = previous.get(key), incoming.get(key)
+        if not isinstance(old,list) or not isinstance(new,list) or new[:len(old)] != old:
+            return False
+    return True
+
+
 @router.post("/history")
 def history(request: Request, data: HistoryChanges):
     """Merge changed entities only. Deletions win over stale offline copies."""
@@ -96,7 +116,8 @@ def history(request: Request, data: HistoryChanges):
                 previous = json.loads(row[1])
                 # A queued answer can arrive after its pending message was uploaded.
                 completed = ("answer", "resultId")
-                if not (key.startswith("message:") and previous.get("run") == item.get("run")
+                progress = key.startswith("result:") and extends_tutorial(previous,item)
+                if not progress and not (key.startswith("message:") and previous.get("run") == item.get("run")
                         and not any(k in previous for k in completed)
                         and any(k in item for k in completed)):
                     continue

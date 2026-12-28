@@ -52,6 +52,25 @@ class SyncTests(unittest.TestCase):
             pin.write_text("other")
             self.assertEqual(send({}).json()["changes"],{})
 
+    def test_pending_tutorial_and_conflicting_device(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
+            client = TestClient(mobile.study,headers={"X-Parleo":"sync"})
+            sign_in(client)
+            def send(item):
+                res = client.post("/learner/history",json={"revision":0,"changes":{"result:q":item}})
+                return res.json()["changes"]["result:q"]
+            draft=dict(id="q",type="tutorial",version=0,items=[{"key":"aller"}],attempts=[],phase="asking")
+            first=dict(draft,version=1,attempts=[{"input":"vas"}],phase="feedback")
+            self.assertEqual(send(draft),draft)
+            self.assertEqual(send(first),first)
+            self.assertEqual(send(dict(first,version=3,attempts=[{"input":"vais"}])),first)
+            self.assertEqual(send(draft),first)
+            done=dict(first,version=2,phase="done")
+            self.assertEqual(send(done),done)
+            self.assertEqual(send(dict(first,version=3)),done)
+            self.assertIsNone(send(None))
+            self.assertIsNone(send(done))
+
     def test_profile_language(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
             client = TestClient(mobile.study,headers={"X-Parleo":"sync"})
