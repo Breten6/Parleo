@@ -20,6 +20,32 @@ const studio=(()=>{
  const title=node('div','','bar');title.append(label(node('h2'),'Settings','设置'),close);
  menu.append(title,...head.querySelectorAll('button'),$('syncLearner'),$('historySync'),$('voiceUsage'));
  head.append(label(toggle,'Settings','设置'));
+ // Keep the loaded version visible until the learner explicitly reloads.
+ const badge=$('buildVersion'),loaded=badge.textContent;
+ let checked=0;
+ async function checkRelease(){
+  if(document.hidden||!navigator.onLine||Date.now()-checked<60000)return;
+  checked=Date.now();
+  try{
+   const response=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(5000)});
+   if(!response.ok)return;
+   const {version}=await response.json();
+   if(!/^v\d+\.\d+\.\d+$/.test(version))return;
+   badge.textContent=loaded;
+   if(version===loaded)return;
+   const reload=node('a',' ↻ '+version);
+   reload.href=location.href;
+   reload.title=t('Reload to update','刷新以更新');
+   reload.onclick=e=>{
+    e.preventDefault();
+    if(confirm(t('Reload for the new version? Save any drafts first.','刷新到新版本？请先保存草稿。')))location.reload();
+   };
+   badge.append(reload);
+  }catch{/* Keep the loaded version when offline. */}
+ }
+ window.addEventListener('focus',checkRelease);
+ document.addEventListener('visibilitychange',checkRelease);
+ window.addEventListener('online',checkRelease);
  const theme=choice([['system',''],['light',''],['dark','']],apply);
  theme.id='theme';
  function apply(value){

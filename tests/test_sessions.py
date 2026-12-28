@@ -25,6 +25,17 @@ class SessionTests(TestCase):
         self.client = TestClient(accounts.protect(FastAPI()), headers={"X-Parleo": "account"})
         self.credentials = {"name": "owner", "password": "test-password"}
 
+    def test_build_matches_before_and_after_sign_in(self):
+        version = self.client.get("/health").json()["version"]
+        self.assertRegex(version, r"^v0\.1(?:\.\d+|-local)$")
+        badge = f'id="buildVersion">{version}</span>'
+        self.assertIn(badge, self.client.get("/").text)
+        self.assertEqual(self.client.post("/account/login", json=self.credentials).status_code, 200)
+        page = self.client.get("/").text
+        self.assertIn(badge, page)
+        self.assertIn(f"/study/chat.js?v={version}", page)
+        self.assertNotIn("__PARLEO_VERSION__", page)
+
     def test_default_lifetime_and_revocation(self):
         client = self.client
         self.assertEqual(client.get("/account/session").status_code, 401)

@@ -2,7 +2,7 @@
 from fastapi import Request
 import chat_images
 import learner_sync
-from accounts import protect
+from accounts import protect, versioned_page
 from tutor import router as tutor_router
 from learner_sync import router as learner_router
 from starlette.concurrency import run_in_threadpool
@@ -12,7 +12,7 @@ from threading import BoundedSemaphore
 
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pronunciation import PronunciationTool
 from reader import router as reader_router
@@ -33,7 +33,7 @@ lookup = PronunciationTool()
 
 @core.get("/")
 def index():
-    return FileResponse(root / "web/index.html")
+    return HTMLResponse(versioned_page("web/index.html"))
 
 
 @core.get("/word")

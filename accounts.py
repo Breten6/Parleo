@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import sqlite3
+import subprocess
 import time
 from contextlib import closing
 from pathlib import Path
@@ -18,6 +19,25 @@ ROOT = Path(__file__).resolve().parent
 TTL = 30 * 86400
 TEMPORARY_TTL = 12 * 3600
 COOKIE = "parleo_session"
+
+
+def release_version():
+    """Count production changes once per process, excluding test and documentation commits."""
+    try:
+        build = subprocess.check_output(
+            ["git", "rev-list", "--first-parent", "--count", "HEAD", "--", ".",
+             ":!*.md", ":!tests/**"], cwd=ROOT, timeout=3, text=True,
+            stderr=subprocess.DEVNULL).strip()
+        return f"v0.1.{int(build)}"
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "v0.1-local"
+
+
+VERSION = release_version()
+
+
+def versioned_page(name):
+    return (ROOT / name).read_text().replace("__PARLEO_VERSION__", VERSION)
 
 
 def digest(password, salt):
@@ -100,7 +120,7 @@ INVITES = "CREATE TABLE IF NOT EXISTS invites(token TEXT PRIMARY KEY, expires IN
 def protect(core):
     app = FastAPI(openapi_url=None)
     diagnostics.install(app)
-    login_page = (ROOT / "login.html").read_text().replace("<html ", "<html data-session-options ", 1)
+    login_page = versioned_page("login.html").replace("<html ", "<html data-session-options ", 1)
 
     @app.middleware("http")
     async def gate(request: Request, call_next):
@@ -132,7 +152,7 @@ def protect(core):
                 return Response(status_code=403)
             if path=="/":
                 language = await run_in_threadpool(learner_sync.language_for,user[1])
-                html = (ROOT/"web/index.html").read_text().replace("<html ",f'<html data-language="{language}" data-profile="{user[1]}" data-name="{user[0]}" ',1)
+                html = versioned_page("web/index.html").replace("<html ",f'<html data-language="{language}" data-profile="{user[1]}" data-name="{user[0]}" ',1)
                 return HTMLResponse(html,headers={"Cache-Control":"no-store","X-Frame-Options":"DENY"})
         response = await call_next(request)
         response.headers["Cache-Control"]="private, no-store"
@@ -140,7 +160,7 @@ def protect(core):
 
     @app.get("/health")
     def health():
-        return {"title":"Parléo Study"}
+        return {"title":"Parléo Study", "version":VERSION}
 
     @app.get("/account/session")
     def session():
