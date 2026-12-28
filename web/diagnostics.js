@@ -32,7 +32,7 @@ const debugTrace=(()=>{
   return {
    intent:allowed(m.type,'read lookup save homework chat article dialogue glossary course bankImport turn'),
    source:allowed(m.readSource||(m.imported?'ocr':m.quote?'quote':m.quoteRef?'quoteRef':'prompt'),
-    'ocr prompt quote quoteRef explicit previous reading missing'),
+    'ocr prompt quote quoteRef explicit previous reading missing list invalid index'),
    language:allowed(m.replyLanguage,'en fr zh-CN'),hasParent:!!m.parent,bookOnly:!!m.only,
    scope:(m.scopes||[]).slice(0,50).map(s=>[s?.unit,s?.number].every(x=>/^\d{1,2}$/.test(x))?'U'+s.unit+'L'+s.number:'?'),
    chars:m.prompt?.length||0,readingChars:m.word?.length||0

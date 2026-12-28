@@ -173,8 +173,29 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
     ?{text:q,source:imported?'ocr':'explicit'}:null;
  }
  if(reject(q)||/怎么翻译成法语|用法语怎么说|翻译成法语|translate .* into french/i.test(q))return null;
+ // Parse before clean() removes the last closing guillemet. Each row is a separate TTS request.
+ const list=(sentences,expected)=>({source:'list',text:sentences.join('\n'),expected});
+ const aloud=/朗读|读一下|读一遍|读出来|念一下|发音|语音|听一下|大声读|读第|^(?:请)?读(?:以下|下面)|\b(?:read|pronounce|play|lis|lisez|prononcez)\b/i.test(q);
+ if(aloud){
+  const raw=prompt.normalize().trim();
+  const groups=[...raw.matchAll(/«([^«»]*)»|“([^“”]*)”|「([^「」]*)」|"([^"]*)"/g)];
+  const header=raw.split(/[«“「"\n：:]/,1)[0];
+  const count=header.match(/(\d+)\s*(?:个)?(?:句|sentences?|phrases?)/i);
+  const expected=count?Number(count[1]):undefined;
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  let sentences=[];
+  if(groups.length>1||groups.length===1&&expected){
+   sentences=groups.map(m=>clean(m.slice(1,5).find(x=>x!==undefined)));
+  }else if(!groups.length&&lines.length>=3&&/朗读|读一下|大声读|以下|下面|read|play|lisez/i.test(lines[0])){
+   sentences=lines.slice(1).map(x=>clean(x.replace(/^\d+\s*[.)、:：]\s*/,'')));
+  }
+  if(sentences.length){
+   if(!sentences.every(valid))return {source:'invalid'};
+   return list(sentences,expected);
+  }
+ }
  const correction=/的(?:啊|呀|呢|啦)[！。？!?.]*$/.test(q);
- const requested=ask(q);
+ const requested=ask(q)||aloud;
  if(!requested&&!correction)return null;
  const text=explicit(q);
  if(valid(text)&&(!correction||requested||history?.messages.some(m=>m.id===parent&&ask(m.prompt))))return {text,source:'explicit'};
@@ -189,6 +210,16 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   if(!m)break;
   const r=results[m.resultId]||m.answer;
   if(r?.drill||r?.lines||m.practicePlan||m.studyTool||m.type==='course'||m.type==='bankImport')return null;
+  if(r?.sentenceList){
+   const sentences=r.text.split('\n');
+   if(!sentences.every(valid))return {source:'invalid'};
+   const index=q.match(/第\s*(\d+)\s*(?:个)?句|(?:sentence|phrase)\s*(\d+)/i);
+   if(index){
+    const text=sentences[Number(index[1]||index[2])-1];
+    return text?{text,source:'reading'}:{source:'index'};
+   }
+   return aloud?list(sentences):null;
+  }
   if(r?.word&&valid(r.word))return {text:r.word,source:'reading'};
   const prior=clean(m.images?.length===1?m.images[0].text:m.prompt);
   const target=ask(prior)||/的[啊呀呢啦]$/.test(prior)?explicit(prior):prior;

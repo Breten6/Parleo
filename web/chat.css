@@ -198,3 +198,11 @@ main:has(>#chat:not([hidden])) header strong{font-size:29px}
 .chatViewer textarea{width:100%;height:18dvh}
 .chatViewer details p{white-space:pre-wrap}
 @media(max-width:660px){#chatComposer.hasImages #ask{min-height:64px}}
+.sentencePlayer{display:grid;min-width:0;gap:5px;margin:8px 0}
+.listCount{color:var(--muted);font-weight:600}
+.sentenceRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.sentenceRow button{min-height:42px;padding:7px 9px;font-size:13px}
+.sentenceRow .sentencePlay{display:flex;text-align:left;align-items:baseline;gap:9px;border-color:transparent;background:transparent;color:var(--ink);font-size:16px;line-height:1.4;font-weight:500;overflow-wrap:anywhere}
+.sentencePlay span:first-child{font:600 12px system-ui;white-space:pre;min-width:26px;color:var(--muted)}
+.sentenceRow .sentencePlay:is(:hover,[aria-current]){background:var(--soft);border-color:var(--edge)}
+.sentenceDetails{grid-column:1/-1;white-space:pre-line;font-size:15px;color:var(--muted);margin:0 8px 6px 44px}

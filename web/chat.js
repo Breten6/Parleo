@@ -144,7 +144,7 @@ function priorGlossary(q,thread,parent){
  for(let i=end;i>=0&&i>end-8;i--){
   const r=db.results[thread.messages[i].resultId];
   if(r?.drill?.length)return r;
-  if(r?.word||r?.lines||r?.type==='homework'||thread.messages[i].quote||thread.messages[i].answer)break;
+  if(r?.word||r?.sentenceList||r?.lines||r?.type==='homework'||thread.messages[i].quote||thread.messages[i].answer)break;
  }
 }
 async function annotateGlossary(r,signal){
@@ -164,6 +164,11 @@ async function annotateGlossary(r,signal){
  const head=t('法语 | 参考音标 | 用法 | 中文','French | Reference IPA | Usage | Chinese');
  return {drill:r.drill,ipa,sources:r.sources,text:[r.text.split('\n')[0],head,...rows].join('\n')};
 }
+function listAnswer(source,text,expected){
+ if(source==='list')return {text,sentenceList:true,expected};
+ if(source==='invalid')return {text:t('请检查每句法语，单句最多 500 个字符。','Check the French text. Each sentence can contain up to 500 characters.')};
+ if(source==='index')return {text:t('上次的列表里没有这一句，请核对序号。','That sentence number is outside the previous list.')};
+}
 async function readPhrase(word,language,signal){
  const [ipa,meaning]=await Promise.allSettled(['ipa','translation'].map(action=>readerAPI.analyze(action,word,signal,language)));
  signal.throwIfAborted();
@@ -177,6 +182,8 @@ async function solve(m,signal,last){
  if(m.only&&(m.quote||m.imported||!['course','bankImport'].includes(type))){
   return {text:t('仅限教材。请指定教材页码或课次，或取消此限制再使用其他工具。','Book only. Specify a page or lesson, or turn off this limit to use other tools.'),sources:[]};
  }
+ const batch=listAnswer(m.readSource,m.word,m.expected);
+ if(batch)return batch;
  if(m.readSource==='missing')return {text:t('请粘贴或选中要朗读的法语原文。','Paste or select the French text to read.','Collez ou sélectionnez le texte à lire.')};
  if(type==='lookup'||type==='read')return readPhrase(m.word,language,signal);
  if(m.studyTool)return coach.tool(m.studyTool,m.threadId,language);
@@ -403,7 +410,7 @@ function submit(retry,chosen,version){
   ['chat','homework','read'].includes(type)&&(images?imageReading:phraseRequest(q,history,db.results,prev?.id,quote,imported));
  if(reading)type=reading.text?'read':'chat';
  const word=retry?.word||reading?.text||extractFrench(q,last);
- if(type==='read'&&word.length>500){warn(t('请选取 500 个字符以内的句子，长文请使用随身读。','Select up to 500 characters or open long passages in Reader.'));return}
+ if(type==='read'&&reading?.source!=='list'&&retry?.readSource!=='list'&&word.length>500){warn(t('请选取 500 个字符以内的句子，长文请使用随身读。','Select up to 500 characters or open long passages in Reader.'));return}
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
   warn(t('请指定一个法语单词。','Which French word?'));return;
  }
@@ -432,7 +439,7 @@ function submit(retry,chosen,version){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
  const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
-  readSource:reading?.source,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
+  readSource:reading?.source,expected:reading?.expected,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
   if(!c){th={id:threadId,started:Date.now(),messages:[]};d.threads.unshift(th)}
@@ -522,7 +529,8 @@ function phraseCard(box,r){
 let activeSpeech;
 function stopSpeech(){
  if(!activeSpeech)return;
- const {controller,audio,play}=activeSpeech;
+ const {controller,audio,play,reset}=activeSpeech;
+ audio.onended=null;reset?.();
  controller.abort();audio.pause();play.disabled=false;
  if(audio.src)URL.revokeObjectURL(audio.src);
  audio.removeAttribute('src');activeSpeech=null;
@@ -534,6 +542,96 @@ modal.addEventListener('close',()=>stopInside(modal));
 window.addEventListener('hashchange',stopSpeech);
 window.addEventListener('pagehide',stopSpeech);
 window.addEventListener('parleo-voice',stopSpeech);
+$('readerMode').addEventListener('change',()=>{
+ stopSpeech();
+ const forvo=$('readerMode').value==='forvo';
+ for(const card of document.querySelectorAll('.sentencePlayer')){
+  card.querySelector('.primary').hidden=forvo;
+  card.querySelector('.listMode').hidden=!forvo;
+ }
+});
+function sentencePlayer(box,r){
+ const sentences=r.text.split('\n'),card=el('div','','sentencePlayer');
+ const human=()=>$('readerMode').value==='forvo';
+ const bar=el('div','','phrasePlayer'),audio=el('audio'),status=el('small');
+ const all=button(t('▶ 全部朗读','▶ Play all'),()=>start(0,true));
+ const stop=button(t('停止','Stop'),stopSpeech);
+ all.className='primary';stop.hidden=true;all.hidden=human();
+ status.setAttribute('role','status');
+ audio.controls=true;audio.preload='none';audio.hidden=true;
+ audio.setAttribute('aria-label',t('逐句朗读','Sentence playback'));
+ const mismatch=r.expected!=null&&sentences.length!==r.expected;
+ const count=mismatch?t('要求朗读 '+r.expected+' 句，已识别 '+sentences.length+' 句。','Requested '+r.expected+' sentences. Received '+sentences.length+'.'):
+  t('共 '+sentences.length+' 句',sentences.length+' sentences');
+ const mode=el('small',t('Forvo · 点选单句搜索真人发音','Forvo · Select a sentence to search for recordings'),'listMode');
+ mode.hidden=!human();
+ const rows=sentences.map((text,i)=>{
+  const row=el('div','','sentenceRow');
+  const play=button('',()=>start(i,false));
+  play.className='sentencePlay';
+  play.setAttribute('aria-label',t('朗读第 '+(i+1)+' 句','Play sentence '+(i+1))+' · '+text);
+  const label=el('span',text);label.lang='fr';
+  play.append(el('span',(i+1)+'  ▶'),label);
+  const details=el('div','','sentenceDetails');details.hidden=true;
+  const analyze=button('IPA',async()=>{
+   details.hidden=!details.hidden;
+   analyze.setAttribute('aria-expanded',String(!details.hidden));
+   if(details.hidden||details.dataset.ready)return;
+   const ctrl=new AbortController();
+   analyze.disabled=true;details.textContent=t('分析中…','Analyzing…');
+   try{
+    const data=await readPhrase(text,locale,ctrl.signal);
+    details.textContent=[data.phonetics?'IPA  /'+data.phonetics+'/':'',data.meaning].filter(Boolean).join('\n')||t('分析暂不可用','Analysis unavailable');
+    if(data.phonetics&&data.meaning)details.dataset.ready='1';
+   }finally{analyze.disabled=false}
+  });
+  analyze.setAttribute('aria-label',t('音标和翻译','IPA and translation')+' · '+(i+1));
+  analyze.setAttribute('aria-expanded','false');
+  row.append(play,analyze,details);card.append(row);
+  return play;
+ });
+ const reset=()=>{
+  rows.forEach(row=>row.removeAttribute('aria-current'));
+  stop.hidden=true;audio.hidden=true;clearText(status);
+ };
+ async function start(index,continuous){
+  stopSpeech();glossaryPlayer.stop();
+  if(human()){
+   if(!continuous)window.open('https://forvo.com/search/'+encodeURIComponent(sentences[index])+'/fr/','_blank','noopener,noreferrer');
+   return;
+  }
+  const controller=new AbortController(),{signal}=controller;
+  activeSpeech={controller,audio,play:all,reset};stop.hidden=false;
+  async function next(i){
+   if(signal.aborted||!card.isConnected||human())return;
+   audio.onended=null;
+   if(audio.src){URL.revokeObjectURL(audio.src);audio.removeAttribute('src')}
+   rows.forEach(row=>row.removeAttribute('aria-current'));
+   rows[i].setAttribute('aria-current','true');
+   const position=(i+1)+' / '+sentences.length+' · ';
+   clearText(status);status.textContent=position+t('正在载入语音…','Loading audio…');
+   try{
+    const res=await voices.speech({text:sentences[i]},status,signal);
+    signal.throwIfAborted();
+    if(!res)return;
+    if(res.headers.get('X-Parleo-Speech')==='limit'){localText(status,'cloudLimit');return}
+    if(!res.ok)throw Error();
+    const blob=await res.blob();signal.throwIfAborted();
+    audio.src=URL.createObjectURL(blob);audio.hidden=false;
+    status.textContent=position+voices.current.replace('-Chirp3-HD-',' · ');
+    audio.onended=()=>{
+     if(signal.aborted)return;
+     if(continuous&&i+1<sentences.length)next(i+1);
+     else{stop.hidden=true;rows[i].removeAttribute('aria-current');status.textContent=t('朗读完成','Finished')}
+    };
+    await audio.play().catch(()=>{if(!signal.aborted)localText(status,'tapAudio')});
+   }catch{if(!signal.aborted)localText(status,voices.cloud?'cloudFail':'speechFail')}
+  }
+  await next(index);
+ }
+ bar.append(all,stop,audio,status);
+ card.append(el('small',count,'listCount'),mode,bar);box.append(card);
+}
 function wordPlayback(box,r){
  const bar=el('div','','phrasePlayer'),audio=el('audio'),status=el('small');
  audio.onplaying=()=>debugTrace.playback('playing');
@@ -585,7 +683,8 @@ function renderResult(r,inside){
  if(cards?.length){
   if(r.type==='bankImport')box.append(formatted(content(r)));
   glossaryPlayer.render(box,{id:r.id,text:describe(r.scopes||[]),drill:cards.map(x=>[x,'',''])});
- }else if(r.word&&r.target)phraseCard(box,r);
+ }else if(r.sentenceList)sentencePlayer(box,r);
+ else if(r.word&&r.target)phraseCard(box,r);
  else if(!r.drill?.length)box.append(formatted(content(r)));
  if(r.drill?.length){
   const showIpa=glossaryPlayer.render(box,r);
@@ -860,7 +959,8 @@ function paintSide(){
  stopInside(sideLog);sideLog.replaceChildren();
  for(const m of sideThread.messages){
   sideLog.append(el('div',m.prompt,'bubble'));
-  if(m.answer.word)phraseCard(sideLog,m.answer);
+  if(m.answer.sentenceList)sentencePlayer(sideLog,m.answer);
+  else if(m.answer.word)phraseCard(sideLog,m.answer);
   else sideLog.append(formatted(m.answer.text));
  }
  sideLog.scrollTop=sideLog.scrollHeight;
@@ -887,10 +987,10 @@ async function sendSide(){
  try{
   const reading=phraseRequest(prompt,th,{},parent,th.quote);
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
-  const answer=reading?.text?await readPhrase(reading.text,language,ctrl.signal):
+  const answer=listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,
-   turns:recentTurns(th,{},parent)},ctrl.signal);
+   turns:recentTurns(th,{},parent)},ctrl.signal));
   if(ctrl.signal.aborted)return;
   const message={id:id(),threadId:th.id,parent,prompt,answer,type:'chat',replyLanguage:language};
   if(!update(d=>{
@@ -1025,7 +1125,11 @@ function draw(){
   row.append(bubble);
   const r=db.results[m.resultId]||m.answer;
   if(r){
-   row.append(renderResult(r,true));
+   // Recover old failed list requests from learner text without rewriting synced history.
+   const previous=m.readSource==='missing'&&m.answer&&!m.only&&!m.imported&&
+    phraseRequest(m.prompt,null,{},null);
+   const display=previous?.source==='list'?listAnswer('list',previous.text,previous.expected):r;
+   row.append(renderResult(display,true));
    const source={threadId:m.threadId,messageId:m.id,origin:'Chat'};
    if(r.tool){
     const btn=button(r.tool==='plan'?t('今日计划','Today'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));

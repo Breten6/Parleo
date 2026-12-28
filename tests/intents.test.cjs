@@ -84,3 +84,24 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  assert.equal(phraseRequest('翻译 Bonjour madame.',{messages:[]},{},null)?.text,'Bonjour madame.');
  assert.equal(teachingStyle('就最简单的«我喜欢阅读»',{}).style,'brief');
 }
+
+{
+ const {phraseRequest:parse}=require('../web/intents');
+ const sample="大声朗读以下8个句子« Moi, je m'appelle Marie » « Toi, tu t'appelles Hélène » « Nous sommes chinois, et vous? » « Il va au cinéma, et elle? » « Pascal aime la musique, et toi? » « Nous sommes avec eux. » « Ils vont chez elle. »";
+ const old={messages:[{id:'a',prompt:'Bonjour',answer:{word:'Bonjour'}}]};
+ const list=parse(sample,old,{},'a');
+ assert.equal(list.source,'list');assert.equal(list.expected,8);
+ assert.equal(list.text.split('\n').length,7);
+ assert.equal(list.text.split('\n')[2],'Nous sommes chinois, et vous?');
+ const history={messages:[{id:'b',prompt:sample,answer:{text:list.text,sentenceList:true}}]};
+ assert.equal(parse('再读一遍',history,{},'b').text,list.text);
+ assert.equal(parse('朗读第3句',history,{},'b').text,'Nous sommes chinois, et vous?');
+ assert.equal(parse('朗读第8句',history,{},'b').source,'index');
+ for(const q of ['朗读「Bonjour」“Merci”','Read aloud "Bonjour" «Merci»','大声读以下两句\n1. Bonjour\n2. Merci']){
+  assert.equal(parse(q,null,{}).text,'Bonjour\nMerci',q);
+ }
+ assert.equal(parse('不要朗读«Bonjour» «Salut»',null,{}),null);
+ assert.equal(parse('朗读«Bonjour» «中文»',old,{},'a').source,'invalid');
+ const long='Bonjour '.repeat(42).trim();
+ assert.equal(parse('朗读«'+long+'»«'+long+'»',null,{}).text.length,2*long.length+1);
+}
