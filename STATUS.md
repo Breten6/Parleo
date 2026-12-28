@@ -1,5 +1,12 @@
 # Parléo development status
 
+## Candidate · Reviewed screenshot answers
+
+- Added WebP for Chat, scoped workbook image matching, key links, reading versus key distinctions, aligned corrections and optional bilingual notes. Long matched answers open at the heading. Unreviewed image help is labelled.
+- Reviewed matching currently covers workbook pp. 7 and 9, with enriched private notes for exercises 1 and 2 on each. The local notes, PDFs, screenshots and OCR are excluded from Git.
+- Tests passed with python -m unittest discover -s tests -p 'test_*.py' (137), 13 non-browser Node suites and 16 existing isolated browser suites including language.test.cjs. Used a disposable account server and the private edition for lesson-evidence.browser.cjs and workbook-screenshot.browser.cjs. The latter uses PARLEO_SHOTS pointing to private renders page12.webp and page10.png, 1700 px high, plus QA_PORT. Verified thumbnail, original, history, EN/ZH and widths 320, 390 and 1280. The tested renders are not photographs taken on a phone.
+- Next, add reviewed exercise pairs for more pages. Never promote a model draft to a verified answer.
+
 ## Candidate · Scoped lesson evidence
 
 - Added progress-aware Chat and Side Chat retrieval, bounded semantic ranking, exact citation checks and a guard against unsupported attribution or exclusivity. Kept workbook and glossary tools separate.

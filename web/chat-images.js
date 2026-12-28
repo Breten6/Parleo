@@ -7,7 +7,7 @@ function chatImages({t,el,warn,send}){
  const path=id=>'/chat/images/'+id;
  const valid=id=>/^[a-f0-9]{32}$/.test(id);
  let items=[],serial=Promise.resolve(),queued=false;
- picker.type='file';picker.multiple=true;picker.hidden=true;picker.accept='image/png,image/jpeg';picker.id='chatFiles';
+ picker.type='file';picker.multiple=true;picker.hidden=true;picker.accept='image/png,image/jpeg,image/webp';picker.id='chatFiles';
  const attach=button('',()=>picker.click());attach.id='attachChat';
  attach.innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 3 5-6 5 6"/></svg>';
  tray.id='chatImages';tray.hidden=true;tray.setAttribute('aria-live','polite');
@@ -45,7 +45,7 @@ function chatImages({t,el,warn,send}){
   b.append(pic);return b;
  }
  function paint(){
-  attach.title=t('添加截图（PNG 或 JPEG）','Attach screenshots (PNG or JPEG)');
+  attach.title=t('添加截图（PNG、JPEG 或 WebP）','Attach screenshots (PNG, JPEG or WebP)');
   attach.setAttribute('aria-label',attach.title);
   attach.disabled=items.length>=4||queued;
   input.readOnly=queued;
@@ -96,7 +96,7 @@ function chatImages({t,el,warn,send}){
     if(!items.includes(item))return;
     queued=false;item.error=true;
     warn(e.message==='507'?t('截图空间已满，请先清理旧截图。','Screenshot storage full. Remove old images first.'):
-     t('未能读取图片，请检查网络或更换清晰的 PNG / JPEG 后重试。','Could not read image. Check the connection or retry with a clear PNG or JPEG.'));
+     t('未能读取图片，请检查网络或更换清晰的 PNG / JPEG / WebP 后重试。','Could not read image. Check the connection or retry with a clear PNG, JPEG or WebP.'));
    }finally{clearTimeout(timer);paint()}
    if(queued&&items.length&&items.every(x=>x.id)){
     queued=false;paint();send();
@@ -107,8 +107,8 @@ function chatImages({t,el,warn,send}){
   if(queued)return;
   for(const file of files){
    if(items.length>=4){warn(t('每条消息最多 4 张截图。','Attach up to four images per message.'));break}
-   if(!['image/png','image/jpeg'].includes(file.type)||file.size>12*1024*1024){
-    warn(t('请选择不超过 12 MB 的 PNG 或 JPEG。','Choose a PNG or JPEG up to 12 MB.'));continue;
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024){
+    warn(t('请选择不超过 12 MB 的 PNG、JPEG 或 WebP。','Choose a PNG, JPEG or WebP up to 12 MB.'));continue;
    }
    const item={file,url:URL.createObjectURL(file)};
    items.push(item);process(item);

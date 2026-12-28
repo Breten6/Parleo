@@ -140,3 +140,9 @@ See [evaluation](docs/evaluation.md) for integration prerequisites, [architectur
 ## Local course references
 
 With the private volume catalog installed, the Textbook panel can also use private/references/index.json, numbered MP4 files, student.pdf, workbook.pdf and answers.pdf. Each array entry has a numeric id, unit, lesson, duration in seconds under seconds, and a display title. A zero lesson denotes unit extras. The imported edition uses its own PDF start pages. Page links depend on PDF viewer support for page fragments. The earlier eight-page offset applies only to the original catalog edition. Keep these files on the local device. Run node tests/references.browser.cjs with the matching private edition installed.
+
+### Asking about a lesson or screenshot
+
+Select a course range in Chat, or start a fresh thread to use learning progress. Ask for a phrase, select text for a follow-up or name a lesson. Open a source link to inspect the original. Choosing no textbook disables automatic lookup. A missing passage is not proof that no alternative wording exists.
+
+For a worksheet, attach one PNG, JPEG or WebP image (up to 12 MB) and press Send. Leave the question empty for automatic help. The original stays behind the message thumbnail. Recognized reviewed exercises include answer-key links. Only some exercises have bilingual notes. Other images receive local model help marked as unchecked. See docs/architecture.md for local-only indexing and limitations.

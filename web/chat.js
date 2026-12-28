@@ -197,6 +197,23 @@ async function consult(plan,prompt,language,signal){
  if(result?.bookLesson)result.scope=scopeOf(catalog.find(x=>x.unit+':'+x.number===result.bookLesson));
  return result;
 }
+async function matchCapture(m,context,language,signal,thread){
+ const q=m.prompt;
+ // Preserve explicit translation, discussion, and correction requests.
+ if(m.quote||m.images.length!==1||thread?.selection?.length===0||freeTopic(q)||
+    q&&!/^(?:请|帮我|完成|解答|讲解|解题|做|第|题|练习册|练习|这|张|图|片|页|截图|作业|答案|给我|并|和|、|[一二三四五六七八九十\d，。,.\s]|p|solve|please|explain|these|this|exercises?|and|worksheet|homework)+$/i.test(q))return null;
+ const lessons=thread?.selection?selectedLessons(thread).map(x=>x.unit+':'+x.number):null;
+ const page=await api('/tutor/workbook-match',{text:context,lessons},signal);
+ if(!page||locator(q)&&locator(q).page!==page[locator(q).pdf?'pdf':'printed'])return null;
+ if(page.unreviewed)return page;
+ const requested=exerciseNumbers(q);
+ if(requested.some(n=>!page.exercises[n]))return null;
+ const query='Workbook P'+page.printed+' '+q+' answers';
+ const result=teachWorkbook(query,page,language,q,null,false);
+ result.scope=scopeOf(catalog.find(x=>x.unit+':'+x.number===page.lesson));
+ result.capture=true;
+ return result;
+}
 async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
@@ -230,9 +247,12 @@ async function solve(m,signal,last){
   if(!m.quote&&/\bhabiter\b/i.test(context)&&/\bhabiter\b/i.test(q)&&/变位|conjugat/i.test(q)&&
       !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q))
    return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true};
-  return api('/tutor/reply',{kind:'screenshot',automatic:!q&&!m.quote&&m.images.length===1,language,level:style.level,
+  const matched=await matchCapture(m,context,language,signal,thread);
+  if(matched&&!matched.unreviewed)return matched;
+  const analysis=await api('/tutor/reply',{kind:'screenshot',automatic:!q&&!m.quote&&m.images.length===1,language,level:style.level,
    prompt:q||t('请完成图中的练习，按题号给出答案并用中文简要解释原因。如果没有练习，翻译并讲解重点。','Solve the exercises with short explanations, or translate and explain the main points.'),
    context:(m.quote?'Quote: '+m.quote.slice(0,1500)+'\n\n':'')+context},signal);
+  return {...analysis,captureDraft:true,sources:matched?[matched]:[]};
  }
  const reference=await consult(m.reference,q,language,signal);
  if(reference?.text)return reference;
@@ -808,6 +828,8 @@ function renderResult(r,inside){
  const box=el('div','','answer');
  box.append(el('small',[name(r.type),r.scopes?.length>1?describe(r.scopes):label(r.scope),r.original?t('原创练习','Original practice'):''].filter(Boolean).join(' · ')));
  if(r.metrics&&r.size)box.append(el('small',({short:'20–45',long:'60–100',extended:'1000–1200'})[r.size]+' · '+Math.round(100*r.metrics.coverage||0)+'% '+t('已掌握词覆盖','known coverage')));
+ if(r.captureDraft)box.append(el('small',(r.sources?.length?t('可能匹配练习册 · ','Possible workbook match · '):'')+t('截图讲解 · 未核对答案册','Screenshot help · Not checked against the answer key')));
+ if(r.capture)box.append(el('strong',t('匹配练习册第 '+r.task.page+' 页 · 第 '+r.task.numbers.join('、')+' 题','Workbook p. '+r.task.page+' · Exercises '+r.task.numbers.join(', ')),'matchedPage'));
  if(r.metrics)box.append(el('div',r.metrics.total+' '+t('词','words')+' · '+(r.strict?t('严格','Strict'):t('自由','Free'))+
   (r.status==='needs_revision'?t(' · 未达标',' · Constraints unmet'):'')));
  const legacyImport=r.type==='bankImport'&&r.scopes?.length&&!r.cardTerms;
@@ -856,7 +878,7 @@ function renderResult(r,inside){
   box.append(button(t('开始背诵','Practice'),()=>show(0)));
  }
  if(r.solutions){
-  const answers=el('details');answers.className='workbookKey';answers.open=!!r.reveal;
+  const answers=el('details');answers.className='workbookKey'+(r.guide?' workbookGuide':'');answers.open=!!r.reveal;
   const page=r.keyPages?.map(pair=>pair[1]).join(' / ')||r.sources[0].answerPrinted;
   answers.append(el('summary',t('参考答案与讲解','Answers and explanations')+(page?' · '+t('答案册第 '+page+' 页','Answer key p. '+page):'')),formatted(r.solutions));
   for(const [pdf,printed] of r.keyPages||[]){
@@ -889,7 +911,7 @@ function renderResult(r,inside){
   }
  }
  if(content(r))bar.append(...quoteActions(content(r)));
- bar.append(button(t('复制','Copy'),()=>navigator.clipboard.writeText(content(r))));
+ bar.append(button(t('复制','Copy'),()=>navigator.clipboard.writeText(r.solutions&&box.querySelector('.workbookKey')?.open?r.solutions:content(r))));
  if(inside&&r.original)bar.append(button(t('重新生成','Regenerate'),()=>{
   if(job)return;
   $('ask').value=r.prompt;
@@ -1269,6 +1291,8 @@ function draw(){
  savePosition();
  if(shownThread!==c?.id){shownThread=c?.id;visibleTurns=positions.get(shownThread)?.count||50}
  const tail=c?.messages.at(-1);
+ const incoming=shownThread&&tail&&renderedTail===tail.id&&thread.lastElementChild?.id==='msg-'+tail.id&&
+  !thread.lastElementChild.querySelector('.answer')&&positions.get(shownThread)?.atEnd;
  if(positions.get(shownThread)&&!positions.get(shownThread).atEnd&&renderedTail!==tail?.id&&c.messages.length>visibleTurns)visibleTurns++;
  renderedTail=tail?.id;
  jump.textContent=t('↓ 最新消息','↓ Latest reply');
@@ -1319,7 +1343,8 @@ function draw(){
     if(m.type==='chat'&&!plan&&m===c.messages.at(-1))row.append(button(t('重新生成','Regenerate'),()=>{if(edit())submit()}));
    }
   }
-  else if(job&&m===c.messages.at(-1))row.append(el('p','Qwen … '+(m.draft?.metrics.total||'')));
+  else if(job&&m===c.messages.at(-1))row.append(el('p',m.images||m.reference?
+   t('正在核对资料…','Checking sources…'):'Qwen … '+(m.draft?.metrics.total||'')));
   else row.append(button((m.draft?t('草稿 · 继续','Draft · Resume'):t('重试','Retry')),()=>submit(m)));
   thread.append(row);
  }
@@ -1332,6 +1357,14 @@ function draw(){
  Object.values(histories).forEach(f=>f());
  glossaryPlayer.afterDraw();
  restorePosition();
+ // Start a newly arrived, long solution at its heading, never at its final word.
+ if(incoming){
+  const guide=thread.lastElementChild?.querySelector('.matchedPage');
+  if(guide&&guide.getBoundingClientRect().top<thread.getBoundingClientRect().top){
+   thread.scrollTop+=guide.getBoundingClientRect().top-thread.getBoundingClientRect().top-8;
+   savePosition();
+  }
+ }
 }
 $('fresh').onclick=()=>openThread(null);
 $('drawer').onclick=()=>{

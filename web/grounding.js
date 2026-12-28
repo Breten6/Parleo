@@ -167,6 +167,60 @@ function workbookReply(query,page,language){
  return {text:sections.join('\n\n'),solutions:solutions.join('\n\n'),reveal:!/不要.{0,5}答案|不看答案|先不.{0,4}答案|只[给看]题|without answers|no answers|hide answers|sans (?:les )?réponses/i.test(query)&&/答案|解答|完成|核对|answers?|solutions?|corrigé/i.test(query),
   keyPages:[...keyPages],sources:[{...source,text:sections.join('\n\n')}]};
 }
+// Compare aligned tokens only. Insertions and changes of meaning are not accent fixes.
+function workbookChanges(row){
+ const tokens=s=>s.normalize('NFC').match(/\p{L}+|\d+/gu)||[];
+ const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+ const before=tokens(row.question),after=tokens(row.answer);
+ if(!after.length||after.length>before.length)return [];
+ const original=before.slice(-after.length);
+ const starts=new Set([0]);
+ let count=0;
+ for(const sentence of row.answer.split(/[.!?]+/)){
+  count+=tokens(sentence).length;
+  starts.add(count);
+ }
+ if(after.some((v,i)=>fold(v)!==fold(original[i])))return [];
+ return after.flatMap((v,i)=>original[i]!==v&&
+  (!starts.has(i)||original[i].toLowerCase()!==v.toLowerCase()||row.study?.changes?.[v])?
+  [[original[i],v,row.study?.changes?.[v]]]:[]);
+}
+function workbookGuide(row,title,language){
+ const zh=language==='zh-CN',choose=(a,b)=>zh?a:b,note=row.study;
+ const lines=['**'+title+' · '+(zh?row.zh:row.en)+'**'];
+ const answers=row.answer.split('\n');
+ if(note?.labels?.length===answers.length){
+  lines.push(choose('根据原文 | 中文','From the passage | Meaning'));
+  answers.forEach((line,i)=>{
+   const override=note.reading?.[String(i+1)];
+   lines.push((override?.[0]||line.replace(/^\d+\. /,''))+' | '+note.labels[i][zh?0:1]);
+  });
+  for(const pair of Object.values(note.reading||{}))
+   lines.push('**'+choose('答案册另列','Answer key')+'** · '+pair[1]);
+ }else lines.push(row.answer);
+ if(note?.[zh?'zh':'en'])lines.push('**'+choose('中文翻译','Translation')+'**',note[zh?'zh':'en']);
+ if(zh?row.hintZh:row.hintEn)lines.push(zh?row.hintZh:row.hintEn);
+ const changes=workbookChanges(row);
+ if(changes.length){
+  lines.push('**'+choose('需要修改的单词','Word corrections')+'**',choose('原文 | 正确写法 | 中文','Original | Correction | Meaning'));
+  for(const [before,after,gloss] of changes)
+   lines.push([before,after,gloss?.[zh?0:1]||'—'].join(' | '));
+ }
+ if(note?.tipZh)lines.push(note[zh?'tipZh':'tipEn']);
+ return lines.join('\n');
+}
+function addWorkbookGuide(reply,page,numbers,language){
+ const rows=numbers.map(k=>page.exercises[k]);
+ if(!rows.every(Boolean)||!rows.some(r=>r.study||workbookChanges(r).length))return;
+ const zh=language==='zh-CN';
+ const parts=rows.map((r,i)=>workbookGuide(r,zh?'第 '+numbers[i]+' 题':'Exercise '+numbers[i],language));
+ const vocab=rows.flatMap(r=>r.study?.vocabulary||[]);
+ if(vocab.length)parts.push((zh?'**重点词汇**\n法语 | 中文 | 英文':'**Key vocabulary**\nFrench | English')+'\n'+
+  vocab.map(v=>(zh?v:[v[0],v[2]]).join(' | ')).join('\n'));
+ reply.solutions=parts.join('\n\n');
+ reply.guide=true;
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{workbookChanges,addWorkbookGuide});
 function teachWorkbook(query,page,language,prompt,pinned,only){
  const reply=workbookReply(query,page,language);
  if(!reply.solutions)return reply;
@@ -181,6 +235,8 @@ function teachWorkbook(query,page,language,prompt,pinned,only){
  const zh=language==='zh-CN',fr=language==='fr';
  const label=(cn,en,fn)=>zh?cn:fr?fn:en;
  reply.task={tool:'workbook',page:page.printed,pdf:page.pdf,numbers,depth,index};
+ if(!only&&!depth&&!index&&!fr&&!/只要答案|只给答案|just the answer|answers only/i.test(query))
+  addWorkbookGuide(reply,page,numbers,language);
  if(numbers.length!==1)return reply;
  const row=page.exercises[numbers[0]];
  if(!row)return reply;

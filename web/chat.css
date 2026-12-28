@@ -254,3 +254,11 @@ dialog.voiceLab{width:min(32rem,calc(100vw - 20px));max-height:90dvh;padding:cla
 .voiceLab .voiceNav strong{font:700 21px/1.35 system-ui;letter-spacing:normal}
 .voiceLab .soundIssue strong{font:650 17px/1.45 system-ui;letter-spacing:normal}
 .voiceLab .soundIssue button{margin-top:6px}
+.matchedPage{display:block;margin:.2rem 0 .6rem;color:inherit}
+.workbookGuide .bodyText table{min-width:0;table-layout:fixed;margin:.45rem 0 1rem;font-size:.94em}
+.workbookGuide .bodyText td{padding:.42em .5em;vertical-align:top;overflow-wrap:anywhere}
+.workbookGuide .bodyText tr:first-child{font-weight:700;background:color-mix(in srgb,currentColor 9%,transparent)}
+.workbookGuide .bodyText tr:nth-child(even){background:color-mix(in srgb,currentColor 4%,transparent)}
+.workbookGuide .bodyText>div>strong{margin-top:1rem}
+.answer .matchedPage,.workbookGuide .bodyText strong{font:650 1.04rem/1.5 system-ui,sans-serif;letter-spacing:normal}
+.answer .matchedPage{font-size:.95rem}

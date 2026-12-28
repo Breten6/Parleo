@@ -68,3 +68,9 @@ For the verified local edition, keep the first Vision pass under private/p0/stud
     PYTHONPATH=. .venv/bin/python tests/local_lesson_eval.py
 
 The builder retains contiguous normalized spans present in both readings. The API validates the PDF digest, page digest and span membership before use. The selector can return an integer only. A matching line is evidence of wording, not proof that a semantic match is correct. OCR passes use the same engine and may agree on mistakes. Rewrites are labelled and book-only mode returns the original. Explicit unsupported requests get a verification limit and a page link where possible. No inference of mastery is involved.
+
+### Screenshot answers
+
+One screenshot with no caption or a simple solve request is eligible for reviewed matching. Vision decodes the original under the existing image limits. The private workbook matcher compares word trigrams and distinct words with reviewed questions within any explicit selection. Neither a file name nor a page number authorizes an answer. Strong ambiguous candidates are discarded. When there is a match, the client reuses the ordinary exercise renderer, key links, history and follow-up task. The matched exercise numbers are visible. A likely page without reviewed answers can supply a navigation link only. Other screenshots still use the local tutor and carry a notice that the answer key was not checked.
+
+Optional annotations live outside source control in private/workbook-notes.json. Each PDF-page and exercise key contains a signature of the exact reviewed question and answer plus a study object with translations, vocabulary, form labels and reading/key distinctions. Changed sources invalidate those notes. Accent corrections require aligned, accent-insensitive token sequences. A table cannot be reconstructed from an arbitrary rewrite. Review coverage is partial and automatic recognition cannot verify handwriting or diagram content.

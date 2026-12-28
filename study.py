@@ -90,12 +90,14 @@ async def slide_ocr(request: Request):
     return {"lines": await run_in_threadpool(recognize, await image_bytes(request))}
 
 
-async def image_bytes(request):
+async def image_bytes(request, *, chat=False):
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > OCR_LIMIT:
             raise HTTPException(413, "每张图片最多 12 MB")
         data.extend(chunk)
+    if chat and chat_images.is_webp(data):
+        return bytes(data)
     if not data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
         raise HTTPException(415, "请选择 PNG 或 JPEG 截图")
     return bytes(data)
@@ -104,7 +106,7 @@ async def image_bytes(request):
 @core.post("/chat/images")
 async def chat_upload(request: Request):
     profile = chat_images.account(request)
-    data = await image_bytes(request)
+    data = await image_bytes(request, chat=True)
     lines = await run_in_threadpool(recognize, data, chat=True)
     key = await run_in_threadpool(chat_images.stage, learner_sync.database, profile, data)
     return {"id": key, "lines": lines}

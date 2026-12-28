@@ -24,6 +24,12 @@ def account(request: Request):
     return profile
 
 
+def is_webp(data):
+    return (data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+            and data[12:16] in (b"VP8 ", b"VP8L", b"VP8X")
+            and int.from_bytes(data[4:8], "little") + 8 == len(data))
+
+
 def preview(data):
     # Vision has already checked dimensions and decoded the input.
     with TemporaryDirectory() as folder:
@@ -70,7 +76,7 @@ def access(database, request, key, thumbnail=False):
                          (profile,key,int(time.time()))).fetchone()
     if not row:
         raise HTTPException(404)
-    return Response(row[0], media_type="image/png" if row[0].startswith(b"\x89PNG") else "image/jpeg",
+    return Response(row[0], media_type="image/webp" if is_webp(row[0]) else "image/png" if row[0].startswith(b"\x89PNG") else "image/jpeg",
                     headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",
                              "Cross-Origin-Resource-Policy":"same-origin","Content-Security-Policy":"default-src 'none'"})
 

@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {workbookChanges,teachWorkbook}=require('../web/grounding.js');
+const one={question:'Corrigez.\nbonjour je vais a lyon je suis fatigue',answer:'Bonjour ! Je vais à Lyon. Je suis fatigué.',zh:'改写',en:'Rewrite',hintZh:'说明'};
+const page={printed:4,pdf:7,answerPdf:1,answerPrinted:100,exercises:{'1':one}};
+assert.deepEqual(workbookChanges(one).map(x=>x[1]),['à','Lyon','fatigué']);
+assert.deepEqual(workbookChanges({...one,answer:'Il est fatigué.'}),[]);
+const answer=only=>teachWorkbook('Workbook P4 exercise 1 answers',page,'zh-CN','',null,only);
+assert.match(answer(false).solutions,/fatigue \| fatigué/);
+assert.doesNotMatch(answer(true).solutions,/需要修改|说明/);
+assert.equal(teachWorkbook('Workbook P4 exercise 1 no answers',page,'en','',null,false).reveal,false);
+console.log('PASS source alignment, strict scope and answer visibility');
