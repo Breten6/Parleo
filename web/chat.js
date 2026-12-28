@@ -206,6 +206,28 @@ async function solve(m,signal,last){
   if(!terms.length||rows.length!==m.scopes.length)throw Error('missing');
   return {terms,text:describe(rows)+'\n'+rows.map(x=>label(x)+' · '+x.terms.length).join('\n')};
  }
+ if(type==='course'&&rows.length&&!locator(q)&&/语法|grammar/i.test(q)&&/总结|整理|列出|summary|summari[sz]e|list/i.test(q)){
+  const sources=[],sections=[];
+  const rules=[
+   /^La conjugaison\b/i,/^L['’]article (in)?défini\b/i,
+   /^L['’]adjectif possessif\b/i,/^L['’]interrogatif quel\b/i
+  ];
+  for(const row of rows.slice(0,8)){
+   const pages=await api('/tutor/passages/'+row.unit+'/'+row.number,undefined,signal);
+   const found=[];
+   for(const p of pages.filter(p=>p.source==='student')){
+    const lines=p.text.split('\n').map(s=>s.trim()),start=lines.findIndex(s=>/^GRAMMAIRE\b/i.test(s));
+    if(start<0)continue;
+    const headings=lines.slice(start+1).filter(s=>s.length<70&&rules.some((pattern)=>pattern.test(s)));
+    if(!headings.length)continue;
+    found.push(sourceName(p)+' · '+headings.join(' / '));
+    sources.push({...p,text:headings.join('\n')});
+   }
+   sections.push(label(row)+'\n'+(found.join('\n')||t('未识别到可靠的语法标题。','No recognized grammar headings.')));
+  }
+  if(rows.length>8)sections.push(t('仅检索前 8 课。请缩小范围。','Only the first 8 lessons were checked. Narrow your selection.'));
+  return {text:t('识别出的教材语法标题，可能有遗漏。','Recognized book headings. Some topics may be missing.')+'\n\n'+sections.join('\n\n'),sources};
+ }
  if(type==='course'&&rows.length&&!locator(q)&&!followup&&
     (rows.length>1||/单词表|词表|词汇表|word list|vocabulary list/i.test(q))){
   if(/词表|单词表|词汇表|word list|vocabulary list/i.test(q)||m.only)return {text:material,cardTerms:terms,sources:[]};
@@ -310,6 +332,7 @@ function submit(retry,chosen,version){
  const last=history?.messages.includes(prev)&&(db.results[prev?.resultId]||prev?.answer);
  const followup=!imported&&!c?.role&&!independent&&columnFollowup(q,history,db.results,prev?.id);
  let type=retry?.type||(followup?'course':intent(q,last,c?.role,imported));
+ if(!retry&&!imported&&!quote&&!c?.role&&!independent&&/语法|grammar/i.test(q)&&/总结|整理|列出|summary|summari[sz]e|list/i.test(q)&&/课|单元|lesson|unit/i.test(q))type='course';
  if(!retry&&type==='course'&&!followup&&!locator(q)&&!$('only').checked&&
     !/教材|课|页|练习册|lesson|book|unit|page/i.test(q))type='chat';
  const glossary=!retry&&!imported&&!c?.role&&!independent&&priorGlossary(q,history,prev?.id);
@@ -355,6 +378,10 @@ function submit(retry,chosen,version){
  if(plan||studyTool)type='chat';
  const generation=['article','dialogue'].includes(type);
  const mistakes=generation&&!retry&&/写错|错词|mistakes/i.test(q)?window.practice.pool().errors.slice(0,12):null;
+ const priorWords=generation&&!retry&&/这些词|刚才的词|these words/i.test(q)&&last?.drill?.map(row=>row[0]);
+ if(priorWords?.length&&priorWords.join(', ').length>500){
+  warn(t('请先选取较短的词表。','Choose a shorter word list first.'));return;
+ }
  if(mistakes&&!mistakes.length){warn(t('暂无错词，请先完成一次练习。','No mistakes recorded. Complete a practice session first.'));return}
  const word=retry?.word||extractFrench(q,last);
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
@@ -385,7 +412,7 @@ function submit(retry,chosen,version){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
  const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
-  word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
+  word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
   if(!c){th={id:threadId,started:Date.now(),messages:[]};d.threads.unshift(th)}

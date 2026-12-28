@@ -31,6 +31,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#fresh');assert.doesNotMatch(await send('继续上一轮练习'),/aller/);
   await send('模拟考试');await p.click('.tutorTool');assert.match(await p.innerText('#recallSession'),/1 \/ 10/);
   await p.click('#endPractice');await p.setViewportSize({width:1280,height:810});await shot('toolsDesktop');
+  await p.evaluate(()=>{bank.add(['âge'],'studied');bank.add(['pas'],'revise')});
+  assert.match(await send('只使用我目前学过的词汇出题'),/1 题/);
   const calls=[];await p.route('**/tutor/reply',r=>{calls.push(r.request().postDataJSON());return r.fulfill({json:{text:'Quel âge as-tu ?'}})});
   await send('请用苏格拉底式教学引导我');
   await send('je suis 28 ans');

@@ -306,3 +306,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - History accepts forward tutorial updates with a matching saved prefix during overlapping requests. Conflicting earlier answers and stale writes after deletion were rejected in temporary SQLite tests. Accounts, continuity and history sync passed in Chrome.
 
 - Book-only requests now exclude outside tutoring and generated practice. Chrome passed focus, recovery, chat and real unavailable-page checks. Node evaluated 99 synthetic teaching decisions with zero model calls.
+
+- Added lesson grammar heading retrieval, restricted studied-word quizzes and a Today listening action for missed words. Focus, studytools, transfer, matrix, practice, continuity, selection and recovery passed. Latest short local story matched 21 of 45 tokens in range, target 1 of 1, and retained seven distinct outside forms.

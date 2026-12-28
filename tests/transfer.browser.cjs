@@ -46,6 +46,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#meaningQuiz');await p.waitForSelector('dialog[open] h3');
   await p.locator('dialog[open] .tools button').first().click();
   await p.keyboard.press('Escape');await p.setViewportSize({width:1280,height:840});await shot('transferDesktop');
+  await go('today');await p.click('#listenMistakes');await p.waitForSelector('#storyFocus');
+  assert.equal(await p.inputValue('#storyFocus'),current.match(/\p{L}+(?:[’'-]\p{L}+)*/u)[0].toLowerCase().replaceAll('’',"'"));
   assert.deepEqual(errors,[]);
   console.log('PASS transfer');
  }finally{await browser.close()}

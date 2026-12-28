@@ -187,6 +187,12 @@ window.coach=(()=>{
   plan.append(actions,details);
   for(const session of unfinished.slice(0,3))b(plan,t('Resume · ','继续 · ')+session.title+' '+(session.index+1)+' / '+session.items.length,()=>draw(session),'resume-'+session.id);
   const more=grid();
+  const difficult=practice.pool().errors.slice(0,8);
+  if(difficult.length)b(more,t('Listen to mistakes','错词听力'),()=>{
+   $('storyFocus').value=difficult.join(', ');
+   $('storyTopic').value=t('A short A1 scene using the words I missed','用我答错的词写一个简短 A1 场景');
+   location.hash='listen';showPanel();$('storyTopic').focus();
+  },'listenMistakes');
   b(more,t('Learning memory','学习记忆'),memory,'openMemory');
   b(more,t('Grammar','语法'),grammar,'openGrammar');
   plan.append(more);lead.append(plan);

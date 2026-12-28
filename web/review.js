@@ -48,6 +48,11 @@ else (()=>{
  };
  function pool(){
   const {cards,errors,week}=plan(records());
+  const attempts=window.coach?.history()||[];
+  for(const entry of attempts){
+   if(!['listening','spelling','meaning'].includes(entry.skill)||!entry.errors||entry.streak||entry.key.length>60)continue;
+   if(!errors.includes(entry.key))errors.push(entry.key);
+  }
   const list=bank.snapshot(),now=calendar(Date.now());
   const due=list.filter(([w,s])=>cards.has(w)?cards.get(w).due<=now:s!=='master')
    .sort(([a],[b])=>(cards.get(a)?.due||Infinity)-(cards.get(b)?.due||Infinity)).map(([w])=>w);
@@ -231,6 +236,10 @@ else (()=>{
   tile(t('Lesson','教材'),courseInfo+count,()=>location.hash='textbook');
   tile(t('Listening','听力'),lesson?.title||read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
   tile(t('Mistakes','易错词'),errors.slice(0,5).join(' · ')||t('No mistakes recorded','暂无错题'),()=>start(errors,'write'));
+  const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-6);
+  for(const session of window.coach?.sessions()||[]){
+   for(const a of session.attempts)if(!a.retry&&a.at>=cutoff&&(tutorEngine.wrong(a)||a.grade==='correct'))week.push(a.hint?'hint':a.grade);
+  }
   const weekText=week.length?week.filter(x=>x==='correct').length+' / '+week.length:t('No attempts yet','暂无记录');
   home.append(node('p',t('Last 7 days · Correct first attempts · ','近七天 · 首次答对 · ')+weekText));
   if(favorites.length){
@@ -248,6 +257,10 @@ else (()=>{
   const verb=q.toLowerCase().match(/(?:^|[^a-zéê])(aller|être|avoir|faire|parler)(?![a-z])/u)?.[1];
   if(verb&&/变位|conjugat/i.test(q)&&/考我|练习|测试|quiz|test me/i.test(q))
    return {mode:'verb',items:[verb],count:6,source:verb};
+  if(/只(?:用|使用).{0,8}学过的?(?:单词|词汇).{0,3}出题|quiz me only on (?:my )?studied words/i.test(q)){
+   const items=unique(bank.snapshot().filter(([,s])=>['studied','master'].includes(s)).map(([w])=>w));
+   return {mode:'write',source:'bank',items:items.slice(0,10),count:10};
+  }
   if(!/复习|考我|给我出|听写|默写|填空练习|quiz me|review my|dictation|test me/i.test(q)||locator(q)||/文章|对话|语法|变位|grammar|article|dialogue|conjugat/i.test(q))return;
   const n=q.match(/([一二三四五六七八九十0-9]+)\s*(?:道|个|题|questions?|words?)/i)?.[1];
   if(!n&&!/单词|词汇|生词|错词|听写|默写|填空|vocab|words?|dictation/i.test(q))return;
