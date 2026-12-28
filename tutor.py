@@ -3,6 +3,7 @@ import json
 import re
 import httpx
 import local_model
+import french_tools
 from pydantic import BaseModel, Field
 from typing import Literal
 from threading import BoundedSemaphore
@@ -206,7 +207,9 @@ def assess_dialogue(item, content):
         fr = pair.fr[label.end():] if label else pair.fr
         if "\n" in fr or re.search(r"\b[AB]\s*:", fr) or not re.search("[一-鿿]", pair.zh):
             raise ValueError("Invalid turn")
-        rows.append([Reading(text=fr).text, pair.zh])
+        if re.search(r"(?:^|[,!]\s*)(?:voulez|avez|êtes|pouvez)\s+[^?]+\?", fr,re.I):
+            raise ValueError("Missing question subject")
+        rows.append([Reading(text=french_tools.corrected(fr)).text, pair.zh])
     if item.context:
         from difflib import SequenceMatcher
         source = tokenize(item.context)
@@ -255,6 +258,7 @@ def detailed_lesson(item, body, language):
         first, second = "Tu peux m’envoyer ton adresse ?", "Ta maison est loin d’ici ?"
     else:
         answer, rule, first, one, second, two, caution = generate_explanation(item, body, language, fields)
+    first, second = map(french_tools.corrected, (first, second))
     first = first.removesuffix("("+one+")").strip() or first
     second = second.removesuffix("("+two+")").strip() or second
     return {"text":"\n\n".join([answer, rule, f"1. {first}\n{one}", f"2. {second}\n{two}",
@@ -266,10 +270,10 @@ def generate_explanation(item, body, language, fields):
     keys = [key] + fields
     body["format"] = dict(type="object", properties={k:dict(type="string", minLength=1) for k in keys},
                           required=keys, additionalProperties=False)
-    body["options"].update(num_predict=1600, num_ctx=local_model.CONTEXT)
+    body["options"].update(num_predict=800, num_ctx=local_model.CONTEXT, temperature=0)
     system = body["messages"][0]
     system["content"] += (
-        " Each field has a distinct purpose. Keep the first field to one sentence without examples. Match the learner level. Start with the direct answer to the actual question. "
+        " Use one short sentence per field, up to 20 words. Never cut off a sentence. Each field has a distinct purpose. Keep the first field to one sentence without examples. Match the learner level. Start with the direct answer to the actual question. "
         "Explain how to apply the rule to the quoted words, then give two different, short, natural "
         "French examples with a translation each (in French mode explain each instead). "
         "End with a specific pitfall and its correction. No meta commentary or repeated sentences. "
@@ -300,10 +304,7 @@ def generate_explanation(item, body, language, fields):
     return answer, rule, first, one, second, two, caution
 
 
-PRESENT = {"aller":"vais vas va allons allez vont", "être":"suis es est sommes êtes sont",
-             "avoir":"ai as a avons avez ont","faire":"fais fais fait faisons faites font",
-             "parler":"parle parles parle parlons parlez parlent"}
-PERSON = {"je":0,"tu":1,"il":2,"elle":2,"on":2,"nous":3,"vous":4,"ils":5,"elles":5}
+PERSON = french_tools.PERSON
 
 
 def screenshot_present(item):
@@ -312,7 +313,7 @@ def screenshot_present(item):
     if not item.automatic or len(lines) < 2:
         return None
     match = re.fullmatch(r"compl[ée]tez avec (?:le verbe )?(\w+)(?: au présent)?[.:! ]*",lines[0].lower())
-    if not match or match[1] not in PRESENT:
+    if not match or not french_tools.forms(match[1]):
         return None
     verb = match[1]
     label = {"Simplified Chinese":"现在时","English":"present tense","French":"présent"}[item.response_language()]
@@ -322,11 +323,9 @@ def screenshot_present(item):
         if not row:
             return None
         subject = row[2]
-        form = PRESENT[verb].split()[PERSON[subject.lower()]]
-        start = subject+" "
-        if subject.lower()=="je" and form[0] in "aeiou":
-            start = subject[0]+"’"
-        result.append(f"{row[1] or ''}{start}{form} {row[3]}\n{subject} + {verb} → {start}{form}")
+        form = french_tools.forms(verb)[PERSON[subject.lower()]]
+        phrase = french_tools.phrase(subject, form)
+        result.append(f"{row[1] or ''}{phrase} {row[3]}\n{subject} + {verb} → {phrase}")
     return "\n\n".join(result)
 
 
@@ -360,8 +359,8 @@ def checked_basics(item, language):
         subject=person[1].lower()
         index=PERSON[subject]
         verb=verbs[0]
-        word=PRESENT[verb].split()[index]
-        phrase=("j’" if subject=="je" and word[0] in "aeiou" else subject+" ")+word
+        word=french_tools.forms(verb)[index]
+        phrase=french_tools.phrase(subject, word)
         return f"{verb} · présent · {phrase}"
     return None
 
@@ -394,6 +393,8 @@ def teach(item, body):
     if item.kind == "chat" and re.search(r"(?<![a-z])(?:bon|bien)(?![a-z])", item.prompt, re.I):
         system += (" Usage note: bon (feminine bonne) is typically an adjective modifying a noun "
                    "(un bon café); bien is typically an invariable adverb modifying a verb (il chante bien).")
+    if item.kind in ("chat", "homework") and item.style != "guided":
+        system += french_tools.hints(item.prompt[:600])
     body["messages"] = [dict(role="system",content=system)]
     remaining = 10000
     pairs = []
@@ -483,7 +484,7 @@ def teach(item, body):
                     "Example output for chat (the French noun): "
                     + json.dumps({key:sample,"example":"Le chat dort."},ensure_ascii=False))
             reply = json.loads(complete(client,body))
-            return {"text":direct(reply[key]+"\n"+reply["example"])}
+            return {"text":direct(reply[key]+"\n"+french_tools.corrected(reply["example"]))}
         result = json.loads(complete(client,body))
     if any(not result[k].strip() for k in keys):
         raise ValueError("Empty field")
@@ -492,7 +493,7 @@ def teach(item, body):
         lines.append("人称 | 变位" if chinese else "Sujet | Verbe" if french else "Subject | Verb")
         for key,label in zip(subjects,["Je","Tu","Il / Elle / On","Nous","Vous","Ils / Elles"]):
             lines.append(label+" | "+result[key].strip())
-    example = result["exemple"].strip()
+    example = french_tools.corrected(result["exemple"].strip())
     if not re.search("[一-鿿]",example) and example not in system and "Treat prior" not in example:
         lines.append(example)
     if not subjects or not all(result[k] in result[explanation] for k in subjects):
@@ -506,9 +507,14 @@ def teach(item, body):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
+    checked = french_tools.reference(item)
+    if checked:
+        request.state.engine = "reference"
+        return {"text":checked}
     if not slot.acquire(blocking=False):
         raise HTTPException(429)
     try:
+        request.state.model_profile = local_model.MODEL
         directive = {
             "role":"Reply in character as the partner. One brief A1 French turn only. Do not write the user's turn or any labels.",
             "dialogue":"Write one complete original A1 French dialogue with alternating speakers A and B. "
@@ -596,6 +602,9 @@ def reply(item: Turn, request: Request):
                     "每轮一人向对方提问或建议，对方回答，遇到困难，一起解决，最后约定下次见面。不要旁白。"
                     "每一行 fr 只写法语台词，zh 写对应中文翻译。"
                     + ("共12句，每句约7个法语单词。" if item.length[0]>=60 else "共6句，每句约5个法语单词。"))
+            body["messages"][0]["content"] += (
+                " Use natural complete sentences. Include subject pronouns even in short questions. "
+                "Say Vous voulez un café ? or Voulez-vous un café ? Keep the same level of formality.")
             body["format"]=Pairs.model_json_schema()
         if item.kind == "supplement":
             body["format"] = {"type":"object","properties":{"explanation":{"type":"string","maxLength":350}},

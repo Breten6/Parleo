@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 ROUTES = frozenset({
     "/tutor/catalog", "/tutor/reply", "/reader/speech", "/reader/ipa", "/reader/translation",
-    "/reader/cards/notes", "/slides/ocr", "/chat/images", "/listening", "/learner", "/learner/history",
+    "/reader/cards/notes", "/reader/morphology", "/slides/ocr", "/chat/images", "/listening", "/learner", "/learner/history",
 })
 
 
@@ -42,4 +42,8 @@ def install(app):
             return response
         finally:
             event.update(ms=round((monotonic() - start) * 1000), at=round(time() * 1000))
+            if getattr(request.state, "engine", None) == "reference" or path=="/reader/morphology":
+                event["engine"] = "reference"
+            if profile := getattr(request.state, "model_profile", None):
+                event["modelProfile"] = profile
             events.append(event)

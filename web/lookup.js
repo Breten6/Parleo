@@ -49,7 +49,15 @@
   close.setAttribute('aria-label',t('关闭','Close'));
   const title=make('h2',term);title.id='lookupTitle';
   popup.setAttribute('aria-labelledby',title.id);
-  popup.replaceChildren(close,title);
+  const morphology=make('small');
+  morphology.hidden=true;
+  popup.replaceChildren(close,title,morphology);
+  // Keep definitions, IPA and playback available if the dictionary is offline.
+  readerAPI.analyze('morphology',term,new AbortController().signal).then(info=>{
+   if(!info||!morphology.isConnected)return;
+   morphology.textContent=info+' · Grammalecte';
+   morphology.hidden=false;
+  }).catch(()=>{});
   glossaryPlayer.render(popup,{id:crypto.randomUUID(),text:'',drill:[[term,'','']]});
   refresh();popup.append(add);
   const grammar=button(t('分析词性、性别和原形','Check part of speech, gender and lemma'),()=>{

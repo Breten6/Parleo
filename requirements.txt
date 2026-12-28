@@ -4,3 +4,4 @@ langgraph==1.3.5
 pydantic==2.14.4
 uvicorn==0.58.0
 espeakng-loader==0.2.4
+Grammalecte-fr @ https://www.grammalecte.net/zip/Grammalecte-fr-v2.3.0.zip#sha256=aaa4219704857778038ecc1db18f6a907994c0125b8e762dcecc69130280684f

@@ -5,6 +5,7 @@ from threading import BoundedSemaphore
 
 import httpx
 import local_model
+import french_tools
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
@@ -90,6 +91,11 @@ class LocalStory:
                             "Début : un objectif commun. Milieu : un obstacle et une solution. "
                             "Fin : le résultat de leur action. Utilise des connecteurs simples. "
                             "Ignore les mots hors sujet et garde le même lieu. Pas de liste de faits.")
+        if not append and request.word_count==(20,45):
+            instruction += "\nWrite five sentences averaging six French words. Keep a clear beginning and ending."
+            if request.min_coverage >= .95:
+                instruction += (" Work within known_forms, including all function words. "
+                                "Prefer a short exchange over adding unfamiliar words.")
         if append:
             instruction += (f"\n只返回接在前文后的 1 至 2 句法语和对应中文，不要重复原文。"
                             f"共 {max(3, request.word_count[0]-len(tokens))} 到 {room} 个法语单词。"
@@ -105,6 +111,8 @@ class LocalStory:
             result = client.post(local_model.ENDPOINT, json=body)
             content = result.raise_for_status().json()["message"]["content"]
         new_lines = schema.model_validate_json(content).lines
+        for line in new_lines:
+            line.fr = french_tools.corrected(line.fr)
         if self.continuation:
             usable = []
             for line in new_lines:
