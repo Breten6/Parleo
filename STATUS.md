@@ -310,3 +310,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Added lesson grammar heading retrieval, restricted studied-word quizzes and a Today listening action for missed words. Focus, studytools, transfer, matrix, practice, continuity, selection and recovery passed. Latest short local story matched 21 of 45 tokens in range, target 1 of 1, and retained seven distinct outside forms.
 
 - In a Chrome fixture with 90 long messages, 20 search events fell from 220 history reads to 20. Median synchronous handler time decreased from 1.4 to 0.5 ms. Moved the engine before history hydration to prevent an initialization race. The 168-case matrix passed again.
+
+- Checked the preview at 127.0.0.1 port 18769 with a random test password. Chrome verified Google disabled, a local workbook PDF byte range, anchored follow-ups and course grammar headings. All 78 Python tests passed. Workbook, references, focus, context, columns_live and immersion passed again.

@@ -22,6 +22,8 @@ core.include_router(learner_router)
 core.include_router(tutor_router)
 core.include_router(listening_router)
 root = Path(__file__).resolve().parent
+# Optional read-only course source for the isolated tutor preview.
+course_source: Path | None = None
 core.mount("/study", StaticFiles(directory=root / "web"), name="study")
 app = protect(core)
 lookup = PronunciationTool()
@@ -82,12 +84,12 @@ async def slide_ocr(request: Request):
 
 @core.get("/textbook/one")
 def textbook_one(request: Request):
-    catalog = root / "private/book/catalog.json"
+    catalog = (course_source or root / "private") / "book/catalog.json"
     if request.headers.get("x-parleo") != "textbook" or not catalog.is_file():
         raise HTTPException(404)
     from fastapi.responses import JSONResponse
     data = json.loads(catalog.read_text())
-    index = root / "private/references/index.json"
+    index = (course_source or root / "private") / "references/index.json"
     if index.is_file():
         data["tracks"] = json.loads(index.read_text())
         workbook = [3,5,7,9,10,12,14,16,17,19,21,23,24,27,30,33,35,38,
@@ -101,7 +103,7 @@ def textbook_one(request: Request):
                 lesson["workbook"] = workbook[n-1] + 3
                 lesson["answers"] = next(page for page, last in enumerate(
                     [4,9,13,16,19,23,26,29,32,35,36],1) if n<=last)
-    progress = catalog.with_name("progress.json")
+    progress = root / "private/book/progress.json"
     if getattr(request.state, "profile", "personal") != "personal":
         data.pop("start", None)
     elif progress.exists():
@@ -116,7 +118,7 @@ def reference(name: str, request: Request):
         raise HTTPException(403)
     if not re.fullmatch(r"(student|workbook|answers)\.pdf|[1-9][0-9]{0,2}\.mp4", name):
         raise HTTPException(404)
-    path = root / "private/references" / name
+    path = (course_source or root / "private") / "references" / name
     if not path.is_file() or path.is_symlink():
         raise HTTPException(404)
     return FileResponse(path, headers={"Cache-Control":"private, no-store",
