@@ -6,9 +6,9 @@ Parléo is a local French reading and listening app for macOS. It connects a tex
 
 Open [Today](https://parleo-practice.parleo.workers.dev/#today) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
 
-### Teaching and pronunciation preview
+### Teaching and pronunciation
 
-This checkout includes [offline grammar references](docs/grammar-library.md), programmatic draft checks and [interactive pronunciation](docs/audio.md). See [the teaching trial](TEACHING_TRIAL.md) for release status and limitations. The public site may run an earlier version.
+This checkout includes [offline grammar references](docs/grammar-library.md), programmatic draft checks and [interactive pronunciation](docs/audio.md). See [the teaching trial](TEACHING_TRIAL.md) for release status and limitations. The first public release with these features is v0.1.87.
 
 In Chat, ask for the difference between *savoir* and *connaître*, then request another example. For pronunciation, try “Read these sentences « Nous sommes avec eux. » « Ils vont chez elle. »”. Tap the underlined IPA to open a pronunciation tip. Slow playback and saving a sentence are explicit actions. For unlisted phrases use the row’s IPA action or analyze the list in order. The save action uses the current browser’s Today list.
 

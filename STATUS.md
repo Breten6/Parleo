@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Production · v0.1.87 · Verified teaching and interactive IPA
+
+- Main advanced from ba6a1f4 to 335ca5a by fast-forward. Runtime c1490e0 uses local Qwen3.5 9B and 26 sourced grammar cards. [Trial results and limitations](TEACHING_TRIAL.md) include both independent comparisons, the rejected versions and the subsequent regression runs.
+- The original URL was offline before rollout. Started the original Mobile.command and Online.command with existing settings. No gateway deployment, GitHub push, credential change or schema migration. Keep both terminals open and the Mac awake.
+- Repeated public health checks and the login page showed v0.1.87. node tests/online.browser.cjs passed public login, invite forwarding and anonymous isolation. The production checkout also passed tests/release.browser.cjs and tests/reading-list.browser.cjs using an isolated copy of tests/account_server.py on port 18987 with simulated voice.
+- All three backups under private/releases/before-ipa-20261228-144516 passed integrity checks. Read-only comparison confirmed pre-release accounts, snapshots, history, languages, recordings, usage and reminders remained present.
+- Next, test on a physical phone, check live pronunciation in the preferred voice and evaluate longer conversations with a fresh held-out set. No live paid voice request or learner account was used in this release check.
+
 ## Production · v0.1.76 · Chat reading lists and visible builds
 
 Main advanced from 1ca877e to 3839da6. The existing Mobile.command and Online.command launchers restarted on the Mac with unchanged gateway and invitation settings. No cloud deployment, GitHub push or database migration. Three SQLite backups in the ignored private/releases/before-read-list-20261228-001022 directory passed integrity checks. Read-only verification confirmed preservation of snapshots, history, accounts, languages, recordings, usage and reminders.
