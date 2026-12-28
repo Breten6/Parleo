@@ -60,7 +60,7 @@ dialog>button:first-child{float:right}
 .wordIpa{color:#236448;font-size:17px;margin-right:6px}
 .wordRow div{flex:1 1 145px;font-size:14px}
 .glossary strong{font:600 16px system-ui;letter-spacing:0}
-.glossary .tools{position:sticky;top:0;background:white;padding:5px 0;z-index:1}
+.glossary .tools{position:sticky;top:0;background:var(--panel);padding:5px 0;z-index:1}
 #chooseScope{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left}
 .lessonTree{max-height:49dvh;overflow:auto;overscroll-behavior:contain;border-block:1px solid #ceded6;margin:10px 0}
 .lessonTree details{padding:0;margin:0;border:0;border-bottom:1px solid #edf2ef}

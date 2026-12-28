@@ -125,3 +125,16 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #298
 #developerTools textarea,#developerTools select{width:100%;min-width:0}
 #developerTools textarea[readonly]{height:32vh;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap}
 #developerTools input[type=checkbox]{width:auto}
+
+/* Disabled controls use a paired foreground and surface, including nested labels. */
+html{--disabled-ink:#415b53;--disabled-bg:#edf2ef;--disabled-edge:#b2c6bd;--saved-ink:#10523e;--saved-bg:#dbf3e7}
+html.night{--disabled-ink:#d1e1da;--disabled-bg:#2b413c;--disabled-edge:#5c7b70;--saved-ink:#c6ffe5;--saved-bg:#1e5144;--accent:#116e59}
+html body :is(button,select,textarea,input:not([type=checkbox])):disabled{
+ color:var(--disabled-ink)!important;background:var(--disabled-bg)!important;border-color:var(--disabled-edge)!important;
+ -webkit-text-fill-color:currentColor;opacity:1;cursor:default
+}
+html body button:disabled :is(span,small,strong){color:inherit!important}
+html body #wordPopup button.primary:disabled{color:var(--saved-ink)!important;background:var(--saved-bg)!important;border-color:var(--disabled-edge)!important}
+#wordPopup button.primary{margin:12px 0 8px}
+#wordPopup button.primary:disabled::before{content:'✓';margin-inline-end:8px}
+#wordPopup button.primary+button{width:100%}
