@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const {lessonSearchPlan:plan}=require('../web/grounding.js');
+const catalog=['0:1','1:1','1:2','1:3','1:4','2:5','3:9'].map(s=>{
+ const [unit,number]=s.split(':');
+ return {unit,number,studentPages:[{pdf:20+Number(number),printed:18+Number(number)}]};
+});
+const ask=(q,selection,previous)=>plan(q,catalog,catalog[3],selection,previous);
+assert.deepEqual(ask('怎么问对方的地址？').lessons,['1:3','1:2','1:1']);
+assert.deepEqual(ask('这课里怎么说？').lessons,['1:3']);
+assert.deepEqual(ask('第九课书上是怎样说的？').lessons,['3:9']);
+assert.deepEqual(ask('第一课怎么说？').lessons,['1:1']);
+assert.deepEqual(ask('书上怎么说？',['1:3','2:5']).lessons,['1:3','2:5']);
+assert.deepEqual(ask('教材第 22 页的原句').lessons,['1:4']);
+assert.equal(ask('第二课课文',[]),null);
+assert.equal(ask('不参考教材，怎么问好？'),null);
+assert.equal(ask('练习册第7页'),null);
+assert.equal(ask('第九课的说法',['1:1']).blocked,true);
+const previous={focus:'Je viens de partir.',lesson:'2:5'};
+assert.deepEqual(ask('能更简单一点吗？',null,previous).lessons,['2:5']);
+assert.equal(ask('第九课的公寓在几楼？',null,previous).focus,'');
+assert.deepEqual(ask('本课怎么问？',null,previous).lessons,['1:3']);
+console.log('PASS lesson scope and follow-ups');

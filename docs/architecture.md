@@ -56,3 +56,15 @@ Use SQL for exact matching. SQLite is a possible offline starting point and Post
 The browser selects a closed set of intents before calling a local adapter. Chat uses the existing reader, listening and slide routes. The tutor router provides the volume-one directory, private OCR evidence and local Qwen replies. Evidence is quoted locally. The browser constructs source buttons from retrieved records. No model output becomes a command, a link or a mastery change.
 
 One origin-local learning record stores threads, messages, resumable drafts, results keyed by operation ID and the latest manual listening ID. A retry reuses the operation ID and replaces the run token. Only the active run can publish. Section lists search and filter the same records. Conversation deletion unlinks retained results. Result deletion removes the message reference. Manual listening archives before discarding a long draft. Legacy stories migrate after the archive write succeeds. Local storage has finite quota. Clearing site data removes these records.
+
+### Lesson evidence
+
+Chat sends only the current scope, prompt and a short focus to the local evidence route. Explicit selections bound retrieval. Without a manual selection, the current lesson and prior lessons form the default search space. A named lesson can be consulted without moving progress. A branch change, free topic or empty selection must not leak the previous scope.
+
+For the verified local edition, keep the first Vision pass under private/p0/student. Generate the second pass from the same PDF into an empty, separate private directory. Rebuild both passes on edition changes. Never share the index or OCR.
+
+    swift CourseOCR.swift private/references/student.pdf private/collation --review
+    PYTHONPATH=. .venv/bin/python tools/index_lesson_evidence.py
+    PYTHONPATH=. .venv/bin/python tests/local_lesson_eval.py
+
+The builder retains contiguous normalized spans present in both readings. The API validates the PDF digest, page digest and span membership before use. The selector can return an integer only. A matching line is evidence of wording, not proof that a semantic match is correct. OCR passes use the same engine and may agree on mistakes. Rewrites are labelled and book-only mode returns the original. Explicit unsupported requests get a verification limit and a page link where possible. No inference of mastery is involved.

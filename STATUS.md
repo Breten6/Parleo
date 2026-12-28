@@ -1,5 +1,12 @@
 # Parléo development status
 
+## Candidate · Scoped lesson evidence
+
+- Added progress-aware Chat and Side Chat retrieval, bounded semantic ranking, exact citation checks and a guard against unsupported attribution or exclusivity. Kept workbook and glossary tools separate.
+- Built a private index of 1,515 candidate spans on 157 mapped pages. Overlap from two Vision readings does not imply perfect OCR. See docs/architecture.md for reproduction.
+- Passed Swift typecheck, 5 synthetic backend checks, lesson-search.test.cjs, the authenticated lesson-evidence browser replay and 15 existing simulated browser suites including language, scope, focus, workbook, writing and side chat. The original strict-mode exercise regression was fixed. Scope passed twice without instrumentation on rerun.
+- Local Qwen and reference routes passed 22/22 checks in tests/local_lesson_eval.py (8 development cases, 9 other-lesson checks and 5 additional controls). The test requires the private edition. Production verification pending.
+
 ## Production · v0.1.90 · Workbook answers and microphone practice
 
 - Fast-forwarded main from 52b18c5 to 2d82d12. The workbook fix is 506d951, on-device speech practice is db9221f and the remaining changes provide attribution and release checks. Installed only local assets under private/phones and private/p0/layout/workbook/12.json. No GitHub push, schema migration, gateway deployment or access change.

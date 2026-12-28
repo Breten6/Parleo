@@ -30,7 +30,7 @@ const scopeOf=s=>s&&({unit:s.unit,number:s.number,volume:s.volume,title:s.title}
 // The local tutor accepts one generation at a time across both composers.
 let tutorQueue=Promise.resolve();
 function api(path,data,signal){
- if(path!=='/tutor/reply')return requestJSON(path,data,signal);
+ if(path!=='/tutor/reply'&&path!=='/tutor/evidence')return requestJSON(path,data,signal);
  const task=tutorQueue.then(()=>{
   signal?.throwIfAborted();
   return requestJSON(path,data,signal);
@@ -181,6 +181,22 @@ async function readPhrase(word,language,signal){
  const text=[word,ipa.value?'[ '+ipa.value+' ]':'',meaning.value].filter(Boolean).join('\n');
  return {word,text,phonetics:ipa.value,meaning:meaning.value,target:language};
 }
+function bookPlan(q,thread,parent,quote,only){
+ const [prior]=ancestors(thread,parent,1);
+ const answer=prior&&(db.results[prior.resultId]||prior.answer);
+ const focus=answer?.bookFocus||prior?.quote||(!prior?.images&&prior?.prompt?.length<150?prior?.prompt:'');
+ const selection=thread?.selection?selectedLessons(thread).map(x=>x.unit+':'+x.number):null;
+ const plan=lessonSearchPlan(q,catalog,textbook.current(),selection,{focus,lesson:answer?.bookLesson},quote,only);
+ if(plan&&!plan.blocked&&!plan.required&&!plan.batch)plan.semantic=true;
+ return plan;
+}
+async function consult(plan,prompt,language,signal){
+ if(!plan)return null;
+ if(plan.blocked)return {text:t('这个课次不在当前范围内，请核对课号或调整教材范围。','Check the lesson number or expand the textbook selection.'),sources:[]};
+ const result=await api('/tutor/evidence',{...plan,prompt,language},signal);
+ if(result?.bookLesson)result.scope=scopeOf(catalog.find(x=>x.unit+':'+x.number===result.bookLesson));
+ return result;
+}
 async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
@@ -218,6 +234,8 @@ async function solve(m,signal,last){
    prompt:q||t('请完成图中的练习，按题号给出答案并用中文简要解释原因。如果没有练习，翻译并讲解重点。','Solve the exercises with short explanations, or translate and explain the main points.'),
    context:(m.quote?'Quote: '+m.quote.slice(0,1500)+'\n\n':'')+context},signal);
  }
+ const reference=await consult(m.reference,q,language,signal);
+ if(reference?.text)return reference;
  const followup=columnFollowup(q,history,db.results,m.parent);
  const quoteText=m.quote||history?.messages.find(x=>x.id===m.quoteRef)?.quote;
  if(quoteText)return api('/tutor/reply',{kind:'chat',...style,language,
@@ -323,7 +341,8 @@ async function solve(m,signal,last){
   }while(result.status==='continue');
   return {...result,topic,original:true,sources:refs};
  }
- return api('/tutor/reply',{kind:type,...style,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:/词汇|单词|本课|教材|单元|所选|\b(?:unit|lesson|vocabulary|selected|textbook)\b/i.test(q)?material:'',turns},signal);
+ const response=await api('/tutor/reply',{kind:type,...style,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:/词汇|单词|本课|教材|单元|所选|\b(?:unit|lesson|vocabulary|selected|textbook)\b/i.test(q)?material:'',turns},signal);
+ return reference?.excerpts?{...response,...reference}:response;
 }
 function checkpoint(m,draft,signal){
  signal.throwIfAborted();
@@ -387,6 +406,10 @@ function submit(retry,chosen,version){
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
  if(images&&!retry)type='homework';
+ const reference=!retry&&!imported&&!c?.role&&!followup&&!glossary&&!workbookQuery&&
+  ['course','chat','homework'].includes(type)&&!formQuestion(q)&&!/(?:词汇表|词表|语法.*总结|总结.*语法|grammar.*summary)/i.test(q)?
+  bookPlan(q,history,prev?.id,quote,$('only').checked):null;
+ if(!retry&&$('only').checked&&reference&&!quote)type='course';
  if(!retry&&$('only').checked&&
     (quote||imported||!['course','bankImport'].includes(type))){
   warn(t('仅限教材。请指定教材页码或课次，或取消此限制。','Book only. Specify a textbook page or lesson, or turn off this limit.'));return;
@@ -412,7 +435,7 @@ function submit(retry,chosen,version){
  const imageReading=singleImage&&!quote&&(!q||/^(?:请|帮我|我要|给我|这句|的|音标|意思|和|发音|翻译|朗读|[，。 、]|translate|read|ipa|pronunciation|meaning|audio|and)+$/i.test(q))&&
   (q||!/[\d?_…]|\.{2,}|\n.*\n/.test(singleImage)&&/^(trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(singleImage))&&
   phraseRequest(singleImage,null,{},null,'',true);
- const reading=!retry&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
+ const reading=!retry&&!reference?.required&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
   ['chat','homework','read'].includes(type)&&(images?imageReading:phraseRequest(q,history,db.results,prev?.id,quote,imported));
  if(reading)type=reading.text?'read':'chat';
  const word=retry?.word||reading?.text||extractFrench(q,last);
@@ -441,10 +464,10 @@ function submit(retry,chosen,version){
  if(!retry&&type==='bankImport'&&(!scopes.length||scopes.some(x=>!x.terms?.length))){
   warn(t('所选课次缺少词表。','Missing vocabulary in this selection.'));return;
  }
- if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
+ if(!retry&&wants&&!item&&!reference&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,reference:!plan&&!studyTool&&!discussion?reference:null,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
   readSource:reading?.source,expected:reading?.expected,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -453,8 +476,8 @@ function submit(retry,chosen,version){
   d.active=threadId;
   if(retry)th.messages=th.messages.filter(x=>x.id!==m.id);
   th.messages.push(m);
-  if((m.scope||generation)&&!workbookPage)th.scope=m.scope;
-  if(requested&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
+  if((m.scope||generation)&&!workbookPage&&!m.reference)th.scope=m.scope;
+  if(requested&&!m.reference&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
  }))return;
  const ctrl=job=new AbortController();
  ctrl.prompt=images?'':q;ctrl.quote=m.quote;
@@ -487,7 +510,7 @@ function submit(retry,chosen,version){
    }else if(type==='chat')saved.answer=answer;
    else{
     saved.resultId=m.id;
-    d.results[m.id]={...answer,type,id:m.id,threadId,messageId:m.id,prompt:q,scope:m.scope,scopes:m.scopes,title:(m.version?'↻ '+m.version+' · ':'')+(q.slice(0,60)||t('截图','Screenshot')),version:m.version,practice:m.practice,created:Date.now(),origin:'Chat',size:m.size,strict:m.strict};
+    d.results[m.id]={...answer,type,id:m.id,threadId,messageId:m.id,prompt:q,scope:answer.scope||m.scope,scopes:answer.scope?[answer.scope]:m.scopes,title:(m.version?'↻ '+m.version+' · ':'')+(q.slice(0,60)||t('截图','Screenshot')),version:m.version,practice:m.practice,created:Date.now(),origin:'Chat',size:m.size,strict:m.strict};
    }
   }))throw Error('storage');
   if(type==='save'&&!bank.add([m.word])){
@@ -799,6 +822,12 @@ function renderResult(r,inside){
   questions.append(el('summary',t('查看题目与原文','Questions and source text')),formatted(content(r)));
   box.append(questions);
  }else if(!r.drill?.length)box.append(formatted(content(r)));
+ if(r.excerpts?.length){
+  const extra=el('details');extra.className='lessonExamples';
+  extra.append(el('summary',t('对照教材原句','Compare textbook wording')));
+  for(const line of r.excerpts)extra.append(el('p',line));
+  box.append(extra);
+ }
  const source=r.grammar?.source;
  if(r.grammar?.revision===1&&typeof source==='string'&&/^(?:adv2|det[45678]|neg[14]|taf1|vpr1|pre2|prep1|pro[234678]|pror1|tap3|vim1|virr(?:2|3|10))$/.test(source)){
   const ref=el('a',t('语法依据','Grammar reference')+" · UT Austin · "+source);
@@ -1088,6 +1117,7 @@ function paintSide(){
   sideLog.append(el('div',m.prompt,'bubble'));
   if(m.answer.sentenceList)sentencePlayer(sideLog,m.answer);
   else if(m.answer.word)phraseCard(sideLog,m.answer);
+  else if(m.answer.sources?.length)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
  }
  sideLog.scrollTop=sideLog.scrollHeight;
@@ -1100,7 +1130,7 @@ function openSide(text,existing){
  $('rail').classList.remove('shown');
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  if(existing?.id!==sideThread?.id||!existing)sideAsk.value='';
- sideThread=existing||{id:id(),started:Date.now(),side:true,quote:text,selection:[],messages:[]};
+ sideThread=existing||{id:id(),started:Date.now(),side:true,quote:text,selection:[],bookSelection:current()?.selection,messages:[]};
  sideStatus.textContent='';side.hidden=false;document.body.classList.add('sideOpen');
  paintSide();sideAsk.focus();
 }
@@ -1116,6 +1146,7 @@ async function sendSide(){
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
   const answer=listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
+   await consult(bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false),prompt,language,ctrl.signal)??
    await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,
    turns:recentTurns(th,{},parent)},ctrl.signal));
   if(ctrl.signal.aborted)return;

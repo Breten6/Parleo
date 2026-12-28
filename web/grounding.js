@@ -207,3 +207,48 @@ function teachWorkbook(query,page,language,prompt,pinned,only){
  return reply;
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{exerciseNumbers,workbookReply,teachWorkbook});
+
+// Resolve a search from learner-authored state, independently of model history.
+// An empty selection is a persistent opt-out. A named lesson temporarily narrows
+// a multi-selection without mutating the learner's saved progress.
+function lessonSearchPlan(q,catalog,progress,selection,previous,quote,only=false){
+ if(/考我|出题|quiz me|test me/i.test(q))return null;
+ if(selection?.length===0||freeTopic(q)||/练习册|workbook|单词表|语法总结|总结语法|grammar summary|词表|词汇表|背诵|vocabulary list|word list|讲了什么|学了什么|总结|概括|summary|summari[zs]e|what.*(?:cover|about)|课的内容|主要内容/i.test(q))return null;
+ const loc=locator(q);
+ const p=scopeNumbers(q);
+ const exact=p.number||q.match(/\bl\s*(\d+)\b/i)?.[1];
+ const unit=p.unit||q.match(/\bu\s*(\d+)\b/i)?.[1];
+ const here=/这(?:一)?课|本课|当前课|当前进度|this lesson|current lesson|cette leçon/i.test(q);
+ const named=!!(exact||unit||here||/课本|教材|书里|书上|这课|本课|课文|课里|原文|你好[！!]?法语|textbook|this lesson|manuel/i.test(q));
+ const reform=/简单|简洁|简短|换个|换一|另一种|别的说法|说法|更短|改写|还能怎么说|simpler|shorter|another way|plus simple|autrement/i.test(q);
+ const related=reform||/^(?:就是|那|这句|这个|用|是|还有|再来|how about|what about)|呢[?？]?$|你好[！!]?法语/i.test(q);
+ const batch=!named&&!only&&/^(?:请帮我|请|帮我|用法语|就)*(?:写句子|造句|翻译|最简单的)/.test(q)&&/我喜欢/.test(q);
+ const expression=/我喜欢|怎么说|怎样说|怎么问|如何说|怎么表达|如何表达|how (?:do (?:you|i)|to) (?:say|ask)|comment (?:dire|demander)|i like/i.test(q);
+ if(!named&&!reform&&!batch&&!expression&&!only&&!loc)return null;
+ if(loc&&!/说法|原句|原文|怎么|表达|例句|find|sentence|phrase|how (?:do|to)/i.test(q))return null;
+ if(!named&&!only&&!batch&&!expression&&!loc&&!(reform&&(quote||previous?.focus||/[a-zà-ÿ]{3}/i.test(q))))return null;
+ if(!catalog.length)return named||only||loc?{blocked:true}:null;
+ const id=x=>x.unit+':'+x.number;
+ let pool=selection?catalog.filter(x=>selection.includes(id(x))):catalog.slice();
+ if(exact){
+  pool=pool.filter(x=>x.number===exact);
+  if(!unit&&pool.length>1)pool=pool.filter(x=>progress?.unit==='0'?x.unit==='0':x.unit!=='0');
+ }
+ if(unit)pool=pool.filter(x=>x.unit===unit);
+ if(loc)pool=pool.filter(x=>x.studentPages?.some(y=>y[loc.pdf?'pdf':'printed']===loc.page));
+ const prior=related&&!quote&&!here&&previous?.lesson;
+ if(here&&!exact&&!unit&&!loc&&pool.length!==1)
+  pool=pool.filter(x=>progress&&id(x)===id(progress));
+ const target=prior||progress&&id(progress);
+ if(!here&&!exact&&!unit&&!loc&&!selection){
+  const limit=pool.findIndex(x=>id(x)===target);
+  if(limit<0)return named||only?{blocked:true}:null;
+  pool=pool.slice(0,limit+1).filter(x=>x.unit===pool[limit].unit||x.unit!=='0').reverse();
+ }
+ if(!pool.length)return {blocked:true};
+ if(prior&&!unit&&!exact&&!loc&&!expression&&pool.some(x=>id(x)===prior))pool=pool.filter(x=>id(x)===prior);
+ const page=loc?pool[0].studentPages.find(y=>y[loc.pdf?'pdf':'printed']===loc.page).pdf:null;
+ return {lessons:pool.map(id),focus:related&&!quote?(previous?.focus||'').slice(0,500):'',
+  quote:(quote||'').slice(0,500),page,required:!!(only||named||loc||prior),strict:only,batch};
+}
+if(typeof module!=='undefined')module.exports.lessonSearchPlan=lessonSearchPlan;

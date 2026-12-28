@@ -79,6 +79,18 @@ def example(line):
     return line
 
 
+def attribution(text):
+    """Generated prose cannot certify a book reference or exclude all alternatives."""
+    low = re.sub(r"[*\x60_]", "", text.casefold())
+    if re.search(r"(?:没有|不存在|并无)(?:其他|更简单|更短|别的|其它).{0,8}(?:说法|表达|形式|方式)|"
+                 r"(?:必须|只能)(?:要)?(?:这么|这样)?(?:说|翻译成|表达为)|唯一(?:正确|可用|的)*(?:说法|表达|译法)|"
+                 r"第[一二三四五六七八九十\d]+课(?:里|中|的内容|通常|学习)|《你好[！!]?法语》|教材(?:中|里|上|第)|"
+                 r"\b(?:only (?:correct )?way to say|no (?:simpler|other) way|you must say|"
+                 r"according to (?:the|your) (?:textbook|lesson)|lesson \d+ (?:says|teaches)|"
+                 r"la seule (?:façon|manière)|il faut obligatoirement dire|dans (?:le manuel|la leçon))\b",low):
+        raise Rejected("Avoid exclusivity and textbook claims. Offer one possible expression without attribution.")
+
+
 def claims(text):
     """Reject contradictory teaching statements even in a fluent draft."""
     low=text.lower().replace("’","'").replace("**","")
