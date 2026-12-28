@@ -170,6 +170,8 @@ function listAnswer(source,text,expected){
  if(source==='index')return {text:t('上次的列表里没有这一句，请核对序号。','That sentence number is outside the previous list.')};
 }
 async function readPhrase(word,language,signal){
+ const ref=pronunciationGuide.reference(word,language);
+ if(ref)return {word,...ref,target:language,text:[word,'[ '+ref.phonetics+' ]',ref.meaning].join('\n')};
  const [ipa,meaning]=await Promise.allSettled(['ipa','translation'].map(action=>readerAPI.analyze(action,word,signal,language)));
  signal.throwIfAborted();
  const text=[word,ipa.value?'[ '+ipa.value+' ]':'',meaning.value].filter(Boolean).join('\n');
@@ -503,11 +505,54 @@ function jumpBack(r){
  openThread(th.id);location.hash='chat';modal.close();
  requestAnimationFrame(()=>$('msg-'+r.messageId)?.scrollIntoView({block:'center'}));
 }
+// The guide shares the active player and never opens a microphone.
+function ipaGuide(host,text,ipa,play){
+ const trigger=button('/'+ipa+'/',()=>{
+  const opening=panel.hidden;
+  panel.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
+  if(opening){
+   practice.hidden=$('readerMode').value==='forvo';
+   refresh();
+   panel.scrollIntoView({block:'nearest'});
+  }
+ });
+ trigger.className='ipaTrigger';trigger.lang='fr';
+ const panel=el('div','','ipaCoach');
+ panel.id='ipa-'+id();panel.hidden=true;
+ trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');
+ trigger.title=t('发音指南','Pronunciation guide');
+ const [focus,label,note]=pronunciationGuide.tip(text,ipa,t);
+ const header=el('div','','ipaHeader'),actions=el('div','','ipaActions');
+ const close=button('×',()=>{if(!panel.hidden)trigger.click();trigger.focus()});
+ close.setAttribute('aria-label',t('收起提示','Close guide'));
+ header.append(el('small',label),el('strong',focus),close);
+ const practice=button(t('慢速跟读','Shadow slowly'),()=>play(true));
+ practice.className='ipaPractice';
+ const saveLine=button('',()=>{
+  const list=read('savedSentences')||[];
+  if(studio.remember('savedSentences',[...new Set([text,...list])])){
+   refresh();window.dispatchEvent(new Event('practice-change'));
+  }
+ });
+ function refresh(){
+  saveLine.disabled=(read('savedSentences')||[]).includes(text);
+  saveLine.textContent=saveLine.disabled?t('已收藏','Saved'):t('收藏句子','Save sentence');
+ }
+ actions.append(button(t('▶ 播放','▶ Play'),()=>play(false)),practice,saveLine);
+ panel.append(header,el('div',note),actions);
+ host.append(trigger,panel);
+ for(const source of [panel,trigger])source.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();close.click()}});
+}
 function phraseCard(box,r){
  const card=el('div','','phraseCard'),ipa=el('div','','phraseIPA'),meaning=el('div');
  card.append(el('strong',r.word),ipa,meaning);
  function display(data){
-  ipa.textContent=data.phonetics?'IPA  /'+data.phonetics+'/':t('音标暂不可用','IPA unavailable');
+  ipa.replaceChildren();
+  if(data.phonetics)ipaGuide(ipa,r.word,data.phonetics,play);
+  else ipa.textContent=t('音标暂不可用','IPA unavailable');
+  const guide=ipa.querySelector('.ipaCoach');
+  card.querySelector(':scope > .ipaCoach')?.remove();
+  if(guide)meaning.after(guide);
   meaning.textContent=data.meaning||t('翻译暂不可用','Translation unavailable');
   retry.hidden=!!(data.phonetics&&data.meaning);
  }
@@ -524,7 +569,11 @@ function phraseCard(box,r){
    });
   }finally{retry.disabled=false}
  });
- display(r);card.append(retry);box.append(card);wordPlayback(card,r);
+ card.append(retry);box.append(card);const play=wordPlayback(card,r);display(r);
+}
+const analysisJobs=new Map();
+function cancelAnalysis(root){
+ for(const [job,card] of analysisJobs)if(root.contains(card)||!card.isConnected)job.abort();
 }
 let activeSpeech;
 function stopSpeech(){
@@ -536,10 +585,11 @@ function stopSpeech(){
  audio.removeAttribute('src');activeSpeech=null;
 }
 function stopInside(root){
+ cancelAnalysis(root);
  if(activeSpeech&&root.contains(activeSpeech.audio))stopSpeech();
 }
 modal.addEventListener('close',()=>stopInside(modal));
-window.addEventListener('hashchange',stopSpeech);
+window.addEventListener('hashchange',()=>{stopSpeech();cancelAnalysis(document)});
 window.addEventListener('pagehide',stopSpeech);
 window.addEventListener('parleo-voice',stopSpeech);
 $('readerMode').addEventListener('change',()=>{
@@ -549,6 +599,7 @@ $('readerMode').addEventListener('change',()=>{
   card.querySelector('.primary').hidden=forvo;
   card.querySelector('.listMode').hidden=!forvo;
  }
+ document.querySelectorAll('.ipaPractice').forEach(b=>b.hidden=forvo);
 });
 function sentencePlayer(box,r){
  const sentences=r.text.split('\n'),card=el('div','','sentencePlayer');
@@ -565,6 +616,7 @@ function sentencePlayer(box,r){
   t('共 '+sentences.length+' 句',sentences.length+' sentences');
  const mode=el('small',t('Forvo · 点选单句搜索真人发音','Forvo · Select a sentence to search for recordings'),'listMode');
  mode.hidden=!human();
+ const pending=[],cache=new Map();
  const rows=sentences.map((text,i)=>{
   const row=el('div','','sentenceRow');
   const play=button('',()=>start(i,false));
@@ -573,20 +625,39 @@ function sentencePlayer(box,r){
   const label=el('span',text);label.lang='fr';
   play.append(el('span',(i+1)+'  ▶'),label);
   const details=el('div','','sentenceDetails');details.hidden=true;
-  const analyze=button('IPA',async()=>{
-   details.hidden=!details.hidden;
-   analyze.setAttribute('aria-expanded',String(!details.hidden));
-   if(details.hidden||details.dataset.ready)return;
-   const ctrl=new AbortController();
-   analyze.disabled=true;details.textContent=t('分析中…','Analyzing…');
+  function display(data){
+   details.hidden=false;details.replaceChildren();
+   if(data.phonetics)ipaGuide(details,text,data.phonetics,slow=>start(i,false,slow));
+   details.append(el('div',data.meaning||t('翻译暂不可用','Translation unavailable'),'sentenceMeaning'));
+   const guide=details.querySelector('.ipaCoach');
+   if(guide)details.append(guide);
+   analyze.hidden=!!(data.phonetics&&data.meaning);
+   if(!analyze.hidden)analyze.textContent=t('重试','Retry');
+  }
+  async function analyzeLine(batch){
+   if(analyze.disabled||analyze.hidden)return;
+   const ctrl=batch||new AbortController();
+   if(!batch)analysisJobs.set(ctrl,card);
+   analyze.disabled=true;details.hidden=false;details.textContent=t('分析中…','Analyzing…');
    try{
-    const data=await readPhrase(text,locale,ctrl.signal);
-    details.textContent=[data.phonetics?'IPA  /'+data.phonetics+'/':'',data.meaning].filter(Boolean).join('\n')||t('分析暂不可用','Analysis unavailable');
-    if(data.phonetics&&data.meaning)details.dataset.ready='1';
-   }finally{analyze.disabled=false}
-  });
+    const data=cache.get(text)||await readPhrase(text,locale,ctrl.signal);
+    if(card.isConnected){
+     if(data.phonetics&&data.meaning)cache.set(text,data);
+     display(data);
+    }
+   }catch{
+    details.hidden=true;
+    if(!ctrl.signal.aborted)analyze.textContent=t('重试','Retry');
+   }finally{
+    analyze.disabled=false;
+    if(!batch)analysisJobs.delete(ctrl);
+   }
+  }
+  const analyze=button('IPA',()=>analyzeLine());
   analyze.setAttribute('aria-label',t('音标和翻译','IPA and translation')+' · '+(i+1));
-  analyze.setAttribute('aria-expanded','false');
+  const local=pronunciationGuide.reference(text,locale);
+  if(local)display(local);
+  else pending.push({analyze,analyzeLine});
   row.append(play,analyze,details);card.append(row);
   return play;
  });
@@ -594,7 +665,7 @@ function sentencePlayer(box,r){
   rows.forEach(row=>row.removeAttribute('aria-current'));
   stop.hidden=true;audio.hidden=true;clearText(status);
  };
- async function start(index,continuous){
+ async function start(index,continuous,slow=false){
   stopSpeech();glossaryPlayer.stop();
   if(human()){
    if(!continuous)window.open('https://forvo.com/search/'+encodeURIComponent(sentences[index])+'/fr/','_blank','noopener,noreferrer');
@@ -617,7 +688,7 @@ function sentencePlayer(box,r){
     if(res.headers.get('X-Parleo-Speech')==='limit'){localText(status,'cloudLimit');return}
     if(!res.ok)throw Error();
     const blob=await res.blob();signal.throwIfAborted();
-    audio.src=URL.createObjectURL(blob);audio.hidden=false;
+    audio.src=URL.createObjectURL(blob);audio.hidden=false;audio.playbackRate=slow ? 0.78 : 1;
     status.textContent=position+voices.current.replace('-Chirp3-HD-',' · ');
     audio.onended=()=>{
      if(signal.aborted)return;
@@ -630,7 +701,26 @@ function sentencePlayer(box,r){
   await next(index);
  }
  bar.append(all,stop,audio,status);
- card.append(el('small',count,'listCount'),mode,bar);box.append(card);
+ const summary=el('div','','listSummary');
+ summary.append(el('small',count,'listCount'));
+ if(pending.length){
+  const caption=t('显示全部音标和翻译','Show all IPA and translations');
+  let batch;
+  const expand=button(caption,async()=>{
+   if(batch){batch.abort();return}
+   batch=new AbortController();analysisJobs.set(batch,card);
+   try{
+    for(const [index,job] of pending.entries()){
+     if(!card.isConnected||batch.signal.aborted)break;
+     expand.textContent=t('取消分析','Cancel')+' · '+(index+1)+' / '+pending.length;
+     await job.analyzeLine(batch);
+    }
+    expand.hidden=pending.every(job=>job.analyze.hidden);
+   }finally{analysisJobs.delete(batch);batch=null;expand.textContent=caption}
+  });
+  summary.append(expand);
+ }
+ card.append(summary,mode,bar);box.append(card);
 }
 function wordPlayback(box,r){
  const bar=el('div','','phrasePlayer'),audio=el('audio'),status=el('small');
@@ -639,12 +729,12 @@ function wordPlayback(box,r){
  audio.controls=true;audio.preload='none';audio.setAttribute('aria-label',r.word);
  status.setAttribute('role','status');
  const human=()=>$('readerMode').value==='forvo';
- const play=button('',async()=>{
+ const speak=async(slow=false)=>{
   if(human()){
    window.open('https://forvo.com/search/'+encodeURIComponent(r.word)+'/fr/','_blank','noopener,noreferrer');return;
   }
   if(activeSpeech?.audio===audio&&audio.src){
-   audio.currentTime=0;await audio.play().catch(()=>{debugTrace.playback('blocked');localText(status,'tapAudio')});return;
+   audio.currentTime=0;audio.playbackRate=slow ? 0.78 : 1;await audio.play().catch(()=>{debugTrace.playback('blocked');localText(status,'tapAudio')});return;
   }
   stopSpeech();
   const controller=new AbortController(),{signal}=controller;
@@ -659,15 +749,16 @@ function wordPlayback(box,r){
    signal.throwIfAborted();
    clearText(status);
    status.textContent=(voices.cloud?'Google HD · ':'')+voices.current.replace('-Chirp3-HD-',' · ')+(res.headers.get('X-Parleo-Speech')==='saved'?t(' · 已缓存',' · Cached'):'');
-   audio.src=URL.createObjectURL(data);
+   audio.src=URL.createObjectURL(data);audio.playbackRate=slow ? 0.78 : 1;
    await audio.play().catch(()=>{debugTrace.playback('blocked');localText(status,'tapAudio')});
   }catch{if(!signal.aborted)localText(status,voices.cloud?'cloudFail':'speechFail')}
   finally{play.disabled=false}
- });
+ };
+ const play=button('',()=>speak());
  play.className='primary';
  play.textContent=human()?'Forvo ↗':'▶ '+t('朗读','Play');
  audio.hidden=human();
- bar.append(play,audio,status);box.append(bar);
+ bar.append(play,audio,status);box.append(bar);return speak;
 }
 const legacyIpa=new Map();
 let ipaQueue=Promise.resolve();

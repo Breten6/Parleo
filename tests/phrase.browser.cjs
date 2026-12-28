@@ -45,6 +45,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.deepEqual(r.scopes.map(s=>s.unit),['1','1','1','1']);
   }
   assert.deepEqual(calls,[]);assert.deepEqual(speech,[]);
+  const trigger=p.locator('#thread .ipaTrigger').last();
+  await trigger.click();
+  await p.locator('#thread .ipaCoach').last().getByText(/鼻元音/).waitFor();
+  await trigger.press('Escape');
+  assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+  assert.deepEqual(speech,[]);
   const bar=p.locator('#thread .phrasePlayer').last();
   await bar.locator('button').click();
   await p.waitForFunction(()=>Array.from(document.querySelectorAll('#thread audio')).at(-1).duration>0);

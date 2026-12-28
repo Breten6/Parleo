@@ -410,3 +410,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Frozen teaching runtime
 - Added bounded example, morphology and explanation checks before returning Chat drafts. Repair once or state uncertainty. Verified single-clause edits do not need a model.
 - Passed 42 tests across test_tutor, test_chat_quality, test_french_tools, test_sentence_writing and test_teaching_checks via unittest discovery. Next, run new paired integrated trials. No production change.
+
+### Pronunciation guide preview
+- Added local tips to phrase and multi-sentence replies, slow playback, saving to Today, in-card analysis reuse and cancellation. Preserved explicit playback and Forvo.
+- 121 Python tests, JS syntax, ten Node test files and 42 simulated browser suites passed. Repeated reading-list, phrase, side and continuity after the cancellation and display changes. Seven local Thomas recordings passed continuous playback and slow replay in muted Chrome. No live cloud synthesis or learner data used. Paired teaching assessment pending.

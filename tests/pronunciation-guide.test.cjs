@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const {reference,tip}=require('../web/pronunciation-guide');
+const en=(zh,en)=>en;
+assert.equal(reference('   Moi, je m’appelle Marie !','en').phonetics,'mwa ʒə ma.pɛl ma.ʁi');
+assert.equal(reference('Nous sommes avec elles.','zh-CN'),undefined);
+assert.equal(tip('Va chez eux.','',en)[1],'Liaison');
+assert.equal(tip('Va avec elle.','',en)[1],'Enchaînement');
+assert.equal(tip('Et elles ?','',en)[1],'No liaison');
+assert.equal(tip('Chez, elle ?','',en)[1],'Shadowing');
+assert.equal(tip('Ils hurlent','il yʁl',en)[1],'Articulation');
+assert.equal(tip('Ils hurlent','',en)[1],'Shadowing');
