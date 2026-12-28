@@ -1,5 +1,15 @@
 # Parléo development status
 
+## Production · v0.1.76 · Chat reading lists and visible builds
+
+Main advanced from 1ca877e to 3839da6. The existing Mobile.command and Online.command launchers restarted on the Mac with unchanged gateway and invitation settings. No cloud deployment, GitHub push or database migration. Three SQLite backups in the ignored private/releases/before-read-list-20261228-001022 directory passed integrity checks. Read-only verification confirmed preservation of snapshots, history, accounts, languages, recordings, usage and reminders.
+
+- a19eccb displays the running build on the login page and signed-in header, returns it in /health and versions the Chat assets. The patch number counts first-parent code commits at startup, excluding Markdown and tests. Use fast-forward releases with full Git history. A focus or visibility check indicates an available update without automatically discarding drafts.
+- 3839da6 recognizes multiple French quotations and numbered lines. Each sentence has a separate playback action and optional IPA and translation. The list plays in order on demand, reports count mismatches and stops on failure. Previously missed quoted lists can be rendered again from the saved prompt without rewriting history. Forvo mode retains manual links.
+- python -m unittest discover -s tests -p 'test_*.py' passed 106 tests. All ten JavaScript suites passed, including 99 teaching checks. Chrome passed release, reading-list, phrase, writing, actions, chat, language and contrast. Tests covered 320, 375, 390, 430, 768, 1280 and 1440 px. To repeat, run tests/account_server.py with PYTHONPATH=. and a temporary database, then node tests/release.browser.cjs and node tests/reading-list.browser.cjs. The released checkout passed both with a disposable account on port 18982. Voice requests were simulated. No real account history or paid voice requests were needed.
+- The first public health check timed out during restart. Retry and subsequent checks returned 200. Public login and health both showed v0.1.76. node tests/online.browser.cjs passed login, invitations, anonymous separation and forwarding.
+- Next, check uninterrupted audio on physical iOS and Android devices. Voice fidelity and background playback were not assessed by the simulated speech tests.
+
 ## Production · Chat repetition and sentence writing
 
 Main advanced from 64cde2c to cd92cc5 by fast-forward. Mobile.command and Online.command restarted the existing listeners on ports 8766–8768. The same public gateway, invitation policy and account permissions remain in place. No database migration, GitHub push or Worker deployment.
