@@ -1,18 +1,25 @@
 # Parléo development status
 
-## Candidate · Reviewed screenshot answers
+## Production · v0.1.92 · Verified lesson lookup and workbook screenshots
+
+- Fast-forwarded main from 9fb47d3 through 4a86bac (lesson evidence) to ee06648 (screenshot guides). Copied the private index and annotations to the original serving directory. Reused Mobile.command and Online.command without changing the public hostname, invitation policy or gateway configuration. No remote Git upload.
+- Local backup under private/releases/before-lessons-20261228-172957. SQLite integrity checks passed. Post-release comparison found existing accounts, snapshots, languages, history, recordings, reminders and usage preserved.
+- The first public health request during tunnel startup took 26.12 s. Two later requests returned HTTP 200 and v0.1.92 in 0.16 and 0.20 s. Both new tutor routes rejected anonymous POST requests with 403. The original public login and invitation smoke test passed (node tests/online.browser.cjs). No real learner sessions were used.
+- Replayed both new browser tests using disposable local accounts on the released code. WebP p. 9 and PNG p. 7 matched in 2.35 s and 2.87 s locally, including OCR and upload. These are single observations, not internet latency or general Qwen performance. The 22 lesson cases comprise 17 source checks and 5 absence controls.
+
+### Reviewed screenshot answers
 
 - Added WebP for Chat, scoped workbook image matching, key links, reading versus key distinctions, aligned corrections and optional bilingual notes. Long matched answers open at the heading. Unreviewed image help is labelled.
 - Reviewed matching currently covers workbook pp. 7 and 9, with enriched private notes for exercises 1 and 2 on each. The local notes, PDFs, screenshots and OCR are excluded from Git.
 - Tests passed with python -m unittest discover -s tests -p 'test_*.py' (137), 13 non-browser Node suites and 16 existing isolated browser suites including language.test.cjs. Used a disposable account server and the private edition for lesson-evidence.browser.cjs and workbook-screenshot.browser.cjs. The latter uses PARLEO_SHOTS pointing to private renders page12.webp and page10.png, 1700 px high, plus QA_PORT. Verified thumbnail, original, history, EN/ZH and widths 320, 390 and 1280. The tested renders are not photographs taken on a phone.
 - Next, add reviewed exercise pairs for more pages. Never promote a model draft to a verified answer.
 
-## Candidate · Scoped lesson evidence
+### Scoped lesson evidence
 
 - Added progress-aware Chat and Side Chat retrieval, bounded semantic ranking, exact citation checks and a guard against unsupported attribution or exclusivity. Kept workbook and glossary tools separate.
 - Built a private index of 1,515 candidate spans on 157 mapped pages. Overlap from two Vision readings does not imply perfect OCR. See docs/architecture.md for reproduction.
 - Passed Swift typecheck, 5 synthetic backend checks, lesson-search.test.cjs, the authenticated lesson-evidence browser replay and 15 existing simulated browser suites including language, scope, focus, workbook, writing and side chat. The original strict-mode exercise regression was fixed. Scope passed twice without instrumentation on rerun.
-- Local Qwen and reference routes passed 22/22 checks in tests/local_lesson_eval.py (8 development cases, 9 other-lesson checks and 5 additional controls). The test requires the private edition. Production verification pending.
+- Local Qwen and reference routes passed 22/22 checks in tests/local_lesson_eval.py (8 development cases, 9 other-lesson checks and 5 additional controls). The test requires the private edition.
 
 ## Production · v0.1.90 · Workbook answers and microphone practice
 
