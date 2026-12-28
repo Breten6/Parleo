@@ -1,6 +1,10 @@
 # Parléo development status
 
-## Qwen3.5 9B and offline French tools · release checks
+## Production · Qwen3.5 9B and offline French tools
+
+Main advanced from 314cf18 to aac0191 by fast-forward. The existing launchers restarted the three Mac listeners, with the same gateway and access controls. The public health route returned 200. The anonymous morphology route returned 401. The online Chrome test passed mobile login layout, invitation handling, anonymous isolation and forwarding. No real account was used for generation. SQLite backups under the ignored private/releases/before-qwen-20261227-231528 folder passed integrity checks. Post-release read-only comparisons found the original accounts, vocabulary snapshots, history, languages, recordings, usage and reminders preserved. No GitHub push or cloud model deployment.
+
+### Release checks
 
 - 71f813c handles named forms before stale conversation context. 6a87652 switches local Chat, Reader, cards and listening to Qwen3.5 9B, including a local-only 4B rollback. 4bd6585 integrates Grammalecte, 100 bilingual cards, grammatical hints, selected corrections, morphology in the word popup and conjugation follow-ups. No database migration.
 - Synthetic model-only comparison on this Mac, one run per model via tests/local_french_eval.py. Structured output with the same 20 prompts and strict normalized exact matches. Qwen3 4B scored 16/20, Qwen3.5 9B scored 18/20. The first request took 1.833 and 15.510 seconds respectively, with different initial residency. Median of the following 19 requests was 0.591 and 1.094 seconds. Two 4B paraphrases were valid French but did not match the target constructions. Both models missed ton adresse and 9B also missed le héros. Direct tool checks for both forms passed. This is a small diagnostic set, not a general accuracy estimate.
