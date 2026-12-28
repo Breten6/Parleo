@@ -2,9 +2,19 @@
 
 ## Runtime boundaries
 
-The current study UI uses plain HTML, CSS and JavaScript served by study.py on loopback. The launcher builds SlideOCR.swift for local macOS Vision recognition. FastAPI and Pydantic validate requests. Browser storage holds the word bank, lesson links, language, voice choice, the latest accepted article and an unfinished long draft. The optional textbook directory stays outside Git. Neither server has a production authentication layer. Keep both on loopback.
+The current study UI uses plain HTML, CSS and JavaScript served by study.py on loopback. The launcher builds SlideOCR.swift for local macOS Vision recognition. FastAPI and Pydantic validate requests. Browser storage holds the word bank, lesson links, language, voice choice, the latest accepted article and an unfinished long draft. The optional textbook directory stays outside Git. The authenticated study entry point is study.app. The unwrapped study.core is for isolated tests. Keep both on loopback and never expose the test server.
 
 The developer API in api.py is independent. It uses an in-memory lesson store, an injected generator and LangGraph. Restarting clears its transient records. It does not share browser mastery data.
+
+## AI Tutor execution
+
+The Chat client resolves a request inside the active thread. Explicit page numbers take precedence over an earlier lesson. A verified workbook result stores the print and PDF page, requested exercises, selected subitem and follow-up depth. The next eligible question re-fetches the matching evidence. The third follow-up can link an original exercise outside book-only mode. Missing transcriptions retain the original-page action. Recognized grammar headings are extracted from local student pages and are deliberately incomplete.
+
+Study commands select local actions using the active thread ID. The main conversation and side discussion have separate histories. A quoted text reference can carry through a follow-up without becoming a tool request. The model receives bounded history and validated level, language and style settings. Selected common mistakes have checked answers. Generated explanations never update grades. A conversation can still be ambiguous and a valid response shape cannot prove correctness.
+
+The browser calls tutorEngine.step with a versioned event. A correct answer, error, hint, reveal or skip changes a session with a fixed item list plus optional extra practice. Each attempt carries a stable session and item index. Next advances after feedback. Only graded, independent first attempts contribute independent skill evidence. The daily scheduler derives due items from account history in local calendar days. Multiple error days justify a recurring-error label. A single dictation substitution can identify a word. Ambiguous changes remain sentence-level evidence.
+
+The existing SQLite history table stores preference and tutorial records in the learner namespace. No new tables or migration are needed. The history endpoint can accept a newer in-flight tutorial snapshot that preserves saved items and attempts. Deletions win. A conflicting answer is not combined with the saved one. A concurrent edit can still lose an unsynced alternative. Keep the original device online until sync completes before switching devices. Legacy review records and manual vocabulary statuses remain separate.
 
 ## Story flow
 

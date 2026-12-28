@@ -1,5 +1,11 @@
 # Parléo development status
 
+## Current branch · AI Tutor
+
+Development and local acceptance are recorded in [the AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md). This branch is based on 5d7d11c. No merge, push, deployment, migration or production account changes were performed. The older production release section refers to the previous release only.
+
+Next work should prioritize conflict recovery for divergent answers, reviewed evidence beyond the current workbook sample and human evaluation of A1 dialogue quality. Test the isolated branch with real mobile browsers before proposing a rollout.
+
 ## v0.1.0-snapshot
 
 This private source snapshot preserves the existing application and tests. No business logic was refactored for the snapshot. Developer documentation is in English. Localized interface text, model instructions for Chinese output, French examples and multilingual test data remain intact. Local source materials, learner state, databases, cloud credentials, generated audio, dependencies and build outputs stay outside Git. A checkout alone does not restore personal data.
@@ -293,6 +299,8 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - Used the existing launchers and original accounts, speech meter and archive. The tunnel briefly timed out during restart, then returned the updated login. Wrangler dry run, node tests/gateway.test.mjs and the online Chrome checks passed. Anonymous requests to protected resources were rejected.
 - Verified the Google French voice inventory and replayed all 23 non-silent owner recordings through the Reader API on an isolated copy with synthesis disabled. No new cloud synthesis or production account sign-in was performed. Next, confirm fresh speech in a signed-in browser and test physical mobile playback.
 
+## AI Tutor iteration log
+
 - AI Tutor branch from 5d7d11c. Fixed five reported scope, search, mobile and chat navigation issues. Passed isolated Chrome selection, catalog, progress, layout, coaching and practice tests. Scope validation checks the outgoing lesson request separately from mastery.
 
 - Added version-checked tutorial sessions to account history with per-skill evidence and next-day plans. No database migration. Passed node tests/coach.test.cjs and Chrome continuity, practice and coaching including a wrong answer, assisted answer, second account, new browser, completion and next-day scheduling.
@@ -312,3 +320,5 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 - In a Chrome fixture with 90 long messages, 20 search events fell from 220 history reads to 20. Median synchronous handler time decreased from 1.4 to 0.5 ms. Moved the engine before history hydration to prevent an initialization race. The 168-case matrix passed again.
 
 - Checked the preview at 127.0.0.1 port 18769 with a random test password. Chrome verified Google disabled, a local workbook PDF byte range, anchored follow-ups and course grammar headings. All 78 Python tests passed. Workbook, references, focus, context, columns_live and immersion passed again.
+
+- Final branch checks passed 78 Python tests, 10 standalone Node scripts, 44 local browser scripts and a separate browser language suite across iterative runs. The final local endpoint sample used four Qwen calls for seven checked responses. Preview stopped after validation. No production rollout. See AI_TUTOR_UPGRADE_REPORT.md for scope, failures, local reproduction and remaining work.
