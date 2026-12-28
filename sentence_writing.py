@@ -4,6 +4,7 @@ import re
 
 from chat_quality import normalize
 import french_tools
+import teaching_checks
 from reader import Reading
 
 PREFIX = re.compile(
@@ -104,7 +105,7 @@ def fill(pending, body, generate, *, revision=False):
         value = result[key]
         if not isinstance(value,str) or "\n" in value or re.search(r"[.!?]\s+\S",value):
             raise ValueError("Expected a single French sentence")
-        output[key] = french_tools.corrected(Reading(text=value).text)
+        output[key] = teaching_checks.example(Reading(text=value).text)
     seen = {}
     for key, value in output.items():
         old = seen.setdefault(normalize(value), pending[key])

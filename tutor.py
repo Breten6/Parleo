@@ -5,6 +5,7 @@ import httpx
 import local_model
 import french_tools
 import grammar_match
+import teaching_checks as checks
 import sentence_writing
 import chat_quality
 from pydantic import BaseModel, Field
@@ -269,9 +270,10 @@ def detailed_lesson(item, body, language):
         first, second = "Tu peux m’envoyer ton adresse ?", "Ta maison est loin d’ici ?"
     else:
         answer, rule, first, one, second, two, caution = generate_explanation(item, body, language, fields)
-    first, second = map(french_tools.corrected, (first, second))
+
     first = first.removesuffix("("+one+")").strip() or first
     second = second.removesuffix("("+two+")").strip() or second
+    first,second = map(checks.polish_sentence, (first, second))
     return {"text":"\n\n".join([answer, rule, f"1. {first}\n{one}", f"2. {second}\n{two}",
                                    fields[-1]+" · "+caution]).strip()}
 
@@ -376,7 +378,7 @@ def checked_basics(item, language):
     return None
 
 
-def teach(item, body, *, revision=False):
+def teach(item, body, *, revision=False, reason=""):
     language = item.response_language()
     chinese = language == "Simplified Chinese"
     french = language == "French"
@@ -405,6 +407,8 @@ def teach(item, body, *, revision=False):
     if revision:
         system += (" The previous draft was incomplete or repetitive. Answer the latest question "
                    "from scratch. Give distinct new examples. Do not repeat any explanation or example.")
+    if reason:
+        system += " Repair the last validation failure. " + reason
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
     body["messages"] = [dict(role="system",content=system)]
@@ -417,7 +421,7 @@ def teach(item, body, *, revision=False):
         pairs.append(prior)
     for prior in reversed(pairs):
         body["messages"].append(dict(role="user",content=prior.question))
-        if not revision and not fresh_example:
+        if (not revision or reason) and not fresh_example:
             body["messages"].append(dict(role="assistant",content=prior.answer))
         elif fresh_example or chat_quality.FRESH.search(item.prompt):
             avoid = chat_quality.previous_examples(prior.answer)
@@ -451,14 +455,17 @@ def teach(item, body, *, revision=False):
                               properties={k:dict(type="string",minLength=1,maxLength=240) for k in ("example","meaning")})
         with httpx.Client(trust_env=False,timeout=90) as client:
             data = json.loads(complete(client,body))
-        return {"text":french_tools.corrected(direct(data["example"]))+"\n"+direct(data["meaning"])}
+        checks.claims(data["meaning"])
+        return {"text":checks.example(direct(data["example"]))+"\n"+direct(data["meaning"])}
     if (item.kind in ("chat","homework") and not subjects and item.style != "guided"
             and re.search(r"只给法语|只要答案|只给答案|不用解释|不要解释|just the answer", item.prompt, re.I)):
         body["messages"][-1]["content"] = f"Only the requested answer, no extras. {item.prompt}\n/no_think"
         body["format"] = dict(type="object", required=["answer"], additionalProperties=False,
                               properties={"answer":dict(type="string",minLength=1)})
         with httpx.Client(trust_env=False,timeout=90) as client:
-            return {"text":direct(json.loads(complete(client,body))["answer"])}
+            answer = direct(json.loads(complete(client,body))["answer"])
+            checks.claims(answer)
+            return {"text":checks.example(answer) if checks.OUTPUT.search(item.prompt) else answer}
     if item.style == "guided" and item.kind in ("chat","homework"):
         body["messages"][0]["content"] = (
             f"Guide a {item.level} learner in {language}. Ask ONE question. The hint is a short "
@@ -485,6 +492,10 @@ def teach(item, body, *, revision=False):
                 "French":"Repère le verbe conjugué.\nOù placer les deux éléments de la négation dans « Je parle » ?"
             }[language]}
         return {"text":hint+"\n"+question}
+    if (item.kind in ("chat","homework") and item.detailed and item.style=="normal" and
+            not item.context and not item.strict and not subjects and not verified_address(item)):
+        with httpx.Client(trust_env=False,timeout=90) as client:
+            return checks.compact(item,body,lambda:json.loads(complete(client,body)),direct)
     if detailed and item.kind in ("chat","homework") and not subjects:
         return detailed_lesson(item, body, language)
     if detailed and subjects:
@@ -515,7 +526,8 @@ def teach(item, body, *, revision=False):
                 "Use at most two short sentences for the answer. In the example field give only "
                 "one short French example specific to the current question.")
             reply = json.loads(complete(client,body))
-            return {"text":direct(reply[key]+"\n"+french_tools.corrected(reply["example"]))}
+            checks.claims(reply[key])
+            return {"text":direct(reply[key]+"\n"+checks.example(reply["example"]))}
         result = json.loads(complete(client,body))
     if any(not result[k].strip() for k in keys):
         raise ValueError("Empty field")
@@ -524,7 +536,8 @@ def teach(item, body, *, revision=False):
         lines.append("人称 | 变位" if chinese else "Sujet | Verbe" if french else "Subject | Verb")
         for key,label in zip(subjects,["Je","Tu","Il / Elle / On","Nous","Vous","Ils / Elles"]):
             lines.append(label+" | "+result[key].strip())
-    example = french_tools.corrected(result["exemple"].strip())
+    checks.claims(result[explanation])
+    example = checks.example(result["exemple"].strip())
     if not re.search("[一-鿿]",example) and example not in system and "Treat prior" not in example:
         lines.append(example)
     if not subjects or not all(result[k] in result[explanation] for k in subjects):
@@ -545,7 +558,7 @@ def reply(item: Turn, request: Request):
     if parts and not pending:
         request.state.engine = "reference"
         return sentence_writing.render(lines)
-    if not parts and (lesson := grammar_match.answer(item)):
+    if not parts and item.kind in ("chat","homework") and (lesson := checks.edit(item) or grammar_match.answer(item) or checks.form_reason(item)):
         request.state.engine = "reference"
         request.state.teaching_policy = "grammar." + lesson.get("grammar", {}).get("key", "clarify")
         return lesson
@@ -639,9 +652,20 @@ def reply(item: Turn, request: Request):
         if item.kind in ("chat", "homework"):
             if checked := checked_basics(item, item.response_language()):
                 return {"text":checked}
+            reason = ""
             for revision in (False, True):
                 try:
-                    draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision)
+                    draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision,reason=reason)
+                    if item.detailed and not verified_address(item) and item.style != "guided":
+                        for line in re.findall(r"(?m)^\d+\. (.+)$", draft["text"]):
+                            checks.example(line)
+                        checks.claims(draft["text"])
+                except checks.Rejected as exc:
+                    request.state.teaching_policy = "teaching.rejected"
+                    reason = str(exc)
+                    if revision:
+                        return checks.uncertain(item.response_language())
+                    continue
                 except (IncompleteDraft, json.JSONDecodeError):
                     if revision:
                         raise

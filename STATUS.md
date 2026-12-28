@@ -406,3 +406,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Teaching checks candidate
 - Extended the offline library to 26 constructions. Follow only parent links when available. Retain linear history for old imports.
 - Passed `node tests/intents.test.cjs` and 10 tests from `python -m unittest discover -s tests -p test_grammar_library.py`. Pending generated-draft checks and a new paired trial.
+
+### Frozen teaching runtime
+- Added bounded example, morphology and explanation checks before returning Chat drafts. Repair once or state uncertainty. Verified single-clause edits do not need a model.
+- Passed 42 tests across test_tutor, test_chat_quality, test_french_tools, test_sentence_writing and test_teaching_checks via unittest discovery. Next, run new paired integrated trials. No production change.
