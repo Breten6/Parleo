@@ -35,6 +35,15 @@ class TeachingChecks(unittest.TestCase):
         self.assertIn("parler",self.send("Nous parlons 的动词词尾为什么是 ons？"))
         model.assert_not_called()
 
+    def test_age_sensation_and_ligature(self):
+        for line in ["Je suis faim.", "Il est dix-neuf ans.", "Tu es quatre-vingt-un ans."]:
+            with self.assertRaises(checks.Rejected):
+                checks.example(line)
+        self.assertEqual(checks.example("J’ai deux soeurs."),"J’ai deux sœurs.")
+        self.assertEqual(checks.example("Je suis un enfant de cinq ans."),"Je suis un enfant de cinq ans.")
+        with self.assertRaises(checks.Rejected):
+            checks.claims("**Maison** is a masculine noun.")
+
     def test_no_implicit_selection(self):
         for answer in ("Il lit. Elle écrit.","J’aime lire.\nTu chantes.","Je suis prête.","Je parle à ma tante."):
             self.assertIsNone(checks.edit(Turn(kind="chat",prompt="改成 nous",turns=[dict(question="Example",answer=answer)])))

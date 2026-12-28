@@ -414,3 +414,7 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Pronunciation guide preview
 - Added local tips to phrase and multi-sentence replies, slow playback, saving to Today, in-card analysis reuse and cancellation. Preserved explicit playback and Forvo.
 - 121 Python tests, JS syntax, ten Node test files and 42 simulated browser suites passed. Repeated reading-list, phrase, side and continuity after the cancellation and display changes. Seven local Thomas recordings passed continuous playback and slow replay in muted Chrome. No live cloud synthesis or learner data used. Paired teaching assessment pending.
+
+### Additional development probes
+- Separate development checks found missed compound ages with être and false spelling alerts for the unligated form of sœur. Verify the replacement with the dictionary before applying it. Strip Markdown wrappers while checking gender claims.
+- 122 Python tests and ten Node suites passed. These fixes are outside the frozen teaching trial and receive no credit in its score.

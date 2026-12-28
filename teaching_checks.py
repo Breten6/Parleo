@@ -53,8 +53,14 @@ def example(line):
         errors, spelling = fr.checker().getParagraphErrors(line)
     if any(e["sRuleId"].startswith(("g1__","g2__","g3__","gv1__","gv2__","gn1__")) for e in errors):
         raise Rejected("Check French agreement, determiner and verb form.")
-    if any(e.get("sValue","").islower() and e.get("sType")=="WORD" for e in spelling):
-        raise Rejected("Use French words with standard spelling.")
+    for error in reversed(spelling):
+        token=error.get("sValue","")
+        if error.get("sType")!="WORD" or not token.islower():
+            continue
+        ligature=token.replace("oe","œ")
+        if ligature==token or not fr.morphology(ligature):
+            raise Rejected("Use French words with standard spelling.")
+        line=line[:error["nStart"]]+ligature+line[error["nEnd"]:]
     lower = line.lower().replace("’","'")
     for m in re.finditer(rf"(?:^|[.!?]\s+){SUBJECT}(?:ne |n')?({WORD})\b", lower):
         subject, verb = subject_of(m[1]), m[2]
@@ -63,14 +69,18 @@ def example(line):
                 "/:V" in t and ":Ip" in t for t in tags) and not any(
                 "/:V" in t and ":"+("1s","2s","3s","1p","2p","3p")[fr.PERSON[subject]] in t for t in tags):
             raise Rejected("Match the conjugation to the subject.")
-    if re.search(r"\b(?:suis|es|est|sommes|êtes|sont) (?:\d+|vingt|trente|dix) ans?\b",lower):
+    number = r"(?:\d{1,3}|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cent)"
+    if re.search(rf"\b(?:suis|es|est|sommes|êtes|sont) {number}(?:[ -](?:et[ -])?{number}){{0,4}} ans?\b",lower):
         raise Rejected("Express age with avoir.")
+    if re.search(rf"\b{SUBJECT}(?:ne |n')?(?:suis|es|est|sommes|êtes|sont) (?:pas )?(?:faim|soif)\b",lower):
+        raise Rejected("Use avoir with faim or soif.")
     return line
 
 
 def claims(text):
     """Reject contradictory teaching statements even in a fluent draft."""
-    low=text.lower().replace("’","'")
+    low=text.lower().replace("’","'").replace("**","")
+    low=re.sub(r"[«»“”\x60]", "",low)
     if re.search(r"https?://|according to (?:your|the) textbook|教材第\s*\d+|(?:always|never) (?:use|takes?|agree)|一律|永远只能",low):
         raise Rejected("Avoid absolute rules and unsupported references.")
     for token, label in re.findall(
