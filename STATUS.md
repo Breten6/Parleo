@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Production · v0.1.90 · Workbook answers and microphone practice
+
+- Fast-forwarded main from 52b18c5 to 2d82d12. The workbook fix is 506d951, on-device speech practice is db9221f and the remaining changes provide attribution and release checks. Installed only local assets under private/phones and private/p0/layout/workbook/12.json. No GitHub push, schema migration, gateway deployment or access change.
+- Three SQLite backups under private/releases/before-practice-20261228-165757 passed integrity checks. After rollout the read-only verify.py comparison confirmed preservation of accounts, snapshots, history, languages, voice archive, usage and reminders.
+- Restarted the existing Mobile.command and Online.command after an initial public 503. Leave both launchers running and the Mac awake. Repeated GET /health and the public login badge returned v0.1.90. Running node tests/online.browser.cjs passed mobile login layout, invite-link forwarding, POST handling and denial of anonymous access to course, learner, voice and model assets.
+- From main, ran tests/account_server.py on loopback port 18991 with a disposable database and simulated Google. QA_PORT=18991 node tests/release.browser.cjs and tests/workbook-review.browser.cjs passed. The three tests/voice-practice.browser.cjs cases in docs/audio.md passed again with simulated microphone samples and real local inference.
+- No live learner login, real microphone, paid speech request or physical handset was used. Next check first model download speed through the authenticated public route and test real speakers with consent on mobile Safari and Chrome. Only verified workbook entries receive checked solutions.
+
 ## Production · v0.1.87 · Verified teaching and interactive IPA
 
 - Main advanced from ba6a1f4 to 335ca5a by fast-forward. Runtime c1490e0 uses local Qwen3.5 9B and 26 sourced grammar cards. [Trial results and limitations](TEACHING_TRIAL.md) include both independent comparisons, the rejected versions and the subsequent regression runs.
