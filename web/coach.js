@@ -5,9 +5,9 @@ window.coach=(()=>{
   try{return Object.values(read('learning')?.results||{})}
   catch{return []} // Writes still require a successful read in learning.tutorSave.
  }
- const sessions=()=>records().filter(r=>r.type==='tutorial').sort((a,b)=>b.updated-a.updated);
+ const sessions=(snapshot=records())=>snapshot.filter(r=>r.type==='tutorial').sort((a,b)=>b.updated-a.updated);
  const history=()=>E.history(sessions());
- const preferences=()=>records().filter(r=>r.type==='preferences').sort((a,b)=>b.created-a.created)[0]||{};
+ const preferences=(snapshot=records())=>snapshot.filter(r=>r.type==='preferences').sort((a,b)=>b.created-a.created)[0]||{};
  const text=(q,key)=>locale==='en'?q[key]:q[key+'Zh']||q[key];
  const grid=()=>node('div','','tools');
  const b=(root,title,fn,id,primary=false)=>{
@@ -145,8 +145,8 @@ window.coach=(()=>{
   }
   return {key:w,prompt:card[2],answer:w,skill:'spelling',why:card[3]};
  }
- function today(lead){
-  const profile=preferences(),past=sessions(),unfinished=past.filter(r=>r.phase!=='done');
+ function today(lead,stats){
+  const profile=preferences(stats.snapshot),past=sessions(stats.snapshot),unfinished=past.filter(r=>r.phase!=='done');
   const plan=node('section','','lessonPlan'),actions=grid(),summary=node('p'),list=node('div');
   const duration=node('select');duration.id='minutes';duration.setAttribute('aria-label',t('Minutes','分钟'));
   for(const m of [5,10,20,30,0])duration.add(new Option(m?m+' min':t('Custom','自定义'),m));
@@ -158,7 +158,7 @@ window.coach=(()=>{
   let tasks=[];
   function build(){
    custom.hidden=duration.value!=='0';
-   const due=E.schedule(past),bankDue=practice.pool().due;
+   const due=E.schedule(past),bankDue=stats.due;
    const candidates=[...new Set([...bankDue,...(window.currentLessonTerms||[])])];
    const n=minutes(),seen=new Set();
    tasks=[];
@@ -172,7 +172,7 @@ window.coach=(()=>{
   }
   function renderPlan(){
    list.replaceChildren();
-   summary.textContent=(past.length||practice.pool().week.length?t('Suggested','建议'):t('Starter plan','初始建议'))+' · '+tasks.length+t(' prompts',' 题');
+   summary.textContent=(past.length||stats.week.length?t('Suggested','建议'):t('Starter plan','初始建议'))+' · '+tasks.length+t(' prompts',' 题');
    const reasons={pattern:t('Missed on multiple days','多天答错'),error:t('Recent mistake','近期错题'),due:t('Due for recall','到期复习'),lesson:t('Current lesson','当前课'),starter:t('A1 practice','A1 巩固')};
    tasks.forEach((q,i)=>{
     const row=grid();row.append(node('span',q.key+' · '+reasons[q.reason]));
@@ -187,7 +187,7 @@ window.coach=(()=>{
   plan.append(actions,details);
   for(const session of unfinished.slice(0,3))b(plan,t('Resume · ','继续 · ')+session.title+' '+(session.index+1)+' / '+session.items.length,()=>draw(session),'resume-'+session.id);
   const more=grid();
-  const difficult=practice.pool().errors.slice(0,8);
+  const difficult=stats.errors.slice(0,8);
   if(difficult.length)b(more,t('Listen to mistakes','错词听力'),()=>{
    $('storyFocus').value=difficult.join(', ');
    $('storyTopic').value=t('A short A1 scene using the words I missed','用我答错的词写一个简短 A1 场景');

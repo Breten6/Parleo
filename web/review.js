@@ -47,8 +47,9 @@ else (()=>{
   const b=button(t(en,zh),fn);if(id)b.id=id;root.append(b);return b;
  };
  function pool(){
-  const {cards,errors,week}=plan(records());
-  const attempts=window.coach?.history()||[];
+  const snapshot=records();
+  const {cards,errors,week}=plan(snapshot);
+  const attempts=tutorEngine.history(snapshot);
   for(const entry of attempts){
    if(!['listening','spelling','meaning'].includes(entry.skill)||!entry.errors||entry.streak||entry.key.length>60)continue;
    if(!errors.includes(entry.key))errors.push(entry.key);
@@ -56,7 +57,7 @@ else (()=>{
   const list=bank.snapshot(),now=calendar(Date.now());
   const due=list.filter(([w,s])=>cards.has(w)?cards.get(w).due<=now:s!=='master')
    .sort(([a],[b])=>(cards.get(a)?.due||Infinity)-(cards.get(b)?.due||Infinity)).map(([w])=>w);
-  return {due,errors,week,cards};
+  return {due,errors,week,cards,snapshot};
  }
  let sound,controller;
  function silence(){controller?.abort();if(sound){sound.pause();URL.revokeObjectURL(sound.src);sound=null}}
@@ -176,8 +177,8 @@ else (()=>{
   draw();
  }
  const lessonActions=node('div','','tools');$('chapterCount').after(lessonActions);
- function refresh(){
-  const {due,week,errors}=pool();
+ function refresh(event){
+  const summary=pool(),{due,week,errors}=summary;
   const chosen=method.value||'cards';
   method.replaceChildren(...[['cards','Flashcards','翻卡'],['write','Chinese → French','看中文写法语'],['listen','Dictation','听写'],['cloze','Fill the blank','填空']].map(([key,en,zh])=>new Option(t(en,zh),key)));
   method.value=chosen;
@@ -201,16 +202,17 @@ else (()=>{
    const global=act(settings,'All due ↗ '+due.length,'全部到期 ↗ '+due.length,()=>location.hash='today','globalDue');
    global.title=t('Global review on Today','前往今天查看全局复习');
   }
-  lessonActions.replaceChildren();
-  const terms=()=>[...$('chapterTerms').querySelectorAll('button')].map(b=>b.textContent);
-  act(lessonActions,'Review','复习',()=>start(terms()));
-  act(lessonActions,'Dictate','听写',()=>start(terms(),'listen'));
-  act(lessonActions,'Fill gaps','填空',()=>start(terms(),'cloze'));
   if(missed.length)act(settings,'Listen · '+Math.min(12,missed.length),'错词听力 · '+Math.min(12,missed.length),()=>{
    $('storyFocus').value=missed.slice(0,12).join(' ');
    $('storyTopic').value=t('An A1 story using these difficult words','用这些易错词写一篇 A1 故事');
    location.hash='listen';$('storyTopic').focus();
   });
+  if(event?.type==='bank-selection')return;
+  lessonActions.replaceChildren();
+  const terms=()=>[...$('chapterTerms').querySelectorAll('button')].map(b=>b.textContent);
+  act(lessonActions,'Review','复习',()=>start(terms()));
+  act(lessonActions,'Dictate','听写',()=>start(terms(),'listen'));
+  act(lessonActions,'Fill gaps','填空',()=>start(terms(),'cloze'));
   const pos=textbook.current(),text=read('passage'),favorites=read('savedSentences')||[];
   home.replaceChildren();
   const lead=node('article','','daily'),line=node('div','','tools');
@@ -223,7 +225,7 @@ else (()=>{
    quick.onclick=()=>{if(available)start(window.currentLessonTerms,'cards',5);else location.hash='read'};
   }
   act(line,'Open words','打开词库',()=>location.hash='library');
-  home.append(lead);window.coach?.today(lead);
+  home.append(lead);window.coach?.today(lead,summary);
   const grid=node('div','','dailyGrid');home.append(grid);
   function tile(title,description,fn){
    const b=button('',fn);b.append(node('strong',title+'  ↗'),node('small',description));grid.append(b);
@@ -237,7 +239,7 @@ else (()=>{
   tile(t('Listening','听力'),lesson?.title||read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
   tile(t('Mistakes','易错词'),errors.slice(0,5).join(' · ')||t('No mistakes recorded','暂无错题'),()=>start(errors,'write'));
   const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-6);
-  for(const session of window.coach?.sessions()||[]){
+  for(const session of summary.snapshot.filter(s=>s.type==='tutorial')){
    for(const a of session.attempts)if(!a.retry&&a.at>=cutoff&&(tutorEngine.wrong(a)||a.grade==='correct'))week.push(a.hint?'hint':a.grade);
   }
   const weekText=week.length?week.filter(x=>x==='correct').length+' / '+week.length:t('No attempts yet','暂无记录');
