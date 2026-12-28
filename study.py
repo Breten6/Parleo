@@ -36,6 +36,18 @@ def index():
     return HTMLResponse(versioned_page("web/index.html"))
 
 
+@core.get("/speech-engine/{asset}")
+def speech_engine(asset: str):
+    # The recognizer has no upload endpoint. Never serve arbitrary private files.
+    types = {"phones.onnx": "application/octet-stream", "labels.json": "application/json",
+             "ort.wasm.min.mjs": "text/javascript", "ort-wasm-simd-threaded.mjs": "text/javascript",
+             "ort-wasm-simd-threaded.wasm": "application/wasm"}
+    folder = Path(__file__).resolve().parent / "private" / "phones"
+    if asset not in types or not (folder / asset).is_file():
+        raise HTTPException(404)
+    return FileResponse(folder / asset, media_type=types[asset])
+
+
 @core.get("/word")
 def word(word: str):
     try:

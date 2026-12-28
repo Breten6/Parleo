@@ -12,6 +12,12 @@ This checkout includes [offline grammar references](docs/grammar-library.md), pr
 
 In Chat, ask for the difference between *savoir* and *connaître*, then request another example. For pronunciation, try “Read these sentences « Nous sommes avec eux. » « Ils vont chez elle. »”. Tap the underlined IPA to open a pronunciation tip. Slow playback and saving a sentence are explicit actions. For unlisted phrases use the row’s IPA action or analyze the list in order. The save action uses the current browser’s Today list.
 
+### Local practice branch
+
+Use **Record & review** in an IPA guide or open the practice button on a sentence list. Load the scorer, then start recording. Compare a take with the original, replay the highlighted region and try the same line again. This requires the optional [local speech assets](docs/audio.md#on-device-pronunciation-practice) and a browser with microphone permission. Feedback is provisional. It never changes mastery.
+
+For workbook requests, specify the printed page and exercise numbers. Try “Complete workbook P9 exercises 1 and 2 and check against the answers”. The app separates checked solutions from source questions and links to each available answer page. Without a checked entry it offers the original page. Verified transcripts and PDFs are private local assets.
+
 ### Isolated developer preview
 
 Use an isolated checkout and a private browser window. The optional course argument points to the local directory containing the book catalog, page layouts and references. Omit it in a standalone checkout without licensed material.

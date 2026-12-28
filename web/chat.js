@@ -509,8 +509,10 @@ function jumpBack(r){
  openThread(th.id);location.hash='chat';modal.close();
  requestAnimationFrame(()=>$('msg-'+r.messageId)?.scrollIntoView({block:'center'}));
 }
-// The guide shares the active player and never opens a microphone.
-function ipaGuide(host,text,ipa,play){
+function startPractice(lines,index,lookup,play){
+ voicePractice.open({lines,index,lookup,play,t,stop:()=>{stopSpeech();glossaryPlayer.stop()}});
+}
+function ipaGuide(host,text,ipa,play,openPractice){
  const trigger=button('/'+ipa+'/',()=>{
   const opening=panel.hidden;
   panel.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
@@ -543,6 +545,7 @@ function ipaGuide(host,text,ipa,play){
   saveLine.textContent=saveLine.disabled?t('已收藏','Saved'):t('收藏句子','Save sentence');
  }
  actions.append(button(t('▶ 播放','▶ Play'),()=>play(false)),practice,saveLine);
+ actions.append(button(t('跟读评分','Record & review'),openPractice||(()=>startPractice([text],0,()=>ipa,(_,slow)=>play(slow)))));
  panel.append(header,el('div',note),actions);
  host.append(trigger,panel);
  for(const source of [panel,trigger])source.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();close.click()}});
@@ -620,7 +623,11 @@ function sentencePlayer(box,r){
   t('共 '+sentences.length+' 句',sentences.length+' sentences');
  const mode=el('small',t('Forvo · 点选单句搜索真人发音','Forvo · Select a sentence to search for recordings'),'listMode');
  mode.hidden=!human();
- const pending=[],cache=new Map();
+ const pending=[],cache=new Map(),phonetics=new Map();
+ const practice=i=>startPractice(sentences,i,async j=>{
+  if(!phonetics.has(j))phonetics.set(j,(await api('/reader/ipa',{text:sentences[j]})).value);
+  return phonetics.get(j);
+ },(j,slow)=>start(j,false,slow));
  const rows=sentences.map((text,i)=>{
   const row=el('div','','sentenceRow');
   const play=button('',()=>start(i,false));
@@ -631,7 +638,10 @@ function sentencePlayer(box,r){
   const details=el('div','','sentenceDetails');details.hidden=true;
   function display(data){
    details.hidden=false;details.replaceChildren();
-   if(data.phonetics)ipaGuide(details,text,data.phonetics,slow=>start(i,false,slow));
+   if(data.phonetics){
+    phonetics.set(i,data.phonetics);
+    ipaGuide(details,text,data.phonetics,slow=>start(i,false,slow),()=>practice(i));
+   }
    details.append(el('div',data.meaning||t('翻译暂不可用','Translation unavailable'),'sentenceMeaning'));
    const guide=details.querySelector('.ipaCoach');
    if(guide)details.append(guide);
@@ -706,7 +716,7 @@ function sentencePlayer(box,r){
  }
  bar.append(all,stop,audio,status);
  const summary=el('div','','listSummary');
- summary.append(el('small',count,'listCount'));
+ summary.append(el('small',count,'listCount'),button(t('逐句跟读评分','Practice line by line'),()=>practice(0)));
  if(pending.length){
   const caption=t('显示全部音标和翻译','Show all IPA and translations');
   let batch;
