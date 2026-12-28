@@ -2,7 +2,7 @@
 function intent(q,last,role,imported){
  if(imported)return 'homework';
  if(role)return 'turn';
- if(formQuestion(q))return 'homework';
+ if(formQuestion(q)||sentenceWriting(q))return 'homework';
  if(/怎么|怎样|what happens|how would|如何|功能|怎么生成|怎么写|怎么保存|how (?:can|do|should|would|to|does)|不要|别帮|不想|what is the/i.test(q))return 'chat';
  if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$))\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
  /^(?:请)?把\s*(?:这个词|它|[\p{Script=Latin}’'-]+)\s*(?:加入词库|存入词库|保存到词库)[。！!]?$/iu.test(q))return 'save';
@@ -134,10 +134,15 @@ function teachingTool(prompt){
  if(/^(请|帮我|开始|来一轮|start )*(语法专项|语法练习|练习语法|grammar practice)/i.test(q))return 'grammar';
  return null;
 }
+// Keep Chinese writing requests out of the French audio/IPA extractor.
+function sentenceWriting(q){
+ return /^(?:请帮我|请|帮我)?(?:用法语)?(?:写(?:法语)?句子|造句|翻译成法语|翻成法语|逐句翻译|翻译|(?:就|只要)?最简单的|简单一点|只给法语|只要答案)[：:，,\s]*[«“「"]?\s*[\u4e00-\u9fff]/.test(q.trim())
+  && !/[a-zà-öø-ÿœ]|发音|音标|朗读|怎么读|教材|练习册|第\d+页|如何|怎么翻译|不要|英文|英语/i.test(q);
+}
 function teachingStyle(q,profile,prior){
  const level=/^[ABC][12]$/.test(profile.level)?profile.level:'A1';
  const guided=/苏格拉底|引导我|不要直接给答案|socratic|guide me/i.test(q);
- const brief=/简单一点|简短|简洁|brief|simpler/i.test(q);
+ const brief=/最简单|再简单点|只给法语|只要答案|简单一点|简短|简洁|brief|simpler/i.test(q);
  const detail=/详细|detail/i.test(q);
  const style=guided?'guided':brief?'brief':detail?'detailed':/普通问答|直接回答|normal mode/i.test(q)?'normal':prior||profile.depth||'normal';
  return {style,level,detailed:style!=='guided'&&style!=='brief'};
@@ -160,6 +165,7 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
  }
  const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^(?:play|read|translate)\s/i.test(s);
  const q=clean(prompt);
+ if(!imported&&sentenceWriting(prompt))return null;
  const reject=s=>/不要|不想|别读|为什么|区别|规则|什么是音标|教材|练习册|单词表|词表|词汇表|选择题|怎么设置|设置|切换|语音额度|不能|不了|没有|出错|失败|doesn.t work|\b(?:why|rules?|settings|quota|error|don.t|what is ipa)\b/i.test(s);
  if(imported||/^(?:trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(q)&&valid(q)){
   // A single OCR instruction is a phrase. Keep multi-question assignments in Homework.

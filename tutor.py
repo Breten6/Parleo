@@ -4,6 +4,7 @@ import re
 import httpx
 import local_model
 import french_tools
+import sentence_writing
 import chat_quality
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -534,7 +535,14 @@ def teach(item, body, *, revision=False):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
-    checked = french_tools.reference(item)
+    parts = sentence_writing.sources(item)
+    lines, pending = sentence_writing.translations(parts)
+    if len(pending) > 20:
+        raise HTTPException(422, "Split translations into groups of up to 20 sentences")
+    if parts and not pending:
+        request.state.engine = "reference"
+        return sentence_writing.render(lines)
+    checked = None if parts else french_tools.reference(item)
     if checked:
         request.state.engine = "reference"
         return {"text":checked}
@@ -565,6 +573,21 @@ def reply(item: Turn, request: Request):
                     messages=[dict(role="system",content=system),
                               dict(role="user",content=json.dumps(item.model_dump(),ensure_ascii=False))],
                     options={"num_ctx": local_model.CONTEXT, "temperature":0.35,"num_predict":1500})
+        if pending:
+            with httpx.Client(trust_env=False, timeout=90) as client:
+                for revision in (False, True):
+                    try:
+                        lines.update(sentence_writing.fill(
+                            pending, body, lambda data: complete(client, data), revision=revision))
+                        break
+                    except sentence_writing.RepeatedTranslation:
+                        request.state.repeated = True
+                        if revision:
+                            raise HTTPException(409, "Repeated translation") from None
+                    except ValueError:
+                        if revision:
+                            raise
+            return sentence_writing.render(lines)
         if item.kind == "screenshot":
             if not item.context.strip():
                 raise HTTPException(422, "Missing screenshot text")

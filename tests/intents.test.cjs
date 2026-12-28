@@ -73,3 +73,14 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
  assert.doesNotMatch(verb,/je habite|habitude|习惯/i);
  assert.equal(formQuestion('être的多种形式'),'être');
 }
+
+{
+ const {phraseRequest,teachingStyle}=require('../web/intents');
+ for(const q of ['写句子：« 我喜欢阅读» « 我喜欢舞蹈» 拍照',
+                 '就最简单的« 我喜欢阅读» « 我喜欢舞蹈» « 我喜欢拍照»','翻译成法语：我喜欢唱歌、画画']){
+  assert.equal(intent(q),'homework',q);
+  assert.equal(phraseRequest(q,{messages:[]},{},null),null);
+ }
+ assert.equal(phraseRequest('翻译 Bonjour madame.',{messages:[]},{},null)?.text,'Bonjour madame.');
+ assert.equal(teachingStyle('就最简单的«我喜欢阅读»',{}).style,'brief');
+}
