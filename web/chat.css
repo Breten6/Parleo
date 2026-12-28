@@ -178,3 +178,23 @@ main:has(>#chat:not([hidden])) header strong{font-size:29px}
 .phrasePlayer audio{flex:1 1 226px;width:100%;max-width:100%;min-width:0;height:42px}
 .phrasePlayer small{flex-basis:100%}
 .phrasePlayer small:empty{display:none}
+
+.chatInput{display:grid;align-items:end;grid-template-columns:42px minmax(0,1fr);gap:8px;min-width:0}
+#attachChat{display:grid;place-items:center;background:var(--glow);color:var(--ink);padding:0}
+#chatImages{grid-column:1/-1;display:flex;gap:10px;padding:4px 2px 8px;max-width:100%;overflow-x:auto}
+#chatComposer.hasImages #ideas{display:none}
+.chatDraft{position:relative;flex:none;display:flex;align-items:center;gap:6px}
+#chat .chatThumb{display:grid;place-items:center;padding:0;overflow:hidden;background:var(--paper);width:78px;height:66px}
+.chatThumb img{display:block;object-fit:contain;width:100%;height:100%;min-height:0;min-width:0}
+#chat .dropImage{position:absolute;top:-4px;left:52px;min-height:30px;width:30px;padding:0;border-radius:50%;font-size:20px;background:var(--panel);color:var(--ink)}
+.sentImages{display:flex;flex-wrap:wrap;gap:6px;margin-block:3px}
+#thread .sentImages .chatThumb{width:min(212px,100%);height:auto;max-height:166px}
+#thread .sentImages img{width:100%;height:auto;max-height:164px;min-height:50px}
+.chatViewer{width:min(1120px,96vw);max-height:93dvh;overflow:auto;padding:12px;background:var(--panel);color:var(--ink)}
+.chatViewer::backdrop{background:#071915cc}
+.imageFrame{overflow:auto;max-height:67dvh;margin-block:8px;text-align:center}
+.imageFrame img{display:block;max-width:100%;max-height:67dvh;margin:auto}
+.imageFrame.zoom img{max-width:none;max-height:none}
+.chatViewer textarea{width:100%;height:18dvh}
+.chatViewer details p{white-space:pre-wrap}
+@media(max-width:660px){#chatComposer.hasImages #ask{min-height:64px}}

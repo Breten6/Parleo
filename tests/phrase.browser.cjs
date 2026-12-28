@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#chooseScope');
   await p.locator('.scopeFooter button').first().click();
   await p.check('#pick-u1');await p.click('#applyScope');
-  await p.route('**/slides/ocr',r=>r.fulfill({json:{lines:['Trouvez un ami','français']}}));
+  await p.route('**/chat/images',async r=>r.fulfill({json:{id:(await (await r.fetch()).json()).id,lines:['Trouvez un ami','français']}}));
   if(!process.env.LIVE)await p.route('**/reader/translation',r=>r.fulfill({json:{value:'找一位法国朋友'}}));
   const send=async text=>{
    if(text)await p.fill('#ask',text);
@@ -31,11 +31,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.press('#ask','Enter');
    await p.waitForFunction(n=>document.querySelectorAll('#thread .bubble').length>n&&!$('submitChat').disabled,n,{timeout:75000});
   };
-  await p.evaluate(()=>{
-   const data=new DataTransfer();data.items.add(new File(['test'],'exercise.png',{type:'image/png'}));
+  await p.evaluate(async()=>{
+   const canvas=document.createElement('canvas');
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve));
+   const data=new DataTransfer();data.items.add(new File([blob],'exercise.png',{type:'image/png'}));
    $('ask').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}));
   });
-  await p.waitForFunction(()=>$('ask').value.includes('\n'));
+  await p.waitForSelector('.chatDraft .chatThumb');assert.equal(await p.inputValue('#ask'),'');
   for(const q of [null,'我要意思和音标和发音',fr+'的啊',fr+'的发音']){
    await send(q);
    const r=await p.evaluate(()=>{const d=read('learning');return d.results[d.threads.find(t=>t.id===d.active).messages.at(-1).resultId]});

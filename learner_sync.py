@@ -1,4 +1,5 @@
 """Single-owner deployment. Resolve the learner on the server only."""
+import chat_images
 from contextlib import closing
 import json
 import os
@@ -107,6 +108,7 @@ def history(request: Request, data: HistoryChanges):
         if data.revision > latest:
             raise HTTPException(409, "History database changed")
         revision = latest + 1
+        added, removed = set(), set()
         for key, item in data.changes.items():
             row = db.execute("SELECT revision,body FROM history WHERE learner=? AND key=?",
                              (learner,key)).fetchone()
@@ -121,9 +123,15 @@ def history(request: Request, data: HistoryChanges):
                         and not any(k in previous for k in completed)
                         and any(k in item for k in completed)):
                     continue
+            if key.startswith("message:"):
+                before = chat_images.references(json.loads(row[1])) if row else set()
+                after = chat_images.references(item)
+                added.update(after - before)
+                removed.update(before - after)
             body = None if item is None else json.dumps(item, ensure_ascii=False)
             db.execute("INSERT OR REPLACE INTO history VALUES (?,?,?,?)", (learner,key,revision,body))
             latest = revision
+        chat_images.reconcile(db,database,learner,profile,added,removed)
         changes = {key: json.loads(body) if body else None for key,body in db.execute(
             "SELECT key,body FROM history WHERE learner=? AND revision>? ORDER BY revision,rowid",
             (learner,data.revision))}

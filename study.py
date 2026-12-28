@@ -1,5 +1,7 @@
 """Local-only study server. No model or cloud credentials required."""
 from fastapi import Request
+import chat_images
+import learner_sync
 from accounts import protect
 from tutor import router as tutor_router
 from learner_sync import router as learner_router
@@ -51,11 +53,12 @@ OCR_LIMIT = 12 * 1024 * 1024
 ocr_slot = BoundedSemaphore(1)
 
 
-def recognize(data):
+def recognize(data, chat=False):
     if not ocr_slot.acquire(blocking=False):
         raise HTTPException(429, "正在识别另一张图片，请稍后重试")
     try:
-        result = subprocess.run([root / ".venv/bin/slide-ocr"], input=data,
+        command = [root / ".venv/bin/slide-ocr"] + (["--chat"] if chat else [])
+        result = subprocess.run(command, input=data,
                                 capture_output=True, timeout=40)
         if result.returncode == 2:
             raise HTTPException(422, "图片损坏或超过 3200 万像素，请裁剪后重试")
@@ -72,6 +75,10 @@ def recognize(data):
 async def slide_ocr(request: Request):
     if request.headers.get("x-parleo") != "slides":
         raise HTTPException(403, "请使用本机课程导入页")
+    return {"lines": await run_in_threadpool(recognize, await image_bytes(request))}
+
+
+async def image_bytes(request):
     data = bytearray()
     async for chunk in request.stream():
         if len(data) + len(chunk) > OCR_LIMIT:
@@ -79,7 +86,21 @@ async def slide_ocr(request: Request):
         data.extend(chunk)
     if not data.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
         raise HTTPException(415, "请选择 PNG 或 JPEG 截图")
-    return {"lines": await run_in_threadpool(recognize, bytes(data))}
+    return bytes(data)
+
+
+@core.post("/chat/images")
+async def chat_upload(request: Request):
+    profile = chat_images.account(request)
+    data = await image_bytes(request)
+    lines = await run_in_threadpool(recognize, data, chat=True)
+    key = await run_in_threadpool(chat_images.stage, learner_sync.database, profile, data)
+    return {"id": key, "lines": lines}
+
+
+@core.api_route("/chat/images/{key}", methods=["GET","DELETE"])
+def chat_image(key: str, request: Request, thumbnail: bool = False):
+    return chat_images.access(learner_sync.database, request, key, thumbnail)
 
 
 @core.get("/textbook/one")

@@ -57,6 +57,23 @@ do {
         if chinese.contains(where: { $0.0.contains(CGPoint(x:box.midX, y:box.midY)) }) { continue }
         if let text = observation.topCandidates(1).first?.string { rows.append((box,text)) }
     }
-    let lines = rows.sorted { $0.0.midY > $1.0.midY }.map { $0.1 }
+    let ordered = rows.sorted { $0.0.midY > $1.0.midY }
+    var lines: [String] = []
+    if CommandLine.arguments.contains("--chat") {
+        // Vision often separates the two halves of a fill-in exercise at the blank.
+        var line: [(CGRect, String)] = []
+        func flush() {
+            lines.append(line.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " "))
+            line.removeAll(keepingCapacity: true)
+        }
+        for (box, text) in ordered {
+            if let first = line.first?.0,
+               abs(first.midY - box.midY) > 0.48 * min(first.height, box.height) { flush() }
+            line.append((box, text))
+        }
+        if !line.isEmpty { flush() }
+    } else {
+        lines = ordered.map { $0.1 }
+    }
     FileHandle.standardOutput.write(try JSONEncoder().encode(lines))
 } catch { exit(3) }

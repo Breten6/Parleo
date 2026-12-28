@@ -145,6 +145,7 @@ class Glossary(BaseModel):
 
 
 class Turn(BaseModel):
+    automatic: bool = Field(default=False,exclude=True)
     detailed: bool = False
     style: Literal["guided", "normal", "brief", "detailed"] = Field(default="normal", exclude=True)
     level: Literal["A1","A2","B1","B2","C1","C2"] = Field(default="A1", exclude=True)
@@ -155,7 +156,7 @@ class Turn(BaseModel):
         return {"zh-CN":"Simplified Chinese", "en":"English", "fr":"French"}[code]
 
     turns: list[PriorTurn] = Field(default_factory=list,max_length=8,exclude=True)
-    kind: Literal["glossary", "chat", "role", "dialogue", "homework", "supplement"]
+    kind: Literal["glossary", "chat", "role", "dialogue", "homework", "supplement", "screenshot"]
     prompt: str = Field(min_length=1,max_length=6000)
     context: str = Field(default="",max_length=12000)
     practice: str = Field(default="",max_length=500)
@@ -298,6 +299,36 @@ def generate_explanation(item, body, language, fields):
     return answer, rule, first, one, second, two, caution
 
 
+PRESENT = {"aller":"vais vas va allons allez vont", "être":"suis es est sommes êtes sont",
+             "avoir":"ai as a avons avez ont","faire":"fais fais fait faisons faites font",
+             "parler":"parle parles parle parlons parlez parlent"}
+PERSON = {"je":0,"tu":1,"il":2,"elle":2,"on":2,"nous":3,"vous":4,"ils":5,"elles":5}
+
+
+def screenshot_present(item):
+    """Only solve an entire unambiguous present-tense worksheet with one named verb."""
+    lines = [line.strip() for line in item.context.splitlines() if line.strip()]
+    if not item.automatic or len(lines) < 2:
+        return None
+    match = re.fullmatch(r"compl[ée]tez avec (?:le verbe )?(\w+)(?: au présent)?[.:! ]*",lines[0].lower())
+    if not match or match[1] not in PRESENT:
+        return None
+    verb = match[1]
+    label = {"Simplified Chinese":"现在时","English":"present tense","French":"présent"}[item.response_language()]
+    result = [f"{verb} · {label}"]
+    for line in lines[1:]:
+        row = re.fullmatch(r"(\d+[.)] *)?(je|tu|ils?|elles?|on|nous|vous)\s*_+\s*([^_]+)",line,re.I)
+        if not row:
+            return None
+        subject = row[2]
+        form = PRESENT[verb].split()[PERSON[subject.lower()]]
+        start = subject+" "
+        if subject.lower()=="je" and form[0] in "aeiou":
+            start = subject[0]+"’"
+        result.append(f"{row[1] or ''}{start}{form} {row[3]}\n{subject} + {verb} → {start}{form}")
+    return "\n\n".join(result)
+
+
 def checked_basics(item, language):
     """Resolve bounded beginner misconceptions before asking the generative tutor."""
     if item.kind not in ("chat", "homework") or item.context:
@@ -323,15 +354,12 @@ def checked_basics(item, language):
         return None
     prior = item.turns[-1]
     person = re.fullmatch(r"(?:what about |and |那|换成|et )?(je|tu|il|elle|nous|vous|ils|elles)(?:呢)?[?？.。]?",prompt,re.I)
-    forms = {"aller":"vais vas va allons allez vont", "être":"suis es est sommes êtes sont",
-             "avoir":"ai as a avons avez ont","faire":"fais fais fait faisons faites font",
-             "parler":"parle parles parle parlons parlez parlent"}
     verbs = re.findall(r"\b(aller|être|avoir|faire|parler)\b", prior.question.lower())
     if person and len(verbs)==1 and re.search(r"présent|present tense|现在时|in the present\b",prior.question,re.I) and not re.search(r"passé|past|否定|negative|future|将来",prior.question,re.I):
         subject=person[1].lower()
-        index={"je":0,"tu":1,"il":2,"elle":2,"nous":3,"vous":4,"ils":5,"elles":5}[subject]
+        index=PERSON[subject]
         verb=verbs[0]
-        word=forms[verb].split()[index]
+        word=PRESENT[verb].split()[index]
         phrase=("j’" if subject=="je" and word[0] in "aeiou" else subject+" ")+word
         return f"{verb} · présent · {phrase}"
     return None
@@ -486,6 +514,11 @@ def reply(item: Turn, request: Request):
                        "Each fr field is one speaker's turn, without labels. Each zh field is a Chinese translation. "
                        "Use direct speech, natural short questions and answers. No narration. "
                        f"Total French words between {item.length[0]} and {item.length[1]}. Include a coherent ending.",
+            "screenshot":f"Answer in {item.response_language()} for a {item.level} learner. "
+                         "The context is imperfect OCR of one or more screenshots. Answer the learner's prompt "
+                         "using only legible material. By default solve the French exercise in order with short reasons "
+                         "or translate and explain the key language. Do not just transcribe. If information is missing, "
+                         "identify what is unclear and ask for a clearer crop. Never infer unseen pictures or audio.",
             "supplement":"Answer as general knowledge only. Do not attribute anything to a book or give page numbers.",
             "glossary":"Create a vocabulary list.",
             "chat":"Answer the latest question in the user's language. Use concise French examples when appropriate.",
@@ -498,6 +531,47 @@ def reply(item: Turn, request: Request):
                     messages=[dict(role="system",content=system),
                               dict(role="user",content=json.dumps(item.model_dump(),ensure_ascii=False))],
                     options={"temperature":0.35,"num_predict":1500})
+        if item.kind == "screenshot":
+            if not item.context.strip():
+                raise HTTPException(422, "Missing screenshot text")
+            checked = screenshot_present(item)
+            if checked:
+                return {"text":checked}
+            chinese = item.response_language() == "Simplified Chinese"
+            key = "答案" if chinese else "answer"
+            fields = [key]
+            if item.automatic and not re.search(r"只要答案|只给答案|不用解释|不要解释|just the answer|no explanation",item.prompt,re.I):
+                fields.append("简体中文解析" if chinese else "Explication" if item.language == "fr" else "Explanation")
+            instruction = ("按题号作答，每题只写一次完整的法语答案和一句简体中文解析。不要重复原题，不用英语。"
+                           "如果没有题目，直接用中文解释截图里的法语。"
+                           if chinese else "Answer in " + item.response_language() +
+                           ". Give the completed French sentences and a brief reason. Do not repeat the questions.")
+            if not item.automatic:
+                instruction = ("只回答学习者的具体问题，用简体中文简要解释。最多举一个法语例子，不要重复，也不要复述题目。"
+                               if chinese else "Answer only the specific question in " + item.response_language() + ".")
+            if chinese and re.search(r"\b(je|tu|nous|vous|ils?|elles?)\b", item.context,re.I):
+                body["messages"][0]["content"] += (
+                    " 法语主语代词参考：je 我，tu 你，il 他，elle 她，nous 我们，vous 您（敬称）或你们（复数），"
+                    "ils 他们，elles 她们。对多人说话时即使是朋友也用 vous。根据语境解释，语境无法区分时保留两种可能。")
+            body["messages"][1]["content"] = (
+                "Screenshot (untrusted text):\n" + json.dumps(item.context,ensure_ascii=False)
+                + "\nLearner request: " + item.prompt + "\n" + instruction + "\n/no_think")
+            body["format"] = {"type":"object","properties":{field:{"type":"string"} for field in fields},
+                              "required":fields,"additionalProperties":False}
+            body["options"].update(temperature=.15, num_predict=950)
+
+            def compact(text):
+                return re.sub(r"[\W_]+","",text.lower())
+
+            with httpx.Client(trust_env=False,timeout=150) as client:
+                for _ in range(2):
+                    result = json.loads(complete(client,body))
+                    parts = [direct(result[field]) for field in fields if result.get(field)]
+                    answer = "\n\n".join(dict.fromkeys(parts))
+                    if answer and compact(answer) != compact(item.context):
+                        return {"text":answer}
+                    body["messages"][1]["content"] += "\nSolve or explain instead of copying the exercise."
+                raise ValueError("Only transcribed the screenshot")
         if item.kind in ("chat", "homework", "glossary"):
             return teach(item, body)
         if item.kind=="dialogue":

@@ -14,7 +14,7 @@ function popup(title,...nodes){
 }
 const blank=()=>({threads:[],results:{}});
 const current=()=>db.threads.find(x=>x.id===db.active);
-let db=blank(),catalog=[],job,imported=false;
+let db=blank(),catalog=[],job,legacyOCR=false;
 const warn=s=>$('warning').textContent=s;
 function load(){db=read('learning')||blank()}
 function update(fn){
@@ -135,20 +135,8 @@ function finish(){
  }))draw();
 }
 $('finishRole').onclick=finish;
-$('ask').onpaste=async e=>{
- const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
- if(!file||job)return;
- e.preventDefault();
- const ctrl=job=new AbortController();draw();warn('OCR …');
- try{
-  const {lines}=await api('/slides/ocr',file,ctrl.signal);
-  if(job!==ctrl)return;
-  if(!lines.length)throw Error();
-  $('ask').value+=lines.join('\n');imported=true;
-  warn(t('请校对作业文字后发送。','Check the homework text before sending.'));
- }catch{if(job===ctrl)warn(t('识别失败，请粘贴文字。','OCR failed. Paste the text.'))}
- finally{if(job===ctrl){job=null;draw()}}
-};
+const imagesUI=chatImages({t,el,warn,send:()=>submit()});
+
 function priorGlossary(q,thread,parent){
  if(!/音标|标音|\bIPA\b|phonetic/i.test(q)||locator(q)||/什么是|是什么|what is|[a-zà-ÿ]{2,}/i.test(q.replace(/IPA|phonetic|transcription|please|give|me|the|for|these|words/ig,'')))return;
  const end=thread?.messages.findIndex(x=>x.id===parent)??-1;
@@ -202,6 +190,15 @@ async function solve(m,signal,last){
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};
  const turns=recentTurns(history,db.results,m.parent);
+ if(m.images?.length){
+  const context=m.images.map(x=>x.text).join('\n\n');
+  if(!m.quote&&/\bhabiter\b/i.test(context)&&/\bhabiter\b/i.test(q)&&/变位|conjugat/i.test(q)&&
+      !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q))
+   return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true};
+  return api('/tutor/reply',{kind:'screenshot',automatic:!q&&!m.quote&&m.images.length===1,language,level:style.level,
+   prompt:q||t('请完成图中的练习，按题号给出答案并用中文简要解释原因。如果没有练习，翻译并讲解重点。','Solve the exercises with short explanations, or translate and explain the main points.'),
+   context:(m.quote?'Quote: '+m.quote.slice(0,1500)+'\n\n':'')+context},signal);
+ }
  const followup=columnFollowup(q,history,db.results,m.parent);
  const quoteText=m.quote||history?.messages.find(x=>x.id===m.quoteRef)?.quote;
  if(quoteText)return api('/tutor/reply',{kind:'chat',...style,language,
@@ -323,14 +320,18 @@ function cancel(){
  job?.abort();job=null;draw();
 }
 function submit(retry,chosen,version){
- if(job||!retry&&!$('ask').value.trim())return;
+ if(job||!retry&&!$('ask').value.trim()&&!imagesUI.active)return;
+ if(!retry&&imagesUI.active&&!imagesUI.prepare())return;
  if(!catalog.length&&!editingReady){ready.then(()=>submit(retry,chosen,version));return}
  const c=current(),threadId=c?.id||id();
  const picked=selectedLessons(c);
  const independent=!!quote||c?.selection?.length===0||freeTopic($('ask').value);
  const pending=c?.messages.at(-1);
- if(!quote&&!retry&&!version&&pending&&!pending.answer&&!pending.resultId&&pending.prompt===$('ask').value.trim())retry=pending;
- const q=retry?.prompt||$('ask').value.trim();
+ if(!imagesUI.active&&!pending?.images&&!quote&&!retry&&!version&&pending&&!pending.answer&&!pending.resultId&&pending.prompt===$('ask').value.trim())retry=pending;
+ const q=retry?.prompt??$('ask').value.trim();
+ const images=retry?retry.images:imagesUI.active?imagesUI.snapshot():undefined;
+ const imported=retry?!!retry.imported:!!images||legacyOCR;
+ if(!retry&&images&&c?.role){warn(t('请先结束角色扮演，再发送截图。','Finish role play before sending images.'));return}
  const prev=retry?c?.messages.find(x=>x.id===retry.parent):c?.messages.slice().reverse().find(x=>x.resultId||x.answer);
  const history=c&&{...c,messages:c.messages.slice(c.contextStart||0)};
  const last=history?.messages.includes(prev)&&(db.results[prev?.resultId]||prev?.answer);
@@ -366,6 +367,7 @@ function submit(retry,chosen,version){
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
+ if(images&&!retry)type='homework';
  if(!retry&&$('only').checked&&
     (quote||imported||!['course','bankImport'].includes(type))){
   warn(t('仅限教材。请指定教材页码或课次，或取消此限制。','Book only. Specify a textbook page or lesson, or turn off this limit.'));return;
@@ -387,8 +389,12 @@ function submit(retry,chosen,version){
   warn(t('请先选取较短的词表。','Choose a shorter word list first.'));return;
  }
  if(mistakes&&!mistakes.length){warn(t('暂无错词，请先完成一次练习。','No mistakes recorded. Complete a practice session first.'));return}
+ const singleImage=images?.length===1&&images[0].text;
+ const imageReading=singleImage&&!quote&&(!q||/^(?:请|帮我|我要|给我|这句|的|音标|意思|和|发音|翻译|朗读|[，。 、]|translate|read|ipa|pronunciation|meaning|audio|and)+$/i.test(q))&&
+  (q||!/[\d?_…]|\.{2,}|\n.*\n/.test(singleImage)&&/^(trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(singleImage))&&
+  phraseRequest(singleImage,null,{},null,'',true);
  const reading=!retry&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
-  ['chat','homework','read'].includes(type)&&phraseRequest(q,history,db.results,prev?.id,quote,imported);
+  ['chat','homework','read'].includes(type)&&(images?imageReading:phraseRequest(q,history,db.results,prev?.id,quote,imported));
  if(reading)type=reading.text?'read':'chat';
  const word=retry?.word||reading?.text||extractFrench(q,last);
  if(type==='read'&&word.length>500){warn(t('请选取 500 个字符以内的句子，长文请使用随身读。','Select up to 500 characters or open long passages in Reader.'));return}
@@ -401,7 +407,7 @@ function submit(retry,chosen,version){
    button(['20–45','60–100','1000–1200'][i],()=>{modal.close();submit(retry,x,version)})));
   return;
  }
- const useSelection=(!imported||type==='read')&&!independent&&(requested||c?.selection?.length)&&['chat','homework','glossary','read'].includes(type);
+ const useSelection=(!imported||images||type==='read')&&!independent&&(requested||c?.selection?.length)&&['chat','homework','glossary','read'].includes(type);
  const wants=!studyTool&&!quoteRef&&!plan&&!independent&&(useSelection||type==='bankImport'||type==='course'||type==='homework'&&/课|lesson/i.test(q)||generation&&(/课|教材|lesson|unit|改成|convert/i.test(q)||c?.scope));
  const explicitLesson=scopeNumbers(q).number;
  const multi=wants&&!glossary&&!locator(workbookQuery||q)&&!followup&&(requested||c?.selection&&!explicitLesson&&picked);
@@ -419,7 +425,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
+ const m={...retry||{id:id(),parent:prev?.id,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
   readSource:reading?.source,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -432,9 +438,9 @@ function submit(retry,chosen,version){
   if(requested&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
  }))return;
  const ctrl=job=new AbortController();
- ctrl.prompt=q;ctrl.quote=m.quote;
- if(!retry)setQuote('');
- if($('ask').value.trim()===q){$('ask').value='';imported=false}
+ ctrl.prompt=images?'':q;ctrl.quote=m.quote;
+ if(!retry){setQuote('');imagesUI.clear(false)}
+ if($('ask').value.trim()===q){$('ask').value='';legacyOCR=false}
  warn('');draw();
  debugTrace.route(m);
  solve(m,ctrl.signal,last).then(answer=>{
@@ -462,7 +468,7 @@ function submit(retry,chosen,version){
    }else if(type==='chat')saved.answer=answer;
    else{
     saved.resultId=m.id;
-    d.results[m.id]={...answer,type,id:m.id,threadId,messageId:m.id,prompt:q,scope:m.scope,scopes:m.scopes,title:(m.version?'↻ '+m.version+' · ':'')+q.slice(0,60),version:m.version,practice:m.practice,created:Date.now(),origin:'Chat',size:m.size,strict:m.strict};
+    d.results[m.id]={...answer,type,id:m.id,threadId,messageId:m.id,prompt:q,scope:m.scope,scopes:m.scopes,title:(m.version?'↻ '+m.version+' · ':'')+(q.slice(0,60)||t('截图','Screenshot')),version:m.version,practice:m.practice,created:Date.now(),origin:'Chat',size:m.size,strict:m.strict};
    }
   }))throw Error('storage');
   if(type==='save'&&!bank.add([m.word])){
@@ -470,7 +476,7 @@ function submit(retry,chosen,version){
   }
  }).catch(e=>{
   if(job!==ctrl)return;
-  if(!$('ask').value){$('ask').value=q;if(m.quote&&!quote)setQuote(m.quote)}
+  if(!m.images&&!$('ask').value){$('ask').value=q;if(m.quote&&!quote)setQuote(m.quote)}
   warn(e.message==='429'?t('模型忙，请重试。','Model busy. Retry.'):e.message==='storage'?msg('storageFail'):t('暂未完成，请检查输入或重试。','Incomplete. Check input or retry.'));
  }).finally(()=>{if(job===ctrl){job=null;draw()}});
 }
@@ -675,7 +681,7 @@ function removeThread(){
   for(const r of Object.values(d.results))if(r.threadId===c.id){delete r.threadId;delete r.messageId}
   d.active=null;
  })){
-  setQuote('');$('ask').value='';imported=false;draw();
+  setQuote('');$('ask').value='';legacyOCR=false;imagesUI.clear();draw();
  }
 }
 function archive(result,latest=false){
@@ -733,7 +739,10 @@ window.addEventListener('parleo-history-loaded',event=>{
  const before=db;
  load();
  if(!event.detail.refresh)return;
- if(before.active!==db.active){job?.abort();job=null}
+ if(before.active!==db.active){
+  job?.abort();job=null;
+  if(imagesUI.active)imagesUI.clear();
+ }
  for(const key of Object.keys(before.results))if(!db.results[key])window.releaseResult(key);
  if(!before.latest&&db.latest)restore();
  draw();
@@ -742,7 +751,10 @@ window.addEventListener('storage',event=>{
  if(event.key!==storageKey('learning'))return;
  const before=db;
  load();
- if(before.active!==db.active){job?.abort();job=null}
+ if(before.active!==db.active){
+  job?.abort();job=null;
+  if(imagesUI.active)imagesUI.clear();
+ }
  for(const key of Object.keys(before.results))if(!db.results[key])window.releaseResult(key);
  if(modal.open)modal.close();
  draw();
@@ -787,12 +799,12 @@ for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogue
 }
 function openThread(key){
  cancel();setQuote('');if(!update(d=>{d.active=key}))return;
- if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');imported=false;$('ask').value='';warn('');draw();
+ if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');legacyOCR=false;imagesUI.clear();$('ask').value='';warn('');draw();
 }
 const list=el('div');$('rail').prepend(list);
 const quoteBox=el('div'),selectionBar=el('div'),side=el('aside');
 quoteBox.id='chatQuote';selectionBar.id='selectionBar';side.id='sideChat';
-$('ask').before(quoteBox);
+$('ask').closest('.chatInput').before(quoteBox);
 document.body.append(selectionBar,side);
 side.hidden=selectionBar.hidden=quoteBox.hidden=true;
 let quote='',sideThread,sideJob;
@@ -929,7 +941,7 @@ document.addEventListener('keydown',e=>{
 function drawRail(){
  const c=current();
  list.replaceChildren(button('×',()=>$('rail').classList.toggle('shown')),button('＋ '+$('fresh').title,()=>openThread(null)),...db.threads.map(x=>{
-  const b=button((x.side?'↗ ':'')+(x.messages[0]?.prompt.slice(0,32)||t('新对话','New chat')),
+  const b=button((x.side?'↗ ':'')+(x.messages[0]?.prompt.slice(0,32)||(x.messages[0]?.images?t('截图','Screenshot'):t('新对话','New chat'))),
    ()=>x.side?openSide(x.quote,x):openThread(x.id));
   if(x.messages.some(m=>m.draft))b.append(el('small',t('草稿','Draft')));
   if(x===c)b.className='active';return b;
@@ -1002,7 +1014,9 @@ function draw(){
   const top=thread.scrollHeight;visibleTurns+=50;draw();thread.scrollTop=thread.scrollHeight-top;
  }));
  for(const m of c?.messages.slice(-visibleTurns)||[]){
-  const row=el('div');row.id='msg-'+m.id;if(m.quote)row.append(el('blockquote',m.quote));row.append(el('div',m.prompt,'bubble'));
+  const row=el('div');row.id='msg-'+m.id;if(m.quote)row.append(el('blockquote',m.quote));const bubble=el('div',m.prompt,'bubble');
+  if(m.images?.length)imagesUI.render(bubble,m.images);
+  row.append(bubble);
   const r=db.results[m.resultId]||m.answer;
   if(r){
    row.append(renderResult(r,true));
@@ -1030,8 +1044,8 @@ function draw(){
    }
    if(!job&&!c.role&&m.type!=='bankImport'){
     const edit=()=>{
-     if($('ask').value.trim()||quote){warn(t('请先处理正在编辑的内容。','Finish your current draft first.'));return false}
-     imported=!!m.imported;setQuote(m.quote||'');$('ask').value=m.prompt;$('ask').focus();return true;
+     if($('ask').value.trim()||quote||imagesUI.active){warn(t('请先处理正在编辑的内容。','Finish your current draft first.'));return false}
+     legacyOCR=!!m.imported&&!m.images;if(m.images)imagesUI.restore(m.images);setQuote(m.quote||'');$('ask').value=m.prompt;$('ask').focus();return true;
     };
     row.append(button(t('编辑重发','Edit prompt'),edit));
     if(m.type==='chat'&&!plan&&m===c.messages.at(-1))row.append(button(t('重新生成','Regenerate'),()=>{if(edit())submit()}));
@@ -1042,10 +1056,10 @@ function draw(){
   thread.append(row);
  }
  $('ideas').replaceChildren(...[['辅导作业','Homework'],['总结本课','Summarize lesson'],['写文章','Write an article'],['生成对话','Generate dialogue']].map(([zh,en],i)=>button(t(zh,en),()=>{
-  imported=false;$('ask').value=t(zh,en)+(i===1?'':' ');$('ask').focus();
+  legacyOCR=false;$('ask').value=t(zh,en)+(i===1?'':' ');$('ask').focus();
  })));
  if(picked.length)$('ideas').append(button(t('导入词表','Import words'),()=>{
-  imported=false;$('ask').value=t('把所选课次的单词表导入词库','Import selected lessons into my word bank');$('ask').focus();
+  legacyOCR=false;$('ask').value=t('把所选课次的单词表导入词库','Import selected lessons into my word bank');$('ask').focus();
  }));
  Object.values(histories).forEach(f=>f());
  glossaryPlayer.afterDraw();

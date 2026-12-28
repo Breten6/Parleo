@@ -56,7 +56,7 @@ function recentTurns(thread,results,parent){
   const m=thread.messages[i],answer=results[m.resultId]||m.answer;
   if(!answer)continue;
   const text=answer.text||answer.lines?.map(row=>row.join(' ')).join('\n');
-  if(text)turns.unshift({question:(m.prompt.slice(0,450)+(m.quote?'\nQuote: '+m.quote.slice(0,140):'')).slice(0,600),answer:text.slice(0,turns.length?900:2400)});
+  if(text)turns.unshift({question:(m.prompt.slice(0,450)+(m.images?'\nScreenshot: '+m.images.map(x=>x.text).join('\n').slice(0,500):'')+(m.quote?'\nQuote: '+m.quote.slice(0,140):'')).slice(0,600),answer:text.slice(0,turns.length?900:2400)});
  }
  return turns;
 }
@@ -153,7 +153,7 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   const r=results[m.resultId]||m.answer;
   if(r?.drill||r?.lines||m.practicePlan||m.studyTool||m.type==='course'||m.type==='bankImport')return null;
   if(r?.word&&valid(r.word))return {text:r.word,source:'reading'};
-  const prior=clean(m.prompt);
+  const prior=clean(m.images?.length===1?m.images[0].text:m.prompt);
   const target=ask(prior)||/的[啊呀呢啦]$/.test(prior)?explicit(prior):prior;
   if(valid(target)&&!reject(prior))return {text:target,source:m.imported?'ocr':'previous'};
   if(m.quote&&valid(clean(m.quote)))return {text:clean(m.quote),source:'quote'};

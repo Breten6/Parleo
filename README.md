@@ -18,6 +18,14 @@ Choose a temporary password in the terminal. Sign in as `preview` at [Today](htt
 
 Open **Learning memory** to adjust explanations or inspect evidence. **Grammar** includes searchable examples, IPA and masked verb forms. Ask Chat “Quiz me on the conjugation of aller”, select Start practice, answer once, pause, then ask “Resume my quiz” in that conversation. Open Lessons to select new words before listening. Use Reader's **Study passage** menu for focused work. See [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) for the actual evaluation, limitations and rollout checks.
 
+## Chat screenshots
+
+In the main Chat composer, use the image button, paste an image or drop up to four PNG or JPEG files. Each file can be up to 12 MiB and 32 megapixels. Selecting an image sends it to the signed-in Mac server for background recognition. Open its preview to check or correct the recognized text. Ask a question or press **Send** with only the image to get an explanation. You can send during recognition and cancel the queued send. Retry a failed upload from the draft. Retry a failed answer from the conversation.
+
+Click a sent thumbnail to open the original and use **Actual size** to inspect small print. Only the current account can retrieve its stored screenshots. The app stores original files including any embedded metadata and small previews in `private/chat_images.sqlite3`. Include it with `private/learner.sqlite3` in private backups. History includes the recognized text and image IDs. Draft uploads expire after 24 hours and expired files are purged on the next upload. Complete history sync within that window to keep sent originals. Removing the last synced message reference releases the image. Original files have a combined limit of 512 MiB per account.
+
+The Mac uses Vision for text recognition and local Qwen for open questions. Diagrams, complex layouts and handwriting may require a clearer crop or a written description. Reading cards and clear present-tense fill-ins can use built-in reference tools. Check generated explanations before studying them. Reader retains its existing text import workflow.
+
 ## Chat pronunciation
 
 Paste a short French phrase or select it for Chat. Ask “How do I pronounce it?” or “Give me the IPA”. A reading card uses the learner's text, local reference IPA and a translation. Select Play to request speech with the current voice. Saved Google clips are reused. Forvo mode links to human recordings. If the target is ambiguous, select the exact sentence. A translation outage still leaves the player available. Re-ask in an older conversation to get a new card without replacing an existing answer.

@@ -2,7 +2,7 @@
 // The server separately authorizes every log read. The gesture is only a UI shortcut.
 const debugTrace=(()=>{
  const owner=profile==='personal',events=[];
- const routes=new Set(['/reader/ipa','/reader/translation','/reader/speech','/slides/ocr','/tutor/catalog','/tutor/reply','/listening','/learner','/learner/history']);
+ const routes=new Set(['/reader/ipa','/reader/translation','/reader/speech','/slides/ocr','/chat/images','/tutor/catalog','/tutor/reply','/listening','/learner','/learner/history']);
  const add=event=>{
   if(!owner)return;
   events.push({at:Date.now(),...event});

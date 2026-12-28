@@ -36,7 +36,7 @@
   }
   const list=[...threads.values()];
   list.sort((a,b)=>(b.started||0)-(a.started||0));
-  const active=db.active===undefined&&!$('ask').value?list.find(x=>!x.side)?.id:threads.has(db.active)?db.active:null;
+  const active=db.active===undefined&&!$('ask').value&&!$('chatImages')?.childElementCount?list.find(x=>!x.side)?.id:threads.has(db.active)?db.active:null;
   const latest=Object.values(results).filter(x=>x.lines?.length&&['article','dialogue','role'].includes(x.type))
     .sort((a,b)=>b.created-a.created)[0]?.id;
   return {...db,threads:list,results,active,latest:results[db.latest]?db.latest:latest};

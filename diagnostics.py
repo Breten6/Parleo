@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 ROUTES = frozenset({
     "/tutor/catalog", "/tutor/reply", "/reader/speech", "/reader/ipa", "/reader/translation",
-    "/reader/cards/notes", "/slides/ocr", "/listening", "/learner", "/learner/history",
+    "/reader/cards/notes", "/slides/ocr", "/chat/images", "/listening", "/learner", "/learner/history",
 })
 
 
