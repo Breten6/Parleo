@@ -1,8 +1,12 @@
 # Parléo development status
 
-## Candidate · Chat repetition and sentence writing
+## Production · Chat repetition and sentence writing
 
-Local branch fix/sentence-writing from 64cde2c. No release, account changes, database migration, network changes or cloud calls.
+Main advanced from 64cde2c to cd92cc5 by fast-forward. Mobile.command and Online.command restarted the existing listeners on ports 8766–8768. The same public gateway, invitation policy and account permissions remain in place. No database migration, GitHub push or Worker deployment.
+
+- SQLite backups in the ignored private/releases/before-writing-20261227-234139 folder passed integrity checks. After restart, verify.py confirmed preservation of accounts, snapshots, history, languages, recordings, usage and reminders.
+- On main, the 12 focused Python tests, node tests/intents.test.cjs and node tests/gateway.test.mjs passed. Both learner prompts returned three sentences in the local API reproduction. QA_PORT=18982 SCREENS=1 node tests/writing.browser.cjs passed on a temporary account server using the released checkout. No messages were sent through a live learner account.
+- The public health route returned 200 and an anonymous POST to /tutor/reply returned 401. The public Chrome run of node tests/online.browser.cjs passed mobile login, invitation, anonymous isolation and forwarding checks.
 
 - a42d4dd trims unrelated history on named questions, retains follow-ups and requests one new example on demand. Chat and homework check for duplicate examples, repeated sentences and copied recent replies. One revision is allowed. A second duplicate returns 409 with editable input and a localized warning. Owner request summaries include a repeatedDraft boolean without storing the draft.
 - 6bc4398 handles explicit Chinese sentence lists independently from the detailed lesson format. Familiar hobby phrases use local entries. Other sentences use keyed translations with up to 20 model-translated items and one retry for missing or duplicated results. Guided tasks and quoted study material stay in their original flows.
@@ -14,7 +18,7 @@ Local branch fix/sentence-writing from 64cde2c. No release, account changes, dat
 - python -m unittest discover -s tests -p 'test_*.py' passed 105 tests. All nine standalone JS test suites passed, including 99 teaching checks. The language suite passed in Chrome.
 - With the project root on PYTHONPATH, python tests/local_chat_repetition.py passed twice consecutively against local Qwen3.5 9B. All eight requests returned 200 in 3.37–6.16 seconds each. Both runs covered a mixed four-item list, a switch to pourquoi and parce que, then two new-example requests. Each thread had distinct examples. Different threads can reuse examples. python tests/local_tutor_eval.py passed 7/7 with two model calls and five local checks.
 - Disposable Chrome runs passed writing.browser.cjs (390px, U1, two turns, reload and simulated 409), phrase, side, actions, chat, forms, language and contrast. The first side run inherited Chinese settings from another test. A fresh English session and the combined rerun with side first passed. Run the writing fixture with QA_PORT pointing at tests/account_server.py and node tests/writing.browser.cjs. No real learner or paid speech was used.
-- Next steps include evaluating longer and ambiguous follow-ups, paraphrased duplicates, and semantic quality of novel translations. The checks are heuristic and scoped to recent conversation. They do not guarantee logical or grammatical accuracy. Release remains separate.
+- Next steps include evaluating longer and ambiguous follow-ups, paraphrased duplicates, and semantic quality of novel translations. The checks are heuristic and scoped to recent conversation. They do not guarantee logical or grammatical accuracy.
 
 ## Production · Qwen3.5 9B and offline French tools
 
