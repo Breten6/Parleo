@@ -686,6 +686,14 @@ function renderResult(r,inside){
  }else if(r.sentenceList)sentencePlayer(box,r);
  else if(r.word&&r.target)phraseCard(box,r);
  else if(!r.drill?.length)box.append(formatted(content(r)));
+ const source=r.grammar?.source;
+ if(r.grammar?.revision===1&&typeof source==='string'&&/^(?:adv2|det[45678]|neg4|pre2|prep1|pro[238]|pror1|tap3|vim1|virr(?:2|3|10))$/.test(source)){
+  const ref=el('a',t('语法依据','Grammar reference')+" · UT Austin · "+source);
+  ref.href='https://www.laits.utexas.edu/tex/gr/'+source+'.html';
+  ref.className='grammarReference';
+  ref.target='_blank';ref.rel='noopener noreferrer';ref.referrerPolicy='no-referrer';
+  box.append(ref);
+ }
  if(r.drill?.length){
   const showIpa=glossaryPlayer.render(box,r);
   if(!r.ipa){

@@ -4,6 +4,7 @@ import re
 import httpx
 import local_model
 import french_tools
+import grammar_match
 import sentence_writing
 import chat_quality
 from pydantic import BaseModel, Field
@@ -544,6 +545,10 @@ def reply(item: Turn, request: Request):
     if parts and not pending:
         request.state.engine = "reference"
         return sentence_writing.render(lines)
+    if not parts and (lesson := grammar_match.answer(item)):
+        request.state.engine = "reference"
+        request.state.teaching_policy = "grammar." + lesson.get("grammar", {}).get("key", "clarify")
+        return lesson
     checked = None if parts else french_tools.reference(item)
     if checked:
         request.state.engine = "reference"
