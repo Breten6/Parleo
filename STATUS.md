@@ -1,8 +1,16 @@
 # Parléo development status
 
-## Candidate · Chat screenshots and control contrast
+## Production · Chat screenshots, contrast, phrase focus and diagnostics
 
-Work remains isolated on `fix/chat-phrase-focus`. No deployment, real learner edits, cloud voice calls or changes to network permissions.
+The Mac origin serves `ce51417` at [Chat](https://parleo-practice.parleo.workers.dev/#chat). Local main advanced from `109c8b9` by fast-forward. The Vision helper was rebuilt. Mobile.command and Online.command restarted with existing settings. No gateway deployment, Git push or password change was required.
+
+- Before release, SQLite backups and the previous Vision binary were stored in the ignored private releases directory. Integrity checks passed. A read-only comparison confirmed preservation of existing accounts, history, snapshots, languages, recordings, usage and reminders.
+- Ran `node tests/gateway.test.mjs` and the chat-images and diagnostics browser suites on the disposable server. After release, `node tests/online.browser.cjs` passed on the public origin. Public health returned 200. Anonymous screenshot, diagnostic and attachment script requests returned 401. An authenticated public browser session displayed the new attachment button alongside existing conversations.
+- No exercise was submitted on the real account. Physical phone file selection remains unverified. Keep the Mac awake and both launchers running. Include the new image database in future backups after first use.
+
+## Pre-release checks · Chat screenshots and control contrast
+
+Testing used the isolated `fix/chat-phrase-focus` branch and disposable data.
 
 - `e231916` applies accessible disabled states across the app. The saved vocabulary control includes a check mark. Chrome measured minima of 6.52 to 1 in light mode and 6.18 to 1 in dark mode across the 17 tested controls.
 - `e90a232` adds the main Chat attachment picker, paste, drop, cancellable queued send, editable recognition, thumbnail history, original viewer, private per-account storage, retry and automatic answers. See [Chat screenshots](README.md#chat-screenshots). Images are accessible to their account even when the textbook is shared. Existing data and Reader OCR are unchanged.
@@ -11,9 +19,9 @@ Work remains isolated on `fix/chat-phrase-focus`. No deployment, real learner ed
 - Vision can split a sentence at a blank. The Chat helper now orders fragments in the same row left to right. Qwen sometimes explained a correct verb form incorrectly. A narrowly matched present-tense exercise now uses the existing five-verb table. Generated answers may still contain mistakes, awkward punctuation or repetition. Text-free diagrams and complex page geometry remain outside the text model's input.
 - Next, verify the authenticated gateway and physical phone file picker after release approval. Include both private databases in backups. Check long multi-image questions against the installed model's context limit.
 
-## Candidate · Chat phrase focus and diagnostics
+## Pre-release checks · Chat phrase focus and diagnostics
 
-The isolated `fix/chat-phrase-focus` branch starts at `109c8b9`. Production stays unchanged pending release confirmation.
+The isolated `fix/chat-phrase-focus` branch started at `109c8b9`.
 
 - `c90d97f` routes short French OCR instructions and pronunciation follow-ups through Reader. Main and side chat use reference IPA and a manual voice player. A unit glossary can no longer trigger the possessive grammar hint. Old answers remain intact.
 - `c3c629e` adds a bounded owner-only event buffer, request correlation, an IPA check and an export preview. See [the developer controls](README.md#owner-diagnostics). The browser and each origin process have separate buffers. Logs cannot reconstruct past HTTP exchanges from before this change.
@@ -21,9 +29,9 @@ The isolated `fix/chat-phrase-focus` branch starts at `109c8b9`. Production stay
 - To repeat the new browser checks, start a fresh `PYTHONPATH=. python tests/account_server.py` with the local four-lesson U1 catalog available to the checkout. Run `LIVE=1 node tests/phrase.browser.cjs` and `node tests/diagnostics.browser.cjs`. Set `QA_PORT` for an alternate test port. The phrase fixture supplies line-wrapped OCR text. The actions suite exercises real Vision OCR. Local Qwen, Thomas and eSpeak NG ran. Google audio was simulated. The two new suites checked 320, 375, 390, 430, 768, 1280 and 1440 px. Physical phones and live cloud billing were not tested.
 - Next, verify the owner panel and the invitation boundary after an approved deployment. Continue expanding ambiguous short follow-up tests, especially multi-question OCR selections.
 
-## Production · AI Tutor
+## Previous release · AI Tutor
 
-The Mac origin now serves `27b79e7` on [Today](https://parleo-practice.parleo.workers.dev/#today). Local main advanced from `5d7d11c` by fast-forward. No remote Git push, gateway change, database migration or password reset was needed. The [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) covers pre-release acceptance.
+The previous Mac origin served `27b79e7` on [Today](https://parleo-practice.parleo.workers.dev/#today). Local main advanced from `5d7d11c` by fast-forward. No remote Git push, gateway change, database migration or password reset was needed. The [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) covers pre-release acceptance.
 
 - The site initially timed out. Starting `Mobile.command` then `Online.command` restored the loopback listeners and existing tunnel. Keep both running on an awake, connected Mac. If a code rollback is needed, use the previous revision in a separate checkout and preserve current learner data.
 - SQLite backups of learner state, speech usage and recordings passed integrity checks under the ignored local `private/releases/` directory. Read-only comparisons confirmed that accounts, snapshots, history, languages, usage and recording metadata with audio lengths were retained.
