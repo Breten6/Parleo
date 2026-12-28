@@ -35,6 +35,27 @@ class TeachingChecks(unittest.TestCase):
         self.assertIn("parler",self.send("Nous parlons 的动词词尾为什么是 ons？"))
         model.assert_not_called()
 
+    @patch("tutor.complete")
+    def test_missing_referent_is_not_an_invitation_to_guess(self, model):
+        for q in ("那句话的代词指什么？", "What does the pronoun refer to here?", "Que remplace ce pronom ?"):
+            self.assertRegex(self.send(q), "原句|sentence|phrase")
+        for args in (dict(prompt="这里的代词指谁？", context="Il dit bonjour."),
+                     dict(prompt="这里的代词指谁？", turns=[dict(question="Qui ?",answer="Il vient.")]),
+                     dict(prompt="这里 lui 这个代词指谁？")):
+            self.assertIsNone(checks.evidence(Turn(kind="chat",**args)))
+        model.assert_not_called()
+
+    @patch("tutor.complete")
+    def test_negation_contrast_and_anchored_plural(self, model):
+        self.assertIn("beaucoup",self.send("Pourquoi beaucoup de gens et pas des gens ?"))
+        self.assertIn("pas de",self.send("为什么否定句用 pas de livres 而不用 des livres？"))
+        self.assertIn("conversation",self.send("Where do ne and pas go?",language="en"))
+        q="为什么 au lieu 而不用 à le lieu？"
+        prev=[dict(question=q,answer=self.send(q))]
+        for request in ("请举个复数例子","Give an example with a plural noun","Un exemple au pluriel"):
+            self.assertIn("aux étudiants",self.send(request,prev))
+        model.assert_not_called()
+
     def test_age_sensation_and_ligature(self):
         for line in ["Je suis faim.", "Il est dix-neuf ans.", "Tu es quatre-vingt-un ans."]:
             with self.assertRaises(checks.Rejected):

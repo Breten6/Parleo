@@ -254,10 +254,19 @@ def compact(item, body, generate, check_direct):
 
 
 def evidence(item):
-    """Resolve a strict age threshold or an anchored location question without adding facts."""
+    """Ask for missing evidence or answer within an explicit age or location constraint."""
     if item.context or item.style=="guided" or item.strict:
         return
     q=item.prompt.strip()
+    if not item.turns and re.fullmatch(
+            r"(?:(?:请问|请解释一下)?(?:这|那|上面|下文|前面|文中|这里)[^a-zA-Zà-ÿ]{0,12}代词(?:是|所)?(?:代替|替代|指代?|代表|指向)(?:了|的|是)*(?:谁|什么|哪个人)|"
+            r"(?:who|what|whom) does (?:this|the|that) pronoun (?:refer to|replace|stand for)(?: (?:here|in (?:this|the) sentence))?|"
+            r"(?:que remplace|à (?:qui|quoi) renvoie) (?:ce|le) pronom(?: ici| dans cette phrase)?)[?？.。 ]*", q, re.I):
+        return {"text":{
+            "Simplified Chinese":"请贴出含有这个代词的原句，最好附上前一句，才能判断它指谁或指什么。",
+            "English":"Please paste the sentence with the pronoun and, if possible, the sentence before it. I need the context to identify its referent.",
+            "French":"Peux-tu donner la phrase avec le pronom et, si possible, la phrase précédente pour préciser le contexte ?"
+        }[item.response_language()]}
     match=re.fullmatch(
         r'[\s«“"]*(?:entrée|accès|billets?) gratuit(?:e|s)? pour les (moins|plus) de (\d{1,3}) ans[. »”"]*'
         r'(?:刚满|满|已经|年龄是)?(\d{1,3}|[一二三四五六七八九十]{1,3})岁(?:还|的孩子)?(?:能|在|可以|算|是|属于).{0,12}免费.{0,8}[？?]',q,re.I)

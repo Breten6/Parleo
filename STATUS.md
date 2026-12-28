@@ -426,3 +426,8 @@ Priorities: compact shell, long-form Reader, retrieval practice and Today, liste
 ### Second replay repairs
 - Use the falloir reference for an intervening object pronoun. Restore dropped ne only when a recognized restrictive lesson, inflection and restricted noun phrase support it. Preserve the intended bakery sense of a bread roll.
 - Nine teaching tests passed. Pending integrated replay and full regression.
+
+### Masked review and targeted repairs
+- The second trial scored 36/40 usable against 15/40 with one unsupported claim. Hold 6ee8b7d. Two content warnings were genuine.
+- Clarify absent pronoun context, detect alternative determiner questions, explain written negation, and anchor plural examples to the previous contraction lesson.
+- The teaching checks module passed 11 tests. Keep the blind results fixed. Recheck the four failures and run the full browser suite before release.

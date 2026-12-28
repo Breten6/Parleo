@@ -133,7 +133,9 @@ def candidates(q):
                     any("/:N:" in t and ":p" in t for t in fr.morphology(noun))):
                 yield Match("front-adjective",f"{adj} + {noun}")
                 break
-    if (has("pas|jamais") or re.search("否定|negation|negative|négation",q)) and has("un|une|des|du|de la|de l'") and (
+    # "de et pas des" names two alternatives, not a negated verb.
+    negated = re.sub(r"\b(?:de|des|du|et|plutôt)\s+pas\s+(?=des?\b|du\b)", "", q)
+    if re.search(r"(?<![a-z])(?:pas|jamais)(?![a-z])|否定|negation|negative|négation",negated) and has("un|une|des|du|de la|de l'") and (
             has("de|d'") or re.search("冠词|article|否定|negative|négation",q)) and not has("que"):
         yield Match("mass" if has("du|de la|de l'") and not has("un|une") else "negation")
     if re.search(r"配合|过去分词|为什么|为何|为啥|词尾|性数|accord|participle|ending|why|pourquoi|participe",q):
@@ -153,7 +155,7 @@ def linked(key, text):
 
 def anchored_edit(q, turns, language):
     """Derive a new form only from an adjacent, locally reproducible answer."""
-    if not turns or not re.search("中间|单数|复数|时间|昨天|前天|昨晚", q):
+    if not turns or not re.search("中间|单数|复数|时间|昨天|前天|昨晚|plural|pluriel", q):
         return
     prev = turns[-1]
     question = normalize(prev.question)
@@ -177,6 +179,11 @@ def anchored_edit(q, turns, language):
     focus = match.focus + "\n\n" if match.focus else ""
     if prev.answer.strip() not in {focus + card.render(lang) for lang in ("Simplified Chinese","English","French")}:
         return
+    if match.key == "contract" and re.fullmatch(
+            r"(?:(?:请|能否?|可以)?再?(?:给我?|来|举|写)一?个?(?:带有?|含有?|用)?复数(?:名词)?的?例[句子]吗?|"
+            r"(?:please )?(?:give (?:me )?)?(?:an? )?example (?:with a plural noun|in the plural)|"
+            r"(?:donne )?un exemple au pluriel)[.?!。？！ ]*", q):
+        return linked("contract", "à + les → aux · Je parle aux étudiants.\n\nde + les → des · Je parle des étudiants.")
     if match.key == "participle":
         change = re.fullmatch(r"(?:把主语)?(?:换成|改成|换为|改为)(单数|复数)?(女性|男性|阴性|阳性)(单数|复数)?(?:[，, ]*写出完整句子)?[。！？.?!]*", q)
         if not change or bool(change[1]) == bool(change[3]):
