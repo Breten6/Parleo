@@ -1,0 +1,63 @@
+A1|parler|1:2
+correction|Correct: Nous parle français.|parlons, nous
+why|Why?|first plural
+confusion|I still don't understand. Show me more simply.|smaller contrast on parler
+right|Check: Nous parlons français.|valid
+advance|I understand now.|a new task
+switch|New topic: How do I say my age in French?|avoir with years
+correction|Correct: Je suis vingt ans.|avoir and elision
+replay|Please repeat that correction exactly.|repeat age
+why|Why not être here?|age
+independent|Translate “My sister is a nurse” into French.|infirmière
+correction|Correct: Ils va au bureau.|vont
+confusion|I'm lost. Can you simplify?|aller plural
+right|Check: Ils vont au bureau.|accept
+switch|New topic: Explain beaucoup de.|non-specific quantity
+independent|Check: Tu chantes bien.|accept
+correction|Correct: Vous chantez bien.|accept
+review|Review the last verb with me.|chanter
+correction|Correct: Elle ont faim.|a
+why|Why?|avoir third singular
+independent|How do I say “We are hungry”?|nous avons faim
+A2|finir|2:1
+correction|Corrige : Ils finit vite.|finissent
+why|Pourquoi ?|third plural finir
+confusion|Je ne comprends pas. Plus simplement ?|contrast finir
+right|Vérifie : Ils finissent vite.|accept
+advance|J’ai compris.|new task
+switch|Autre sujet : Quelle différence entre savoir et connaître ?|fact vs familiarity
+independent|Corrige : Nous prenons le train.|accept
+correction|Corrige : Elles prendront le bus hier. Je veux le passé composé.|ont pris
+why|Pourquoi ce temps ?|completed past
+replay|Répète la correction, sans explication.|elles ont pris
+switch|Autre sujet : Explique le futur proche.|aller infinitive
+correction|Corrige : Tu va au cinéma.|vas
+why|Pourquoi ?|aller second singular
+confusion|Je ne comprends toujours pas.|contrast aller
+right|Vérifie : Tu vas au cinéma.|accept
+independent|Traduis « I am going to read » en français.|je vais lire
+review|Révisons la construction de cette phrase.|futur proche
+correction|Corrige : Vous êtes en retard.|accept
+independent|Quelle différence entre bon et bien ?|adjective vs adverb
+context|Donne un autre exemple avec bien.|new example adverb
+B1|venir|3:2
+correction|Check: Vous venez souvent.|accept
+correction|Correct: Elles vient de Lyon.|viennent
+why|Why?|third plural
+confusion|Can you break it down?|change explanation
+advance|I get it.|transfer task
+switch|New topic: Explain qui versus que as relative pronouns.|subject vs object
+context|Give one more example with the object form.|relative que
+correction|Check: Le livre que tu lis est court.|accept
+replay|Repeat that sentence exactly.|same sentence
+independent|Explain the difference between depuis and pendant.|ongoing vs bounded duration
+correction|Correct: Nous avons dix-sept ans.|accept
+switch|New topic: In Québec does déjeuner always mean a midday meal?|morning use
+context|How about in France today?|usually midday
+independent|Explain the difference between ne…que and ne…pas.|restriction vs negation
+context|Could you show that contrast with money?|only vs not
+correction|Correct: Tu écris bien.|accept
+review|Review that verb in the present with nous.|écrivons
+correction|Correct: Nous écrit vite.|écrivons
+confusion|I still don't get it. Use a shorter comparison.|new contrast écrire
+independent|Check: Nous écrivons vite.|accept

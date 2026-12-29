@@ -68,5 +68,7 @@ with TestClient(core,headers={"X-Parleo":"tutor"}) as client, patch.object(httpx
                        ms=round((time.perf_counter()-start)*1000,3), seed=args.seed, commit=commit,
                        model=tag['digest'], retrieval=response.get("demonstrations",[]),
                        fixture=hashlib.sha256(json.dumps(case,sort_keys=True).encode()).hexdigest())
+            if "profile" in case:
+                row.update(profile=case["profile"], turns=len(case["payload"]["turns"]))
             print(json.dumps(row,ensure_ascii=False),file=out,flush=True)
             print(row["id"],status,row["ms"],flush=True)
