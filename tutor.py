@@ -8,6 +8,7 @@ import grammar_match
 import teaching_checks as checks
 import teacher_policy
 import adaptive_tutor
+import teaching_frame
 import reviewed_examples
 import sentence_writing
 import vocabulary_homework
@@ -171,6 +172,7 @@ class Turn(BaseModel):
     detailed: bool = False
     style: Literal["guided", "normal", "brief", "detailed"] = Field(default="normal", exclude=True)
     level: Literal["A1","A2","B1","B2","C1","C2"] = Field(default="A1", exclude=True)
+    evidence: Literal["review","emerging","retained"] | None = Field(default=None,exclude=True)
     lessons: list[str] = Field(default_factory=list,max_length=6,exclude=True)
     language: Literal["en","zh-CN","fr"] | None = None
 
@@ -430,10 +432,15 @@ def teach(item, body, *, revision=False, reason="", policy=None):
         system += " Repair the last validation failure. " + reason
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
+    history = chat_quality.relevant_turns(item)
+    if adaptive_tutor.applies(item):
+        mode = adaptive_tutor.state(item)
+        system += teaching_frame.describe(item,mode)
+        history = teaching_frame.choose(item,mode)
     body["messages"] = [dict(role="system",content=system)]
     remaining = 10000
     pairs = []
-    for prior in reversed(chat_quality.relevant_turns(item)):
+    for prior in reversed(history):
         remaining -= len(prior.question) + len(prior.answer)
         if remaining < 0:
             break
@@ -570,6 +577,8 @@ def teach(item, body, *, revision=False, reason="", policy=None):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
+    if adaptive_tutor.applies(item) and teaching_frame.RESET.match(item.prompt.strip()):
+        item = item.model_copy(update={"turns":[]})
     item = adaptive_tutor.prepare(item)
     if assignment := vocabulary_homework.parse(item):
         request.state.teaching_policy = "homework.vocabulary"

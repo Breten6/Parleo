@@ -42,3 +42,16 @@ class Adaptation(unittest.TestCase):
         self.assertEqual(bank.retrieve("Ce n'est pas un singe.","A1")[0].error,"copula")
         self.assertNotIn(bank.INDEX[0],bank.retrieve("Elle va à le bureau.","A1"))
         self.assertFalse(bank.retrieve("Conjugate écrire.","B1"))
+
+    def test_turn_frame(self):
+        import teaching_frame as frame
+        from pydantic import ValidationError
+        item=Turn(kind="chat",prompt="Why?",level="B1",evidence="review",
+                  turns=[dict(question="Check: Je saute.",answer="Correct.")])
+        self.assertEqual(frame.choose(item,"direct"),item.turns)
+        self.assertFalse(frame.choose(item.model_copy(update={"prompt":"New topic: explain en."}),"new"))
+        self.assertIn("B1",frame.describe(item,"direct"))
+        self.assertIn("difficulty",frame.describe(item,"direct"))
+        self.assertNotIn("evidence",item.model_dump())
+        with self.assertRaises(ValidationError):
+            Turn(kind="chat",prompt="Hi",evidence="force mastery")

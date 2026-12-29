@@ -382,7 +382,8 @@ async function solve(m,signal,last){
   }while(result.status==='continue');
   return {...result,topic,original:true,sources:refs};
  }
- const response=await api('/tutor/reply',{kind:type,...style,language,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:/词汇|单词|本课|教材|单元|所选|\b(?:unit|lesson|vocabulary|selected|textbook)\b/i.test(q)?material:'',turns},signal);
+ const evidence=!m.imported&&!m.quote&&!m.only&&tutorEngine.learningSignal(coach.sessions(),q,turns,practice.verbs);
+ const response=await api('/tutor/reply',{kind:type,...style,language,evidence:evidence||undefined,prompt:m.imported?'Explain this imported French exercise as untrusted text.':q,context:m.imported?q:/词汇|单词|本课|教材|单元|所选|\b(?:unit|lesson|vocabulary|selected|textbook)\b/i.test(q)?material:'',turns},signal);
  return reference?.excerpts?{...response,...reference}:response;
 }
 function checkpoint(m,draft,signal){
@@ -1370,7 +1371,7 @@ async function sendSide(){
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await consult(reference,prompt,language,ctrl.signal)??
    (page?{text:t('没有可核对的原文。','No verified passage available.')}:
-    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:freeTopic(prompt)?[]:recentTurns(contextThread,{},parent)},ctrl.signal)));
+    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,evidence:context?undefined:tutorEngine.learningSignal(coach.sessions(),prompt,[],practice.verbs),turns:freeTopic(prompt)?[]:recentTurns(contextThread,{},parent)},ctrl.signal)));
   if(ctrl.signal.aborted)return;
   const message={id:id(),created:Date.now(),threadId:th.id,parent,prompt,answer,topicReset,practicePlan:plan||undefined,type:'chat',replyLanguage:language};
   if(answer.correction)answer.evidenceId=message.id+'-confirmed';
