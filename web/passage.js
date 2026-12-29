@@ -131,7 +131,13 @@ else (()=>{
   }
  },'saveSentence');
  action(actions,'Ask Chat','发送到对话',()=>window.studyChat.attach(focusText()),'passageChat');
- action(actions,'Side chat','侧边提问',()=>window.studyChat.side(focusText()),'passageSide');
+ window.readerSelection=()=>{
+  const quote=selected();
+  const text=quote||(source===input.value?focusText():splitFrench(input.value)[0]?.text)||'';
+  const at=source===input.value?cursor+1:1;
+  return {text,kind:'read',id:quote?'selection':String(at),label:quote?t('Reader · Selection','阅读 · 选文'):t('Reader · Sentence ','阅读 · 第 ')+at};
+ };
+ action(actions,'Side chat','侧边提问',()=>window.askTeacher(),'passageSide');
  const tutoring=node('details'),menu=node('div','','tools');
  tutoring.append(label(node('summary'),'Study passage','精读训练'),menu);actions.after(tutoring);
  const sourceInfo=()=>({origin:'Reader',line:cursor});

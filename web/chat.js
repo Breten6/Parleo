@@ -394,6 +394,7 @@ function markScope(thread){
  thread.scopeEdits=[...edits.slice(-15),id()];
 }
 function submit(retry,chosen,version){
+ if(window.assessment?.active())return;
  if(job||!retry&&!$('ask').value.trim()&&!imagesUI.active)return;
  if(!retry&&imagesUI.active&&!imagesUI.prepare())return;
  if(!editingReady&&($('only').checked||/教材|课本|练习册|单元|第.+课|lesson|workbook|textbook|\bu\d/i.test(retry?.prompt||$('ask').value))){
@@ -1174,7 +1175,9 @@ sideSend.id='sideSend';sideSend.className='primary';
 const sideDelete=button('',()=>{
  if(!confirm(t('删除这条侧边对话？','Delete this side chat?')))return;
  if(update(d=>{d.threads=d.threads.filter(x=>x.id!==sideThread.id)})){
-  closeSide();sideThread=null;sideAsk.value='';drawRail();
+  const key=sideThread.id;closeSide();
+  for(const [tag,v] of parked)if(v.thread.id===key)parked.delete(tag);
+  sideThread=null;sideAsk.value='';drawRail();
  }
 });
 sideHeader.append(sideTitle,sideDelete,sideClose);sideButtons.append(sideAdd,sideSend);
@@ -1194,21 +1197,45 @@ function setQuote(text){
  remove.setAttribute('aria-label',t('移除引用','Remove quote'));
  quoteBox.replaceChildren(el('blockquote',text),remove);
 }
-window.studyChat={attach,side:openSide};
+window.studyChat={attach,side:openSide,close:closeSide};
+const parked=new Map();
+const sideInfo=el('div','','contextLabel');
+sideQuote.before(sideInfo);
+const detach=button('×',()=>{
+ const draft=sideAsk.value;sideAsk.value='';
+ openSide('',null,null,true);
+ sideAsk.value=draft;
+});
+detach.id='detachContext';
 function attach(text){
+ if(window.assessment?.active())return false;
  const next=[quote,text].filter(Boolean).join('\n\n');
  if(next.length>12000){alert(t('引用最长 12000 字符。','Quotes can contain up to 12,000 characters.'));return}
  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
  if(!side.hidden)closeSide();
  location.hash='chat';showPanel();setQuote(next);$('ask').focus();return true;
 }
+let sideTag,dialogHost,returnFocus;
 function closeSide(){
+ if(side.hidden)return;
+ if(sideThread){
+  parked.set(sideTag,{thread:sideThread,draft:sideAsk.value,top:sideLog.scrollTop});
+  if(parked.size>24)parked.delete(parked.keys().next().value);
+ }
+ dialogHost?.removeEventListener('close',closeSide);
+ dialogHost=null;
  stopInside(side);sideJob?.abort();sideJob=null;side.hidden=true;
  document.body.classList.remove('sideOpen');
+ document.body.append(side);
+ if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
 }
 function paintSide(){
  sideLabels();
- sideQuote.textContent=sideThread.quote;
+ sideQuote.textContent=sideThread.quote;sideQuote.hidden=!sideThread.quote;
+ sideAdd.hidden=!sideThread.quote;
+ sideInfo.hidden=!sideThread.quote&&!sideThread.resource?.label;
+ detach.setAttribute('aria-label',t('移除上下文','Remove context'));
+ sideInfo.replaceChildren(el('span',sideThread.resource?.label||t('引用','Selection')),detach);
  stopInside(sideLog);sideLog.replaceChildren();
  for(const m of sideThread.messages){
   sideLog.append(el('div',m.prompt,'bubble'));
@@ -1216,38 +1243,71 @@ function paintSide(){
   else if(m.answer.word)phraseCard(sideLog,m.answer);
   else if(m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
+  const source={origin:'Side Chat',threadId:sideThread.id,messageId:m.id};
+  if(m.answer.tool)sideLog.append(button(t('打开','Open'),()=>coach.launch(m.answer,source)));
+  if(m.practicePlan?.items.length)sideLog.append(button(t('开始练习','Start practice'),()=>{
+   const plan=m.practicePlan;
+   if(plan.mode==='verb')coach.verb(plan.items[0],false,source);
+   else if(plan.mode==='listen')coach.dictate(plan.items,source);
+   else practice.start(plan.items,plan.mode,plan.count);
+  }));
  }
  sideLog.scrollTop=sideLog.scrollHeight;
 }
-function openSide(text,existing){
+function openSide(text='',existing,resource,reset=false){
+ if(window.assessment?.active())return;
  if(text.length>12000){alert(t('请选择较短的段落。','Select a shorter passage.'));return}
- if(sideThread&&sideThread.id!==existing?.id&&(sideAsk.value.trim()||sideJob)&&
-    !confirm(t('放弃侧边对话中未发送的问题或正在生成的回复？','Discard the side draft or pending reply?')))return;
  closeSide();
- $('rail').classList.remove('shown');
- document.querySelectorAll('dialog[open]').forEach(d=>d.close());
- if(existing?.id!==sideThread?.id||!existing)sideAsk.value='';
- sideThread=existing||{id:id(),started:Date.now(),side:true,quote:text,selection:[],bookSelection:current()?.selection,messages:[]};
+ returnFocus=document.activeElement;
+ resource=existing?.resource||resource;
+ const key=JSON.stringify([resource?.kind,resource?.id,text]);
+ sideTag=key;
+ const memo=reset?null:parked.get(key);
+ const old=existing||memo?.thread;
+ const stored=old&&db.threads.find(x=>x.id===old.id);
+ sideThread=stored||(old&&!old.messages.length?old:null)||{
+  id:id(),started:Date.now(),side:true,quote:text,resource,selection:[],
+  bookSelection:resource?.selection??(resource||reset?[]:current()?.selection),messages:[]};
+ const same=memo?.thread.id===sideThread.id;
+ sideAsk.value=same?memo.draft:'';
+ if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');
+ dialogHost=document.querySelector('dialog[open]');
+ if(dialogHost){
+  dialogHost.append(side);
+  dialogHost.addEventListener('close',closeSide,{once:true});
+ }
  sideStatus.textContent='';side.hidden=false;document.body.classList.add('sideOpen');
- paintSide();sideAsk.focus();
+ paintSide();if(same)sideLog.scrollTop=memo.top;
+ sideAsk.focus({preventScroll:true});
 }
 async function sendSide(){
+ if(window.assessment?.active())return;
  if(sideJob){sideJob.abort();sideJob=null;sideStatus.textContent='';sideLabels();return}
  const prompt=sideAsk.value.trim();
  if(!prompt)return;
  const ctrl=sideJob=new AbortController(),th=sideThread;
- const parent=th.messages.at(-1)?.id,language=replyLanguage(prompt,locale);
+ const profile=coach.preferences(),style=teachingStyle(prompt,profile);
+ const parent=th.messages.at(-1)?.id,language=replyLanguage(prompt,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale);
  sideLabels();sideStatus.textContent=t('Qwen 正在回答…','Qwen is answering…');
  try{
   const reading=phraseRequest(prompt,th,{},parent,th.quote);
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
-  const answer=teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
+  const tool=teachingTool(prompt);
+  const plan=!tool&&practice.parse(prompt);
+  const target=th.resource;
+  const context=[target?.label,th.quote].filter(Boolean).join('\n');
+  const page=target?.kind==='textbook'&&target.pdf&&/本页|这页|这一页|这课|本课|this page|this lesson/i.test(prompt);
+  const reference=page?{page:target.pdf,lessons:[target.lesson],quote:th.quote.slice(0,500),focus:'',required:true,strict:true}:
+   bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false);
+  const answer=tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
+   t('练习题数','Practice items')+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
+   teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
-   await consult(bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false),prompt,language,ctrl.signal)??
-   await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,
-   turns:recentTurns(th,{},parent)},ctrl.signal));
+   await consult(reference,prompt,language,ctrl.signal)??
+   (page?{text:t('没有可核对的原文。','No verified passage available.')}:
+    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:recentTurns(th,{},parent)},ctrl.signal)));
   if(ctrl.signal.aborted)return;
-  const message={id:id(),threadId:th.id,parent,prompt,answer,type:'chat',replyLanguage:language};
+  const message={id:id(),threadId:th.id,parent,prompt,answer,practicePlan:plan||undefined,type:'chat',replyLanguage:language};
   if(answer.correction)answer.evidenceId=message.id+'-confirmed';
   if(!update(d=>{
    let stored=d.threads.find(x=>x.id===th.id);
@@ -1265,9 +1325,15 @@ async function sendSide(){
 sideAsk.onkeydown=e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(!sideJob)sendSide()}
 };
-window.addEventListener('parleo-language',sideLabels);
+window.addEventListener('parleo-language',()=>{if(side.hidden)sideLabels();else paintSide()});
 function quoteActions(text){
- const act=fn=>()=>{selectionBar.hidden=true;getSelection().removeAllRanges();fn(text)};
+ const act=fn=>()=>{
+  const fromSelection=!selectionBar.hidden&&String(getSelection()).trim()===text;
+  selectionBar.hidden=true;
+  if(fromSelection&&fn===openSide&&$('chat').hidden&&!document.querySelector('dialog[open]'))window.askTeacher();
+  else fn(text);
+  getSelection().removeAllRanges();
+ };
  return [button(t('添加到主对话','Add to Chat'),act(attach)),button(t('侧边提问','Ask in Side Chat'),act(openSide))];
 }
 selectionBar.onpointerdown=e=>e.preventDefault();

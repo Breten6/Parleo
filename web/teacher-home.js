@@ -123,3 +123,53 @@ window.dispatchEvent(new Event('teacher-ready'));
   for(const event of ['hashchange','pagehide','parleo-history-change','teacher-stop'])window.addEventListener(event,stop);
  }catch{/* The platform may restrict access to language packs. */}
 })();
+
+// Capture only an explicit selection or the current learning object.
+(()=>{
+ const {t}=studio;
+ function capture(){
+  const panel=document.querySelector('main > section.panel:not([hidden])');
+  if(!panel||panel.id==='chat')return;
+  const s=getSelection();
+  const selected=s?.rangeCount&&panel.contains(s.anchorNode)&&panel.contains(s.focusNode)?s.toString().trim():'';
+  const kind=panel.id;
+  if(kind==='read'){
+   if(selected)return {kind,text:selected,id:'selection',label:t('Reader · Selection','阅读 · 选文')};
+   return window.readerSelection();
+  }
+  if(kind==='textbook'){
+   const pos=textbook.current();
+   if(!pos)return;
+   const pdf=Number(document.querySelector('#references a[href*="student.pdf"]')?.hash.split('=')[1])||undefined;
+   const label=textbook.label(pos)+(pdf?' · PDF '+pdf:'');
+   return {kind,id:positionKey(pos),selection:[positionKey(pos)],lesson:pos.unit+':'+pos.number,pdf,label,text:selected||window.lessonTitle||''};
+  }
+  if(kind==='library'){
+   const terms=bank.checked();
+   return {kind,id:'selection',label:t('Vocabulary','词库'),text:selected||terms.join(', ')};
+  }
+  if(kind==='listen'&&lesson?.lines?.length){
+   const index=line??0;
+   return {kind,id:(lesson.data?.id||'current')+'/'+index,label:t('Listening · ','听力 · ')+(index+1),text:selected||lesson.lines[index]?.[0]||''};
+  }
+  if(selected)return {kind,id:'selection',label:t('Selection','选文'),text:selected};
+ }
+ window.askTeacher=()=>{
+  const {text='',...resource}=capture()||{};
+  studyChat.side(text,null,text||resource.pdf?resource:{kind:'general',id:'empty'});
+ };
+ const key=button('',()=>askTeacher());key.id='askTeacher';
+ key.onpointerdown=e=>e.preventDefault();
+ document.body.append(key);
+ function update(){
+  key.textContent=t('Ask teacher','问老师');
+  key.hidden=!$('chat').hidden||!!window.assessment?.active();
+ }
+ for(const ev of ['hashchange','parleo-language','teacher-stop','exam-change'])window.addEventListener(ev,update);
+ document.addEventListener('keydown',e=>{
+  if(e.ctrlKey&&e.shiftKey&&e.code==='KeyK'&&!key.hidden&&!document.querySelector('dialog[open]')){
+   e.preventDefault();askTeacher();
+  }
+ });
+ update();
+})();

@@ -228,6 +228,8 @@ window.coach=(()=>{
    const row=node('details');row.append(node('summary',g.key+' · '+g.skill+' · '+t('Due ','复习 ')+g.due));
    row.append(node('p',t('Independent errors / correct / retained','独立答错 / 答对 / 间隔后答对')+' · '+[g.errors,g.correct,g.retained].join(' / ')));
    if(g.lastError)row.append(node('p',g.lastError.input+' → '+g.lastError.answer+' · '+g.lastError.grade+' · '+new Date(g.lastError.at).toLocaleString()));
+   if(g.lastError)b(row,t('Ask teacher','问老师'),()=>studyChat.side(
+    g.key+' · '+g.lastError.input+' → '+g.lastError.answer,null,{kind:'mistake',id:g.lastError.id,label:t('Mistake','错题')+' · '+g.key}));
    b(row,t('Practise','再练'),()=>start(g.key,[{...E.variant(g.last.item),retry:false}]));
    D.append(row);
   }
@@ -260,12 +262,14 @@ window.coach=(()=>{
      const line=grid();line.append(node('span',q.key.split(' · ')[1]));
      b(line,'•••',e=>{e.target.textContent=e.target.textContent==='•••'?q.answer:'•••'});row.append(line);
     }
+    b(row,t('Ask teacher','问老师'),()=>studyChat.side(verb+' · présent',null,{kind:'grammar',id:verb,label:t('Grammar','语法')+' · '+verb}));
     b(row,t('Shuffle & practise','随机默写'),()=>window.coach.verb(verb,true));list.append(row);
    }
    for(const q of grammarTopics){
     if(!match([q.en,q.zh,q.example].join(' ')))continue;
     const row=node('details'),actions=grid(),g=past.find(g=>g.key===q.key);
     row.append(node('summary',t(q.en,q.zh)),node('p',text(q,'why')),node('strong',q.example),actions);
+    b(actions,t('Ask teacher','问老师'),()=>studyChat.side(q.example+'\n'+text(q,'why'),null,{kind:'grammar',id:q.key,label:t('Grammar','语法')+' · '+t(q.en,q.zh)}));
     const matches=window.learning.courseMatches?.(q.example)||[];
     if(matches.length)row.append(node('p',t('Related words · ','相关词汇 · ')+matches.join(', ')));
     row.append(node('small',g?t('Missed · ','答错 · ')+g.errors+t(' · Due ',' · 复习 ')+g.due:t('Not practised','未练习')));
