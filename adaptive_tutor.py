@@ -166,8 +166,17 @@ def response(item, decision):
         return
     idx=teacher_policy.language_index(item)
     mode=state(item)
-    if REPLAY_FORM.fullmatch(item.prompt.strip(" .?!。？！")) and (prior:=anchored(item,immediate=True)):
-        return dict(text=prior.answer,pedagogy="replay")
+    if item.turns and REPLAY_FORM.fullmatch(item.prompt.strip(" .?!。？！")):
+        if prior:=anchored(item,immediate=True):
+            return dict(text=prior.answer,pedagogy="replay")
+        # An unverified earlier answer cannot be the source for a correction.
+        # Recover only an unambiguous, independently provable student edit.
+        previous=item.turns[-1].question
+        sources=review.extract(previous)
+        if len(sources)==1 and (prior:=review.direct(previous)):
+            expected=review.clean(prior.answer).casefold().strip(".")
+            if expected!=review.clean(sources[0]).casefold().strip("."):
+                return dict(text=prior.answer,pedagogy="rechecked")
     if mode in ("confused","understood") and (prior:=anchored(item)):
         for depth in range(3):
             clue=scaffold(prior,idx,mode=="understood",depth)
