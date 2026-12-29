@@ -55,3 +55,16 @@ class Adaptation(unittest.TestCase):
         self.assertNotIn("evidence",item.model_dump())
         with self.assertRaises(ValidationError):
             Turn(kind="chat",prompt="Hi",evidence="force mastery")
+
+    @patch("tutor.complete",side_effect=AssertionError())
+    def test_rederive_before_replay_or_progression(self,_):
+        q="Correct: Vous marche vite."
+        first=self.ask(q)
+        turns=[dict(question=q,answer=first['text'])]
+        self.assertEqual(self.ask("Repeat the answer.",turns)["text"],"Vous marchez vite.")
+        turns=[dict(question="Check: Vous marchez vite.",answer="Correct.")]
+        self.assertEqual(self.ask("I get it.",turns)["pedagogy"],"understood")
+        for answer in ("Correct.","Vous marchez vite aussi.","Vous marche vite."):
+            item=Turn(prompt="Repeat that.",kind="chat",turns=[dict(question=q,answer=answer)])
+            self.assertIsNone(adapt.anchored(item,immediate=True))
+        self.assertFalse(adapt.REPLAY_FORM.fullmatch("Repeat that in the past tense"))

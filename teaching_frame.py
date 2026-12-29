@@ -3,6 +3,7 @@ import re
 
 import chat_quality
 
+ENABLED = True
 RESET = re.compile(r"^(?:换个话题|新话题|另一个问题|不参考上文|重新开始|new topic|change topic|start over|unrelated question|autre sujet|nouveau sujet)(?:[，。:：,.! ]|$)",re.I)
 SELF_CONTAINED = re.compile(r"^(?:check|correct|corrige|vérifie|检查|改错|纠错|翻译|translate|traduis)\s*[:：«“]\s*.{3,}",re.I)
 DEPENDENT = re.compile(r"这个意思|上文|刚才|原来|上一|这里|(?:this|that|same) (?:meaning|context|sense|case)|ce sens|ce contexte", re.I)

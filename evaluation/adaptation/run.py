@@ -20,7 +20,11 @@ parser.add_argument('arm', choices=list('ABCD'))
 parser.add_argument('split', choices=['dev','validation'])
 parser.add_argument('destination', type=Path)
 parser.add_argument('--seed', type=int, default=41)
+parser.add_argument("--without-frame",action="store_true")
 args = parser.parse_args()
+if args.without_frame:
+    import teaching_frame
+    teaching_frame.ENABLED=False
 repo = Path(tutor.__file__).parent
 commit = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()
 if args.arm == 'A':
@@ -64,7 +68,7 @@ with TestClient(core,headers={"X-Parleo":"tutor"}) as client, patch.object(httpx
                 answer = response.get("text","")
             except Exception as exc:
                 response, status, answer = {}, 0, type(exc).__name__
-            row = dict(id=case["id"], arm=args.arm, status=status, answer=answer, usage=usage,
+            row = dict(id=case["id"], arm=args.arm, without_frame=args.without_frame, status=status, answer=answer, usage=usage,
                        ms=round((time.perf_counter()-start)*1000,3), seed=args.seed, commit=commit,
                        model=tag['digest'], retrieval=response.get("demonstrations",[]),
                        fixture=hashlib.sha256(json.dumps(case,sort_keys=True).encode()).hexdigest())

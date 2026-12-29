@@ -201,7 +201,8 @@ def restore_restriction(line):
     raise Rejected("Use written ne before the verb and que before the restricted complement.")
 
 
-def compact(item, body, generate, check_direct):
+def compact(item, body, generate, check_direct, *, frame=True):
+    level_note = f"at level {item.level}" if frame else "for an A1 learner"
     """Only request content appropriate to this turn. Do not manufacture a pitfall."""
     q=item.prompt
     language=item.response_language()
@@ -224,7 +225,7 @@ def compact(item, body, generate, check_direct):
         f"Answer in {language}. Use only facts explicitly supported by the passage. Clearly state what cannot be inferred. "
         "Do not assume relationships, dates, places or identities. Do not create examples."
         if reading else
-        f"Answer directly in {language}. Use a short precise answer at level {item.level}. Only explain what was asked. "
+        f"Answer directly in {language}. Use a short precise answer {level_note}. Only explain what was asked. "
         "If context is missing, ask for it. Never invent a general rule or a correction. "
         "Put one optional illustrative French sentence in the separate example field, or leave it empty.")
     bakery=bool(french and re.search(r"\b(?:baker|bakery|boulangerie)\b",q,re.I)

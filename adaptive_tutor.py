@@ -77,16 +77,49 @@ def token_change(source, answer):
     return " ".join(left)+" → "+" ".join(right) if left and right else ""
 
 
-def anchored(item):
-    """Re-prove the latest exercise. Stop at another topic or an unverified reply."""
+REPLAY_FORM = re.compile(
+    r"(?:(?:please|could you|can you) )?(?:repeat|say|show|read|replay)(?: just)?"
+    r" (?:that|it|this|the|your|my|last)(?: last)?(?: corrected)?(?: sentence| correction| answer| phrase| form)?"
+    r"(?: again| exactly| verbatim)?(?:,? please|,? without explanation)?|"
+    r"(?:répète|redis|relis) (?:la|cette|ta|ma|le|ce) (?:phrase|correction|réponse|forme|texte)(?:,? sans explication)?|"
+    r"(?:请|帮我)?(?:把)?(?:刚才|上面|上次)?(?:那句|这句|上句|正确答案|改好的句子|纠正后的句子|答案)?(?:再说|再读|重复|重读|再念)(?:一遍|一次|一下)?",
+    re.I)
+
+
+def single_proof(prompt):
+    proof=review.direct(prompt)
+    if proof:
+        return proof
+    lines=review.extract(prompt)
+    if len(lines)!=1:
+        return
+    line=lines[0]
+    head=review.HEAD.match(line)
+    if head and re.fullmatch(r"(?:bien|mal|souvent|vite|ici|tôt|tard|ensemble|parfois|beaucoup|toujours)?",
+                             line[head.end():].strip().lower()):
+        return review.prove(line,confirm=True)
+
+
+def anchored(item, *, immediate=False):
+    """Re-derive the form from student input, never copy an assistant message."""
     for turn in reversed(item.turns[-3:]):
         q=turn.question.strip(" .?!。？！")
-        if STUCK.search(q) or review.FOLLOW.fullmatch(q):
+        if not immediate and (review.FOLLOW.fullmatch(q) or (
+                STUCK.search(q) and not CHECK.search(q) and not re.search(r'[«“":：]',q))):
             continue
-        proof=review.direct(turn.question)
-        if proof and review.clean(turn.answer).casefold().startswith(review.clean(proof.answer).casefold()):
+        proof=single_proof(turn.question)
+        if not proof:
+            return
+        answer=review.clean(turn.answer).casefold()
+        form=review.clean(proof.answer).casefold().rstrip(".")
+        if re.match(re.escape(form)+r"(?:[.!?](?:\s|$)|\n|$)",answer):
             return proof
-        break
+        # A bare acceptance only anchors a form independently proved correct.
+        lines=review.extract(turn.question)
+        if (len(lines)==1 and review.clean(lines[0]).casefold()==form
+                and re.fullmatch(r"(?:correct|c'est correct|正确|对的)[.!。！]?",answer)):
+            return proof
+        return
 
 
 def scaffold(proof, idx, advance, depth=0):
@@ -133,6 +166,8 @@ def response(item, decision):
         return
     idx=teacher_policy.language_index(item)
     mode=state(item)
+    if REPLAY_FORM.fullmatch(item.prompt.strip(" .?!。？！")) and (prior:=anchored(item,immediate=True)):
+        return dict(text=prior.answer,pedagogy="replay")
     if mode in ("confused","understood") and (prior:=anchored(item)):
         for depth in range(3):
             clue=scaffold(prior,idx,mode=="understood",depth)
@@ -144,13 +179,7 @@ def response(item, decision):
     if len(sources)!=1:
         return
     line=sources[0]
-    proof=review.direct(item.prompt)
-    if not proof and not decision.text:
-        # Confirm only simple subject/verb checks with a bounded adjunct.
-        m=review.HEAD.match(line)
-        if m and re.fullmatch(r"(?:bien|mal|souvent|vite|ici|tôt|tard|ensemble|parfois|beaucoup|toujours)?",
-                               line[m.end():].strip().lower()):
-            proof=review.prove(line,confirm=True)
+    proof=review.direct(item.prompt) if decision.text else single_proof(item.prompt)
     if not proof:
         return
     if review.clean(proof.answer).strip(".").casefold()==line.casefold():

@@ -433,7 +433,7 @@ def teach(item, body, *, revision=False, reason="", policy=None):
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
     history = chat_quality.relevant_turns(item)
-    if adaptive_tutor.applies(item):
+    if teaching_frame.ENABLED and adaptive_tutor.applies(item):
         mode = adaptive_tutor.state(item)
         system += teaching_frame.describe(item,mode)
         history = teaching_frame.choose(item,mode)
@@ -521,7 +521,7 @@ def teach(item, body, *, revision=False, reason="", policy=None):
     if (item.kind in ("chat","homework") and item.detailed and item.style=="normal" and
             not item.context and not item.strict and not subjects and not verified_address(item)):
         with httpx.Client(trust_env=False,timeout=90) as client:
-            return checks.compact(item,body,lambda:json.loads(complete(client,body)),direct)
+            return checks.compact(item,body,lambda:json.loads(complete(client,body)),direct, frame=teaching_frame.ENABLED)
     if detailed and item.kind in ("chat","homework") and not subjects:
         return detailed_lesson(item, body, language)
     if detailed and subjects:
@@ -577,7 +577,7 @@ def teach(item, body, *, revision=False, reason="", policy=None):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
-    if adaptive_tutor.applies(item) and teaching_frame.RESET.match(item.prompt.strip()):
+    if teaching_frame.ENABLED and adaptive_tutor.applies(item) and teaching_frame.RESET.match(item.prompt.strip()):
         item = item.model_copy(update={"turns":[]})
     item = adaptive_tutor.prepare(item)
     if assignment := vocabulary_homework.parse(item):
