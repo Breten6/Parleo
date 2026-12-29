@@ -2,6 +2,12 @@
 
 Parléo is a local French teacher for macOS with a browser interface. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
+## Checked corrections
+
+Ask Chat to **Correct and explain: Nous lit une lettre.** Then ask **Why did the verb change?** The teacher can check the original clause and show how the subject determines the present form. Try **Is “ma grande amie” correct?** to check the word immediately after a possessive.
+
+The local checker covers supported present-tense agreement, counted nouns, articles, possessives, elision and age. An explanation can be rejected even if the correction is right. Compound questions and ambiguous sentences may still require Qwen3.5 9B. A topic classifier can flag an unrelated rationale, but is never treated as a dictionary or a source of grammatical facts. See the [paired evaluation](evaluation/reasons/RESULTS.md).
+
 ## Guided lessons and self-assessment
 
 Try **Plan a 25 minute lesson** in Chat. The available stages draw on unresolved misses, scheduled recall, course material and listening. Minutes are suggested allocations. Use **Pause** to save a session. Reopen its Chat action to continue. A preview of the next lesson leaves the saved position unchanged.
