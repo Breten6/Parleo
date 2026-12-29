@@ -48,13 +48,35 @@ def missing_source(item):
             "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.",
             "Je n’ai pas cette trace ici. Ouvre la séance dans ta progression ou partage le document à vérifier."
         )[idx])
+    # Personal details need positive support. A person's name or hometown is not a biography.
+    field = (
+        (r"\bborn\b|birthplace|lieu de naissance|出生", r"\bborn\b|\bnée?\b|出生"),
+        (r"phone number|telephone number|numéro de téléphone|电话|手机号码", r"\d[ .-]?\d[ .-]?\d"),
+        (r"(?:mailing|email|home) address|邮箱|住址", r"@|\d+.{1,24}(?:rue|street|road|avenue)|住址"),
+        (r"how old|quel âge|多少岁|几岁", r"\d+|ans\b|years? old|岁"),
+        (r"姓什么|surname|family name", r"姓|surname|family name"),
+        (r"what day did i|when did i|我哪天|我什么时候", r"\d+|day\b|昨天|今天|上周"),
+        (r"languages? (?:does|do) .+ speak|speak at home|说什么语言", r"speak|parle|语言"),
+        (r"which school|quelle école|哪所学校", r"school|university|college|école|学校"),
+        (r"(?:parents|family) live|父母住", r"parents|family|父母"),
+    )
+    if len(q)<150 and not re.search(r"\d|@|[:：]",q) and (query or re.search(r"什么|哪天|where|quel âge",q,re.I)) and not re.search(
+            r"例句|举例|造句|怎么|如何|why|explain|example|meaning|how do|comment |学法语|in french|say |«",q,re.I):
+        prior = " ".join(t.question+" "+t.answer for t in item.turns)
+        if any(re.search(k,q,re.I) and not re.search(v,prior,re.I)
+               for k,v in field) and (item.turns or personal):
+            return Decision("source.inference",(
+                "现有信息不足以确认这项个人信息。请提供原句或对应记录。",
+                "The available information does not establish that detail. Please share the relevant sentence or record.",
+                "Cette information n’est pas précisée. Peux-tu fournir le passage ou le relevé correspondant ?"
+            )[idx])
     evidence = item.turns[-1].answer if item.turns else ""
     # A location is never by itself evidence of identity, age or work.
     if evidence and re.search(r"住|居住|habite|vit à|lives? (?:in|at)|réside",evidence,re.I):
         field = re.search(r"国籍|哪国人|citizen(?:ship)?|nationalit[yé]|profession|métier|职业|工作是什么|job\b|occupation|how old|\bage\b|年龄|几岁",q,re.I)
         if field and not re.search(r"怎么|how (?:do|to)|comment |meaning|explain",q,re.I):
             place_only = re.fullmatch(r"[\w’' -]{1,45} (?:habite|vit|réside|lives?) (?:à|en|au|aux|in|at) [\w’' -]{1,48}[.!]?",evidence.strip(),re.I)
-            if place_only:
+            if place_only or re.fullmatch(r"[\u4e00-\u9fff]{1,8}住在[\u4e00-\u9fff]{2,10}。?",evidence.strip()):
                 return Decision("source.inference",(
                     "上文只说明了居住地，无法据此确定这项信息。请核对原文里是否另有说明。",
                     "The note only establishes residence. That detail is not stated and cannot be inferred from an address.",
@@ -102,8 +124,8 @@ def agreement_repair(item):
     if item.kind not in {"chat","homework"} or item.context or item.strict or item.style=="guided":
         return
     match=re.fullmatch(
-        r"(?:please |请|帮我)?(?:纠错|改错|改正|纠正|correct|fix|corrige[rz]?)"
-        r"(?:法语|句子| (?:this |the )?(?:french )?(?:sentence|phrase)| la phrase)?[ :：]+"
+        r"(?:please |请|帮我|这句话怎么)?(?:纠错|改错|改正|纠正|改|correct|fix|corrige[rz]?)"
+        r"(?:法语|句子| (?:this |the |my )?(?:french )?(?:sentence|phrase)| (?:cette|la) phrase| my french)?[ :：]+"
         r"([A-Za-zÀ-ÿŒœ][A-Za-zÀ-ÿŒœ ’'-]{3,160})[.!。]?",item.prompt.strip(),re.I)
     if not match:
         return
@@ -117,8 +139,11 @@ def agreement_repair(item):
     if re.search(r"\b(?:hier|demain|autrefois|depuis|quand|si|mais|car|dont|où|qu[e'i]|please|sentence)\b",line,re.I):
         return
     candidate=None
+    counted = re.search(r"\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|plusieurs) ("+fr.WORD+r")\.$",line)
+    if counted and (plural:=fr.plural_form(counted[1])) and plural!=counted[1]:
+        candidate=line[:counted.start(1)]+plural+"."
     subject=re.match(r"(je|tu|il|elle|on|nous|vous|ils|elles) ([a-zà-ÿœ]+)\b",line,re.I)
-    if subject:
+    if subject and not candidate:
         word=subject[2].lower()
         roots={tag[1:].split("/")[0] for tag in fr.morphology(word) if "/:V" in tag and ":Ip" in tag}
         if len(roots)==1:
@@ -163,7 +188,16 @@ def local_rule(item):
     """Retrieve a rule only with a compatible construction, not a keyword alone."""
     if item.context or len(item.prompt)>260 or re.search(r"几个|例句|examples?|比较|compare|differences?|区别|comment dire|怎么说|instead of doing",item.prompt,re.I):
         return
-    q=item.prompt.casefold().replace("’","'")
+    q=item.prompt.casefold().replace("’","'").strip(" ?.!。！？")
+    option=re.fullmatch(r"(?:do (?:we|i) (?:write|say|use) |is it |should i (?:write|say|use) )?"
+                        r"(le or la|la or le|le ou la|la ou le|un or une|une or un|un ou une|une ou un|quel article (?:défini|indéfini)) "
+                        r"(?:(?:for|before|devant|pour) )?("+fr.WORD+r")(?: au singulier)?",q)
+    if option and (info:=fr.noun(option[2])):
+        idx=language_index(item)
+        if option[1].startswith("un") or "indéfini" in option[1]:
+            head=("un " if info[0]=="m" else "une ")+option[2]
+            return Decision("grammar.article",head+" · "+fr.GENDERS[info[0]][idx]+"\nGrammalecte")
+        return Decision("grammar.article",fr.noun_note(option[2],idx))
     if re.search(r"correct|正确|对吗|为什么|pourquoi|why|解释|explain|corrige",q) and not re.search(r"例句|翻译|pronounc|发音|translate",q):
         targets=re.findall(r"(?<![a-zà-ÿ])à (le|la) ("+fr.WORD+r")",q)
         if len(targets)==1:
@@ -173,8 +207,8 @@ def local_rule(item):
                 if info[1].startswith("l’"):
                     reason=("元音或哑音 h 前，定冠词省音为 l’。","Before a vowel or silent h, le and la become l’.","Devant une voyelle ou un h muet, le et la deviennent l’.")
                     return Decision("grammar.article","à "+info[1]+"\n"+reason[language_index(item)])
-                if article=="le" and re.search("correct|正确|对吗|corrige",q):
-                    return Decision("grammar.article",f"à + le {word} → au {word}")
+                if article=="le" and re.search("correct|正确|对吗|corrige|pourquoi|why|为什么",q):
+                    return Decision("grammar.article",f"à + le → au · au {word}")
     if not re.search(r"为什么|为何|解释|阴性|阳性|怎么用|why|explain|pourquoi|explique",q):
         return
     if re.search(r"translate|翻译|改成|考我|quiz|conjug|变位|pronunciation|发音",q):
@@ -223,9 +257,12 @@ def transform(item):
     subject, root, tense, tail = frame.subject, frame.lemma, frame.tense, frame.complement
     word = fr.forms(root,tense)[fr.PERSON[subject]]
     q = item.prompt.strip(" .!?。？！").casefold()
+    q=re.sub(r"^(?:please |can you |could you )","",q)
+    if re.fullmatch(r"(?:what is its infinitive(?: in french)?|quel est l['’]infinitif de ce verbe|这个动词的原形是什么)",q):
+        return root+" · Grammalecte"
     if re.fullmatch(r"(?:which|what)(?: is)? (?:the )?infinitive(?: is (?:this|that|it) from)?|(?:动词)?原形(?:呢|是什么)?|quel est l['’]infinitif",q):
         return root+" · Grammalecte"
-    if re.fullmatch(r"(?:now )?(?:ask it as a question|make (?:it|this) a question|turn it into a question)|改成疑问句|变成疑问句",q):
+    if re.fullmatch(r"(?:now )?(?:ask it as a question|make (?:it|this) (?:a |a yes/no )?question(?: with est-ce que)?|turn it into a question)|改成疑问句|变成疑问句|提问[，, ]*用 est-ce que",q):
         prefix="Est-ce qu’" if subject in ("il","elle","on","ils","elles") else "Est-ce que "
         result=prefix+fr.phrase(subject,word)+tail+" ?"
     elif re.fullmatch(r"(?:use the negative(?: instead)?|make (?:it|that|this) negative|(?:再|现在)?(?:把它)?(?:变为|变成|改成|改为)否定句)",q):

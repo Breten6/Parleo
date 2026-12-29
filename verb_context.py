@@ -41,6 +41,7 @@ def edit_parts(prompt):
     if not re.search(r"[a-zà-ÿ]|变位|主语|改成|换成|人称|将来|过去|现在时|改为|那.+呢",q):
         return
     q=re.sub(r"请帮我|帮我|我想要|我想|请|主语|人称不变|时态不变|动词不变|时态|变位|改为|变成|换为|改成|换成|把|用|那|再|呢|的|吧|然后", " ",q)
+    q=re.sub(r"\b(?:what if|if the subject is|si le sujet est|avec le pronom|the pronoun|keeping the object|au pluriel|au singulier|mets la phrase|la phrase)\b|保留(?:地点|宾语|其他部分)", " ", q)
     tenses=[]
     for tense,pattern in TENSES.items():
         q,n=re.subn(pattern," ",q)
@@ -51,6 +52,8 @@ def edit_parts(prompt):
     tokens=[x for x in re.split("[ ,，。?？]+",q) if x and x not in FILLER]
     people=[x for x in tokens if x in fr.PERSON]
     rest=[x for x in tokens if x not in fr.PERSON]
+    if rest==["is"] and people and "subject" in prompt.lower():
+        rest=[]
     if len(people)>1 or len(tenses)>1 or len(rest)>1 or not (people or tenses):
         return
     if rest and (not re.fullmatch(fr.WORD,rest[0]) or not fr.forms(rest[0])):
