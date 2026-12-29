@@ -27,7 +27,7 @@ def header(title):
 
 results={}
 dialogues(here/'sessions',collect)
-arms=[k for k in ('before','frame','continuity','joint','level') if k in results]
+arms=[k for k in ('before','frame','continuity','joint','level','final') if k in results]
 print("# Longitudinal measurements")
 print("\nAll times in seconds. Input and output are provider-reported token sums including revisions. Similarity and context miss are lower-is-better. Adapt counts confusion turns. A dash means no eligible item.")
 header("Overall")

@@ -1,5 +1,14 @@
 # Parléo development status
 
+## Local study · Adaptive teaching and sustained French tutoring
+
+Branch upgrade/teaching-adaptation, based on checkpoint/before-teaching-adaptation at 79d84f2. Production and main remain on v0.1.136. No database changes, training, external inference or deployment. The study used the existing Qwen3.5 9B installation. See the [behavior and retrieval trial](evaluation/adaptation/REPORT.md), [grammar report](evaluation/stability/GRAMMAR.md), [stability report](evaluation/stability/REPORT.md) and [measured intervals](evaluation/stability/MEASUREMENTS.md). Closed demonstrations remain disabled. Retained candidates use conservative rechecking of exercise continuations, bounded cues, learner-level guidance and explicit intent overrides.
+
+- Python passed 181 tests with `python -m unittest discover -s tests -p 'test_*.py'`. All 17 non-browser JavaScript unit scripts under tests passed with Node. The language test runs inside Chrome. Node syntax checks on web/*.js and tests/*.cjs passed.
+- `python -u tests/run_teacher.py` passed 11 disposable Chrome suites. The existing private local test adapter `python -u -m private.harness.browser_suite language.test coaching practice chat phrase context side writing` passed eight more. The first additional run exposed a shadowed textbook evidence function. Renaming the local variable restored the old Chat test without changing its assertions. These runs used disposable storage and disabled external providers, before the final backend-only recovery and intent guards. The adapter is local and excluded from Git.
+- To reproduce measured output run `python evaluation/adaptation/report.py`, `python evaluation/stability/score.py` and `python evaluation/stability/tables.py`. Use the study reports for the exact runtime commits. Timing includes all retries. Independent human grading of explanations, real learner outcomes, broad regional coverage and long-term personalization efficacy remain unverified.
+- Next, validate tense and person claims in generated explanations on fresh blind prompts. Keep release separate until incorrect explanations and tail latency are addressed.
+
 ## Production · Playable vocabulary homework · v0.1.136
 
 - Fast-forwarded local main from 824cbcf to 32d7ad0. Restarted Mobile.command and Online.command with the original authentication, gateway and sharing settings. No GitHub push. The four SQLite backups in `private/releases/before-words-20261229-103106/` passed integrity checks. Post-restart comparison preserved accounts, languages, history, snapshots, images, recordings, usage and reminders.

@@ -23,7 +23,10 @@ parser.add_argument('--seed', type=int, default=41)
 parser.add_argument("--without-frame",action="store_true")
 args = parser.parse_args()
 if args.without_frame:
-    import teaching_frame
+    try:
+        import teaching_frame
+    except ModuleNotFoundError:
+        parser.error("--without-frame requires the continuity study checkout fe9d661")
     teaching_frame.ENABLED=False
 repo = Path(tutor.__file__).parent
 commit = subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip()

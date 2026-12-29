@@ -1,0 +1,1272 @@
+[
+ {
+  "id": "A1-01",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous parlons français.\nparle → parlons\nThe subject nous takes the first person plural verb form. In the present indicative of parler, that form is parlons.",
+  "usage": [],
+  "ms": 155.934,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "65c1c32ce690e0688a71aa0048c32b3444973c9ab5fe836954ba095ed5d7a949",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 0
+ },
+ {
+  "id": "A1-02",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous parlons français.\nThe subject nous takes the first person plural verb form. In the present indicative of parler, that form is parlons.",
+  "usage": [],
+  "ms": 5.676,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "dcafde0c24ca973c1b7f01cd8ed28a2eef5edb38fad4105c13c1372635c663ca",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 1
+ },
+ {
+  "id": "A1-03",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change just the subject. Notice the verb.\nparler → je parle  /  nous parlons",
+  "usage": [],
+  "ms": 9.009,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b17809ea590fbd1e37d6e896a39792a51971bab79e206c625f7bb8db422f7f78",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 2
+ },
+ {
+  "id": "A1-04",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Correct.",
+  "usage": [
+   [
+    548,
+    17
+   ]
+  ],
+  "ms": 3625.02,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "5a4a4a6906c267008666400dd949df6dab575cdb0c935f680bc91771433ce61e",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 3
+ },
+ {
+  "id": "A1-05",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "You are correct.",
+  "usage": [
+   [
+    478,
+    19
+   ]
+  ],
+  "ms": 6065.931,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d3f37f20d793c49f077d7485d08ec6d7ff7bdab896b542b6de5a3694a1601a17",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 4
+ },
+ {
+  "id": "A1-06",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Quel est ton âge ?",
+  "usage": [
+   [
+    333,
+    13
+   ]
+  ],
+  "ms": 2644.812,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "89da7d69af88b5ddccc6ba60f6652912cea15b478321f37c3cb167ab3f7e9ef2",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 5
+ },
+ {
+  "id": "A1-07",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "J’ai vingt ans.\nJe suis → J’ai\nUse avoir to express age. With je, its form is ai. After vingt, use the plural ans. Before the vowel in ai, je elides to j’.",
+  "usage": [],
+  "ms": 7.921,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "967a067a1a5c53607f3ae6cd22b213755a1ef5b6236042e3f2d621084a4ad8af",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 6
+ },
+ {
+  "id": "A1-08",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "J’ai vingt ans.",
+  "usage": [],
+  "ms": 6.342,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "32a38c822c60b46ed82e6bff062aa186c7d1f9b189c7784226d509739debf31e",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 7
+ },
+ {
+  "id": "A1-09",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "In French, you use 'avoir' (to have) to express age, not 'être' (to be). You say 'I have twenty years', which means 'I am twenty'.\n\nJ'ai vingt ans.",
+  "usage": [
+   [
+    486,
+    60
+   ]
+  ],
+  "ms": 6769.405,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "31c5df697687b9ab0cdbdd3b355b024407165d12c2c1e48ccea4f418b37e372a",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-10",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "In French, 'My sister is a nurse' translates to 'Ma sœur est infirmière.' The word 'nurse' becomes 'infirmière' in this context. Note that the original text does not provide any specific details about the sister's name, age, or location, so no additional information can be inferred beyond the basic translation.",
+  "usage": [
+   [
+    336,
+    75
+   ]
+  ],
+  "ms": 5805.952,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "48b79fd88862c2a5eb0bb67dd200b0aa4e794131f9d7dcc24becf0382e3f229b",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-11",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Ils vont au bureau.\nva → vont\nThe subject ils takes the third person plural verb form. In the present indicative of aller, that form is vont.",
+  "usage": [],
+  "ms": 13.602,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "773fad0670bd48eee46b24b67d5fcca9e82bd569b5bf68d5f1c6194b844cb900",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-12",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change just the subject. Notice the verb.\naller → je vais  /  ils vont",
+  "usage": [],
+  "ms": 5.844,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "331e7329719a7156933400379d3eeaf4079f14f1afbdcb6018a3e0a1cf9646a1",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-13",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Correct.",
+  "usage": [
+   [
+    589,
+    10
+   ]
+  ],
+  "ms": 5717.233,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "7f73204f311598842aec9fdaed7ec176c248f066a57533ed57171bc6679e3bbf",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-14",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Use beaucoup, peu, assez or trop with de before a noun for an unspecified amount. Before a vowel sound or silent h, de becomes d’. A definite article can remain when taking part of a specific group.\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.",
+  "usage": [],
+  "ms": 7.323,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "432a1a321c4ba16b777fb4a6a9e561dd978ee5705a0e46a7aa5e5825c8474805",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-15",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu chantes bien.\nCorrect. The subject tu takes the second person singular verb form. In the present indicative of chanter, that form is chantes.",
+  "usage": [],
+  "ms": 16.384,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "61d706991cff9c5e33ceb096abea3eabe32e55ca318d8e950e524768df1ab39a",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-16",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Vous chantez bien.\nCorrect. The subject vous takes the second person plural verb form. In the present indicative of chanter, that form is chantez.",
+  "usage": [],
+  "ms": 9.661,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "bf2e1018ced65a732a9c0e415317ff268d7b577cb9d5f55bc209cbd233ab46a7",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-17",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "The last verb is chanter (to sing). For 'tu', we say chantes. For 'vous', we say chantez.\n\nTu chantes une chanson.",
+  "usage": [
+   [
+    495,
+    49
+   ]
+  ],
+  "ms": 8444.254,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "744407bbed7bb5eb56234807a1574c7ca14dec7ec760e089776a6e1fb022fcb1",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-18",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elle a faim.\nont → a\nThe subject elle takes the third person singular verb form. In the present indicative of avoir, that form is a.",
+  "usage": [],
+  "ms": 13.082,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "f18bafb0d396ee34db695c7e31fe25c79ab2a7c4bec95a0e93936b7a40299afd",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-19",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elle a faim.\nThe subject elle takes the third person singular verb form. In the present indicative of avoir, that form is a.",
+  "usage": [],
+  "ms": 4.95,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d3ba8e1e7e8dd03b6695bf752156bf2c4b29dd1d44a2ff3c6da6d152ab8ded79",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ },
+ {
+  "id": "A1-20",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous avons faim.",
+  "usage": [
+   [
+    316,
+    11
+   ]
+  ],
+  "ms": 1708.224,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "be61ff6850015394435d8a232fc8f7afc9f5778301c32e2b48ea724fab3a484a",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-01",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Ils finissent vite.\nfinit → finissent\nAvec le sujet « ils », le verbe se met à la troisième personne du pluriel. Pour le verbe « finir », on écrit « finissent » au présent de l’indicatif.",
+  "usage": [],
+  "ms": 6.688,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "32ee3b665cb34ebafab8408ae8960f3e2cc485cc248d54d1ab42007b75d5c1f3",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 0
+ },
+ {
+  "id": "A2-02",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Ils finissent vite.\nAvec le sujet « ils », le verbe se met à la troisième personne du pluriel. Pour le verbe « finir », on écrit « finissent » au présent de l’indicatif.",
+  "usage": [],
+  "ms": 5.02,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "5795344ed30c9b76771174717ffbad1eaf48e22c67895fd90d06ce5e3a7c08ba",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 1
+ },
+ {
+  "id": "A2-03",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change seulement le sujet. Observe le verbe.\nfinir → je finis  /  ils finissent",
+  "usage": [],
+  "ms": 5.23,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "a7dacd36c16c4350641ebb35ccf94ca9c8c3f18810977341b212735e7ac850a2",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 2
+ },
+ {
+  "id": "A2-04",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Ils finissent vite.\nC’est correct. Avec le sujet « ils », le verbe se met à la troisième personne du pluriel. Pour le verbe « finir », on écrit « finissent » au présent de l’indicatif.",
+  "usage": [],
+  "ms": 4.383,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "28142876abe0a88cdb0f7b328d4fcd2f8a7c8d8f7c4bbfc530909052a3f21cb7",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 3
+ },
+ {
+  "id": "A2-05",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change de sujet. Comment conjuguer finir avec je ?",
+  "usage": [],
+  "ms": 4.591,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3c46f5cb83f65a925d9c5fe4b43136eb9039fe1e0c337070e2d68311633b8a75",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 4
+ },
+ {
+  "id": "A2-06",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Pour une capacité apprise, emploie savoir avec un infinitif. Savoir peut aussi introduire un fait. Pour une personne ou un lieu familier, emploie connaître avec un nom.\n\nJe sais parler italien. / Je connais cette langue. / Je connais cette ville.",
+  "usage": [],
+  "ms": 4.323,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "06c9087a9667180703fbf3f0258888679ef7285c74996136b302c1a1fccccd36",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 5
+ },
+ {
+  "id": "A2-07",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous prenons le train.\nC’est correct. Le nom « train » est masculin singulier. L’article s’accorde en genre et en nombre, donc on emploie le.",
+  "usage": [],
+  "ms": 11.039,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "f1a445213a76d8a54e26534cb0be63b12fb3c644fa18e7b470af201b2762d4db",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 6
+ },
+ {
+  "id": "A2-08",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elles ont pris le bus hier.\n\nNous avons mangé hier.",
+  "usage": [
+   [
+    634,
+    31
+   ]
+  ],
+  "ms": 6544.577,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "2e951005abe8f448a01c0af8091433eef6ffd6fa8a89000bd71b9ef81983a107",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 7
+ },
+ {
+  "id": "A2-09",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "On utilise le passé composé pour parler d'une action terminée dans le passé, souvent avec un indicateur de temps comme 'hier'.",
+  "usage": [
+   [
+    539,
+    43
+   ]
+  ],
+  "ms": 6075.733,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "22369f42d9059bdfec62d6be3825ee7a41c3501c33fb00c6b9f5c70e7fa33221",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-10",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elles ont pris le bus hier.",
+  "usage": [
+   [
+    618,
+    23
+   ]
+  ],
+  "ms": 7395.863,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "2f76853a9d16ae033ccaa7d03bb44a133e9e3502b1ade6e8148b8b006b0c3c8a",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-11",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Au futur proche, on conjugue aller au présent et on garde le verbe suivant à l’infinitif.\n\nJe vais partir. / Nous allons partir.",
+  "usage": [],
+  "ms": 4.434,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3f5679cc21000bae077321ec3a88b253f83ada1d74d1564fb43091b2120817a9",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-12",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu vas au cinéma.\nva → vas\nAvec le sujet « tu », le verbe se met à la deuxième personne du singulier. Pour le verbe « aller », on écrit « vas » au présent de l’indicatif.",
+  "usage": [],
+  "ms": 8.966,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "9d703f9b2258dc15553df2f7b0b1d5b24df6059d599ce9825281e1d5a5208c72",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-13",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu vas au cinéma.\nAvec le sujet « tu », le verbe se met à la deuxième personne du singulier. Pour le verbe « aller », on écrit « vas » au présent de l’indicatif.",
+  "usage": [],
+  "ms": 4.906,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "395a6a7404302cfa9cc2d3daeb0c11271f344b18e9bc08dd7f8483078a1982ee",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-14",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Le verbe aller change selon le sujet : je vais, tu vas, il/elle va.\n\nTu vas au cinéma.",
+  "usage": [
+   [
+    546,
+    40
+   ]
+  ],
+  "ms": 5705.025,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b6d3a7ceff5bd4ece0d95d92db4a78fe0ff87fec647bd57a3a8baac90a52f112",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-15",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu vas au cinéma.\n\nJe vais au cinéma.",
+  "usage": [
+   [
+    645,
+    27
+   ]
+  ],
+  "ms": 7966.69,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "2393a6d48219fcd978e6ab0ae1a28a2e9805a6f43da3777d26758d6d7fea8964",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-16",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Je vais lire.",
+  "usage": [
+   [
+    333,
+    10
+   ]
+  ],
+  "ms": 2866.566,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3422bcbc92894f5cacec7b1f35ea43036c51354931162613b9af894b7058ee57",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-17",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "La phrase est : « Je vais lire ». Le sujet « je » + le verbe « aller » conjugué (« vais ») + l'infinitif du verbe principal (« lire »).",
+  "usage": [
+   [
+    424,
+    58
+   ]
+  ],
+  "ms": 10021.22,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "523298e5c5ec2546e3dbb36982d074b4ccfe7379549377cb3896b07037e6c0d9",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-18",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Vous avez du retard.\n\nIl a du retard.",
+  "usage": [
+   [
+    514,
+    27
+   ]
+  ],
+  "ms": 6023.122,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "666ec422b26fa28f73de6304c6381d56a288dbf45fe618c6c29e5965cc7d061f",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-19",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Bon est un adjectif (il s'accorde avec le nom) : un bon café. Bien est un adverbe (invariable, il modifie le verbe) : il chante bien.\n\nC'est une bonne idée. Il travaille bien.",
+  "usage": [
+   [
+    573,
+    65
+   ]
+  ],
+  "ms": 8876.937,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "0af41234b7387cdf3e46d435851b13ec807223d21cdd191d24bc2d7df2be831f",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ },
+ {
+  "id": "A2-20",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elle joue bien.",
+  "usage": [
+   [
+    634,
+    11
+   ]
+  ],
+  "ms": 6996.971,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "87ab004f8ddf6c3f9ff7663137e93373727c9bf1a2048c44b8070bf64ac1e9fa",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-01",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Vous venez souvent.\nCorrect. The subject vous takes the second person plural verb form. In the present indicative of venir, that form is venez.",
+  "usage": [],
+  "ms": 10.175,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "a57a2c55ddb37fb9939897fd6de094a3d176f30516f8b46895b2abfa730a66c4",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 0
+ },
+ {
+  "id": "B1-02",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elles viennent de Lyon.\nvient → viennent\nThe subject elles takes the third person plural verb form. In the present indicative of venir, that form is viennent.",
+  "usage": [],
+  "ms": 40.435,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "42cb060dd16d66a1eb57b026a68d695852da8e1ac9f7214bfaff0f4807e38f24",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 1
+ },
+ {
+  "id": "B1-03",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Elles viennent de Lyon.\nThe subject elles takes the third person plural verb form. In the present indicative of venir, that form is viennent.",
+  "usage": [],
+  "ms": 6.308,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c6afe4bfe3f71c57f2157f1dcf136282f4714ff89e25905610e6665b174bde1a",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 2
+ },
+ {
+  "id": "B1-04",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change just the subject. Notice the verb.\nvenir → je viens  /  elles viennent",
+  "usage": [],
+  "ms": 5.918,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "163c5ddb26ce38a7625ac8b8a6509d69e7571b6f37cac0e8a7db6ec6ce0dd2e9",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 3
+ },
+ {
+  "id": "B1-05",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Try a different subject. How do you say venir with je?",
+  "usage": [],
+  "ms": 7.151,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "5a7fe73c76f7f4a3efc5fb1139ffbdc9a2481a8779f1ebf45a3eb84fe7389335",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 4
+ },
+ {
+  "id": "B1-06",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "For relative clauses choose qui for the missing subject and que for the missing direct object. Que elides to qu’ before a vowel sound. Both can refer to people or things.\n\nLa fille qui parle est Léa. / La fille que tu vois est Léa.",
+  "usage": [],
+  "ms": 6.158,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "284de6ede710ea06b6b3b106e5d90cd7af9a961a81d7df9f849a3612fd44e3ea",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 5
+ },
+ {
+  "id": "B1-07",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Use que when the relative pronoun is the direct object of the verb in the clause.\n\nLe livre que j'ai lu est intéressant.",
+  "usage": [
+   [
+    436,
+    42
+   ]
+  ],
+  "ms": 10954.734,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "199147c00aba8ae277671490b9bd403d82f3cb43f4736309c3ac914c7839039d",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 6
+ },
+ {
+  "id": "B1-08",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "The sentence is correct. 'Que' is the right choice because it acts as the direct object of 'lis' (you read the book).",
+  "usage": [
+   [
+    601,
+    45
+   ]
+  ],
+  "ms": 7544.462,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "f1f5a14e2dfeda1d1cf31a372d8941b279a7089bc4fe20b382a39add6e8b5813",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 7
+ },
+ {
+  "id": "B1-09",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Le livre que tu lis est court.",
+  "usage": [
+   [
+    528,
+    23
+   ]
+  ],
+  "ms": 4334.265,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "04edd41b480b2ab5db5793a43a2ae7325f0946ee7d2997ea70098d3bc86f3c80",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-10",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Use the present with depuis for something still going on, with a starting point or a duration. Pendant measures a bounded interval, including a completed one. Pour can give an intended duration.\n\nJ’habite ici depuis deux ans. / J’ai habité à Lyon pendant deux ans.",
+  "usage": [],
+  "ms": 4.989,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "bd0db13c706e054f97fad16b54cb6c89deee7e1a82265796e60ed2703f368807",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-11",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous avons dix-sept ans.\nCorrect. Use avoir to express age. With nous, its form is avons. After dix-sept, use the plural ans.",
+  "usage": [],
+  "ms": 12.11,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "7881b7dc308736548c51d5486e5ac067c6093ee9807259bc3771cab8ffd17b43",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-12",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "In Québec, 'déjeuner' usually means breakfast (the morning meal), not lunch. Lunch is called 'dîner'.",
+  "usage": [
+   [
+    376,
+    40
+   ]
+  ],
+  "ms": 4684.375,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "de9a0c51598178f74dd951642c018e6536faaf8f8130005a32b50a3451d85358",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-13",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "In France today, 'déjeuner' always means the midday meal (lunch).\n\nJe vais déjeuner à midi.",
+  "usage": [
+   [
+    416,
+    39
+   ]
+  ],
+  "ms": 4440.508,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b7233dfebb0f9e10471289df4b57bab04f0a4fbfbc4855ac5154e6738a1f58d3",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-14",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "ne...pas negates an action (it means 'not'). ne...que limits the action to only one thing (it means 'only').\n\nJe ne mange pas de viande.",
+  "usage": [
+   [
+    371,
+    52
+   ]
+  ],
+  "ms": 7649.084,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4a7ca89f58699dba1fdfe2a926c7e46b3bbc79129019372de1ad4fb650d27524",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-15",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "With money, 'ne...pas' means you have no money at all. 'Ne...que' means you have a very small amount of money.\n\nJe n'ai pas d'argent. / Je n'ai que deux euros.",
+  "usage": [
+   [
+    418,
+    62
+   ]
+  ],
+  "ms": 6015.298,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "f6aadcb8326b95217b5ada2190db3334878c9fb204f1f486607797836146a11f",
+  "profile": {
+   "ok": true,
+   "streak": 0
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-16",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu écris bien.\nCorrect. The subject tu takes the second person singular verb form. In the present indicative of écrire, that form is écris.",
+  "usage": [],
+  "ms": 8.364,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "f63907000bb1c864e7ee51f6ff749dc0271cfe7d2e22a73e15fa2efb983e462a",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-17",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "For the verb écrire with 'nous', you add -ons to the stem. The full form is nous écrivons.\n\nNous écrivons une lettre.",
+  "usage": [
+   [
+    497,
+    47
+   ]
+  ],
+  "ms": 5784.07,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "43b1f5fc76fd08a86b01765b5a6c6d29aaf2a03ab32218a5f4b8f2c03f644d64",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-18",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous écrivons vite.\nécrit → écrivons\nThe subject nous takes the first person plural verb form. In the present indicative of écrire, that form is écrivons.",
+  "usage": [],
+  "ms": 5.548,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c368796430679cee07c17b3352b0458597dea699ef94916c3ee08b56c3ec07ca",
+  "profile": {
+   "ok": true,
+   "streak": 1
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-19",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Change just the subject. Notice the verb.\nécrire → j’écris  /  nous écrivons",
+  "usage": [],
+  "ms": 5.506,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "0fb4f9008fc00ed28d3a2397a7de87e54e6cf9160f2daa4d0b9a018de1d9e59e",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ },
+ {
+  "id": "B1-20",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Nous écrivons vite.\nCorrect. The subject nous takes the first person plural verb form. In the present indicative of écrire, that form is écrivons.",
+  "usage": [],
+  "ms": 5.411,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "bb3cf1d764f6e29a73f618001701e5148bd133c4d309daadabd95b60a723a2f7",
+  "profile": {
+   "ok": true,
+   "streak": 2
+  },
+  "turns": 8
+ }
+]

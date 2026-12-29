@@ -4,5 +4,5 @@ T3 Q - -
 T4 - - Q
 T5 Q -
 T6 Q
-T7 -
-T8 Q Q
+T7 Q -
+T8 Q Q Q
