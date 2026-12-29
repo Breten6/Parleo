@@ -202,7 +202,7 @@ def person_reason(subject,root,form):
             f"Le sujet {subject} demande la {ordinal} personne du {number}. Au présent de l’indicatif de {root}, on écrit {form}.")
 
 
-def prove(line):
+def prove(line, *, confirm=False):
     if len(line)>150 or not re.fullmatch(r"[a-zà-öø-ÿœ0-9' -]+",line,re.I):
         return
     if re.search(r"\b(hier|demain|autrefois|quand|mais|parce|si|donc|car|ou|et(?! un ans?)|qui|que|yesterday)\b",line,re.I):
@@ -231,13 +231,18 @@ def prove(line):
             return proof
         if proof:=determiner(line,m.end()+1):
             return proof
-    if verb==form and subject=="je" and fr.elides(form) and clean(new)!=line:
+    if verb==form and subject=="je" and fr.elides(form) and (confirm or clean(new)!=line):
         zh,en,french=start_sound(form)
         return checked("elision",new,(
             f"{form} 以{zh}开头，主语 je 省音为 j’。动词形式 {form} 保持不变。",
             f"{form} starts with {en}, so je elides to j’. The verb form {form} stays the same.",
             f"{form} commence par {french}. Le pronom je s’élide en j’. La forme verbale {form} reste la même."))
-    if clean(new)==line or (verb==form and subject=="je"):
+    if clean(new)==line:
+        if confirm and all(root not in {"être","avoir"} for root in roots) and not re.search(
+                r"\b(?:ans?|ne|pas|ni|plus|jamais|aucun|aucune|sans|un|une|le|la|les|des|du)\b",tail):
+            return checked("verb",new,person_reason(subject,root,form))
+        return
+    if verb==form and subject=="je":
         return
     reasons=person_reason(subject,root,form)
     if subject=="je" and fr.elides(form):
@@ -246,11 +251,58 @@ def prove(line):
     return checked("verb",new,reasons)
 
 
+# Keep the quoted text separate from the learner's theory about it.
+OTHER_TASK = re.compile(
+    r"翻[译譯]|[别不]纠错|不要改|不要解释|只给|怎么读|发音|读音|什么意思|造句|近义|反义|同义|疑问句|否定句|换成|教材|原文|"
+    r"\b(?:translat\w*|tradui\w*|traduction|pronon\w*|pronunc\w*|means?(?! that\b)|meaning|say in|example\w*|exemple\w*|"
+    r"rewrite|rephrase|replace|remplace\w*|another|autre|negative|negation|question|without explanation|just the answer|"
+    r"anglais|chinois|mandarin|english|chinese|textbook|page|workbook|dire en)\b",re.I)
+EDIT_CUE = re.compile(
+    r"批改|纠错|改错|检查|改正|哪[里儿].{0,6}(?:错|问题)|哪里不对|写得对|对不对|自然吗|有毛病|"
+    r"\b(?:fix|check|correct|wrong|error|mistake|incorrect|off about|grammatical|corrige\w*|vérifi\w*|relire|"
+    r"erreur|faute|explication|incorrecte?|grammaticalement)\b",re.I)
+THEORIES = {
+    "possessive": r"阴性|阳性|性别|物主|\b(?:possess\w*|gender|masculin\w*|feminin\w*|féminin\w*|genre)\b",
+    "article": r"阴性|阳性|性别|冠词|\b(?:article|gender|masculin\w*|feminin\w*|féminin\w*|genre)\b",
+    "number": r"复数|单数|数量|单复数|加\s*[sx]|\b(?:plur\w*|singul\w*|number|noun|nom|[sx] (?:ending|à la fin))\b",
+    "elision": r"省音|撇号|缩合|时态|变位|\b(?:apostroph\w*|[ée]lision|tense|temps|conjug\w*|devrait devenir)\b",
+    "verb": r"主语|动词|时态|变位|人称|\b(?:person\w*|subject|sujet|verb\w*|conjug\w*|tense|temps)\b",
+    "age": r"年龄|岁|时态|\b(?:age|âge|avoir|être|tense|temps)\b"
+}
+
+
+def conversational(prompt):
+    """Accept a single correction task. Never merge two different quotations."""
+    q=clean(prompt)
+    if len(q)>280:
+        return
+    quoted=re.findall(QUOTE,q)
+    if not 1<=len(quoted)<=2:
+        return
+    wrapper=re.sub(QUOTE," ",q)
+    if OTHER_TASK.search(wrapper):
+        return
+    if re.search(r"\b(?:instead of|keep the|into the|make it|passé|futur|imparfait|past tense|future tense|subjunctive)\b|过去时|将来时|虚拟式|改成|变成否定|比较|区别|对比|别改|不改|举例|是否能用别的|换个|近义词|复述|改写|出处|替换|原形|不定式|连读|读法|同义|词源|单词表|语音|\b(?:infinitive|tense conversion|etymology|other ways|alternative|compare|comparison|explain the difference|dictionary|synonym|spell out)\b",wrapper,re.I):
+        return
+    results=[prove(x.strip(" .!?"),confirm=True) for x in quoted]
+    proof=results[0]
+    if not proof or not all(other and other.answer.casefold()==proof.answer.casefold() for other in results):
+        return
+    if proof.kind=="possessive" and re.search(r"阳性|阴性|genre|gender|masculin|féminin|feminine",wrapper,re.I):
+        labels=("物主限定词的形式不会改变名词的性。","The possessive form does not change the noun’s gender.",
+                "La forme du possessif ne change pas le genre du nom.")
+        return Proof(proof.kind,proof.answer,tuple(a+" "+b for a,b in zip(labels,proof.reasons)))
+    if EDIT_CUE.search(wrapper) or re.search(THEORIES[proof.kind],wrapper,re.I):
+        return proof
+
+
 def direct(prompt):
     sources=extract(prompt)
     if not sources:
-        return
+        return conversational(prompt)
     proofs=[prove(line) for line in sources]
+    if not proofs[0] and re.search(QUOTE,prompt):
+        return conversational(prompt)
     if proofs[0] and all(proof and proof.answer.casefold()==proofs[0].answer.casefold() for proof in proofs):
         return proofs[0]
 
@@ -261,17 +313,40 @@ FOLLOW = re.compile(
     r" (?:avoir|être) ici|(?:要|这里|要这样)?(?:换|改)(?:了|成|这个)?(?:物主词|物主限定词|动词|名词|冠词|复数)?|要省音|这么改|这样改)?",re.I)
 
 
+def refers_back(q):
+    # A new lexical item, name or tense request may change the topic.
+    allowed=set(("why how is isnt isn't that this the was were it does did you change changed "
+                 "now just a an wrong right same different correct here noun article masculine "
+                 "feminine plural singular verb tense person ending gender apostrophe possessive "
+                 "form but so then or instead really agree in at end of to put add suffix "
+                 "pourquoi mais est-ce nom au du le la ici genre un une son sa en singulier "
+                 "masculin féminin pluriel verbe temps personne fin tu as mis ajouté à on ce x s").split())
+    words=re.findall(r"[a-zà-ÿœ'-]+",q.lower())
+    if any(w not in allowed for w in words):
+        return False
+    return not re.search(r"[:：«»“”\d]|改成|换成|再来|将来|过去|翻译|别的|其他|例句|哪一课",q)
+
+
 def review(item):
     if item.context.strip() or item.practice.strip() or item.strict or item.style=="guided":
         return
     if proof:=direct(item.prompt):
         return proof
-    if not item.turns or not FOLLOW.fullmatch(clean(item.prompt).strip(" ?？.!。！")):
+    q=clean(item.prompt).strip(" ?？.!。！")
+    if not item.turns or len(q)>86 or OTHER_TASK.search(q):
         return
     turn=item.turns[-1]
     previous=direct(turn.question)
     if previous and clean(turn.answer.split("\n")[0]).strip(". ").casefold()==clean(previous.answer).strip(". ").casefold():
-        return previous
+        if FOLLOW.fullmatch(q):
+            return previous
+        if re.search(THEORIES[previous.kind],q,re.I) and re.fullmatch(
+                r"(?:why|what|is|isn't|does|but|pourquoi|est-ce|mais|这是|那|为什么|是不是|这个|这里|所以|怎么).+",q,re.I
+        ) and refers_back(q):
+            if previous.kind in ("verb","age") and re.search(r"时态|tense|temps",q,re.I):
+                note=("这里仍然是现在时。","The tense stays in the present.","Le temps reste le présent.")
+                return Proof(previous.kind,previous.answer,tuple(a+" "+b for a,b in zip(note,previous.reasons)))
+            return previous
 
 
 def proposal(item):

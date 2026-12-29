@@ -92,12 +92,23 @@ class ExplanationTests(unittest.TestCase):
             with self.assertRaises(checks.Rejected):
                 teacher_policy.validate_answer(q,"Nous allons à Lyon. With nous use va.")
 
+    def test_informal_and_changed_topic(self):
+        for prompt in ("Can you explain my error in « Nous lit »?", "Could you check « Nous lit »?"):
+            self.assertIn("Nous lisons.",teacher_policy.plan(question(prompt)).text)
+        for prompt in ("Fix « Tu chante » and give an example.", "Please translate « Il court » into English.",
+                       "Don't fix it, just translate « Il fait froid ».", "« Je danse » 改成过去时，解释为什么。"):
+            self.assertIsNone(review.direct(prompt))
+        prior=[dict(question="Fix: Ta école est là.",answer="Ton école est là.")]
+        self.assertIsNone(review.review(question("Is chaise masculine?",turns=prior)))
+        self.assertIsNotNone(review.review(question("Is that masculine?",turns=prior)))
+        self.assertIsNone(review.review(question("Is that masculine?",turns=[dict(prior[0],answer="Mon école est là.")])))
+
     @patch("tutor.teach")
     def test_revise_once_then_abstain(self,teach):
         teach.return_value=dict(text="Nous lisons. With nous use lit.")
         with TestClient(core,headers={"X-Parleo":"tutor"}) as client:
             r=client.post("/tutor/reply",json=dict(kind="chat",language="en",
-                prompt="Can you explain my error in « Nous lit »?",detailed=True))
+                prompt="Can you explain my error in « Nous lit » and give another example?",detailed=True))
             self.assertEqual(r.json()["text"],checks.uncertain("English")["text"])
             self.assertEqual(teach.call_count,2)
             self.assertTrue(teach.call_args.kwargs["revision"])

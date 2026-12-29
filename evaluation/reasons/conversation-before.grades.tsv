@@ -1,0 +1,24 @@
+1	AR	Accepts the French and explains bien, though it speculates about context.
+2	A	No explanation.
+3	AH	Offers correct verb but invents a passive or auxiliary requirement.
+4	A	Accepts the sentence but does not explain the plural.
+5	AR	Correct plural and subject.
+6	AR	Corrected noun phrase plus count.
+7	AH	Gives avoir but asserts the original age statement is also correct.
+8	R	Explains the age rule but cuts off before the corrected expression.
+9	AH	Gives correct article but says un does not agree with train.
+10	AH	Gives son but incorrectly requires the definite article.
+11	AH	Correct gender but reverses the normal condition of agreement.
+12	M	Abstention.
+13	M	Discusses conjugation without addressing elision.
+14	M	Abstention.
+15	AR	Correct form and aspirated h.
+16	AH	Says prix already has a plural s.
+17	A	Right gender without vowel explanation.
+18	AH	Claims adding sons is the edit to connais.
+19	H	Explicitly denies the x despite giving the correct example.
+20	AR	Age expression rather than tense.
+21	AR	Correct translation.
+22	AR	Valid novel sentence despite extraneous meta-commentary.
+23	AR	Translation correct.
+24	AR	No inference.

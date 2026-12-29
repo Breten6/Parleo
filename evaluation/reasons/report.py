@@ -17,13 +17,14 @@ def timing(rows):
     return 0,None,None
 
 
-def score(name):
-    with (ROOT/"holdout.tsv").open() as stream:
+def score(name,suite="holdout"):
+    with (ROOT/f"{suite}.tsv").open() as stream:
         cases=list(csv.reader(stream,delimiter="\t"))
+    name=("conversation-" if suite=="conversation" else "")+name
     answers=list(map(json.loads,(ROOT/f"{name}.ndjson").read_text().splitlines()))
     with (ROOT/f"{name}.grades.tsv").open() as stream:
         grades=list(csv.reader(stream,delimiter="\t"))
-    assert len(cases)==len(answers)==len(grades)==72
+    assert len(cases)==len(answers)==len(grades)=={"holdout":72,"conversation":24}[suite]
     counts=Counter()
     for i,(case,row,(key,flags,comment)) in enumerate(zip(cases,answers,grades),1):
         assert int(key)==row["id"]==i and case[0]==row["group"] and comment
@@ -43,12 +44,16 @@ def score(name):
     return counts,timing(answers)
 
 
-if __name__=="__main__":
-    baseline,old=score("before")
+def compare(suite):
+    baseline,old=score("before",suite)
     if "--baseline" not in sys.argv:
-        candidate,new=score("after")
+        candidate,new=score("after",suite)
         assert candidate["joint"]>baseline["joint"] and candidate["H"]<baseline["H"]
         assert candidate["A"]>=baseline["A"] and candidate["controls"]>=baseline["controls"]
         assert candidate["AH"]<=baseline["AH"] and not candidate["errors"]
         assert all(new[i]<=1.1*old[i] for i in (1,2))
         print("Paired numerical gate passed")
+
+if __name__=="__main__":
+    for suite in ("holdout","conversation"):
+        compare(suite)
