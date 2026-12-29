@@ -1,6 +1,9 @@
 # Parléo development status
 
-## Teacher evaluation · release candidate
+## Production · v0.1.111 · Teacher evaluation and Chat routing
+
+- Fast-forwarded local main from 1a9ba74 to 18c6899 after the measured gates and regressions passed. Restarted the existing Mobile.command and Online.command launchers. Public health returned v0.1.111. The anonymous Chrome smoke test passed for mobile login, access isolation and POST forwarding. Signed-in workflows ran only on isolated temporary accounts. No production learner activity was generated.
+- Created verified SQLite backups locally in `private/releases/before-eval-20261228-215926/`. Post-restart comparison preserved the original account, history, snapshot, language, recording, usage and reminder rows. Gateway and access settings were unchanged. No GitHub push in this release.
 
 - Preserved Qwen3.5 9B. Added multilingual intent boundaries, dated archive recall and drill receipts in both chat surfaces, source guards, scoped subject changes, morphology and grammar checks, and allowlisted policy labels in owner diagnostics. No schema changes.
 - [Measurement report](evaluation/RESULTS.md) and [method](evaluation/PROTOCOL.md). First and second builds missed separate P95 gates. Final a0c316f passed all three comparisons. Original 450 component decisions improved from 313 to 438. On the new held-out 50 requests, accuracy changed from 35 to 48, false claims from 10 to 1, P95 from 4696 to 3677 ms. Only eight final requests needed Qwen on that set. Those eight had a 3526 ms median versus 3278 ms for the 38 original Qwen requests.
