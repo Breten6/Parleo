@@ -38,4 +38,13 @@ const records=[{type:'practice',attempts:[attempt('chat',6),attempt('chat',0),at
  attempt('eau',0,{retry:true}),attempt('parc',2),attempt('parc',1,{grade:'correct'}),attempt('abri',1,{hint:true})]}];
 assert.deepEqual(C.weak(records,[],true,now).map(x=>x.key),['chat']);
 assert.deepEqual(C.weak(records,[['chat','master']],false,now).map(x=>x.key),['eau']);
+const attemptExam={type:'tutorial',source:{course:true,exam:true},phase:'done',items:[paper[0]],
+ attempts:[{index:0,key:paper[0].key,skill:paper[0].skill,at:now,grade:'grammar',input:'zzz'}]};
+assert.equal(C.retest([attemptExam],[],now).length,0);
+const tomorrow=now+86400000;
+assert.equal(C.retest([attemptExam],[],tomorrow).length,1);
+assert.equal(C.retest([attemptExam],[[paper[0].key,'master']],tomorrow).length,0);
+const success={...attemptExam,attempts:[{...attemptExam.attempts[0],grade:'correct',at:tomorrow}]};
+assert.equal(C.retest([attemptExam,success],[],tomorrow).length,0);
+assert.equal(C.retest([{...attemptExam,phase:'asking'}],[],tomorrow).length,0);
 console.log('Course planning, eligibility, scope and answer invariants passed.');

@@ -34,7 +34,7 @@ window.assessment=(()=>{
  function finish(s){
   const at=Date.now();
   const attempts=s.items.map((q,index)=>{
-   const input=s.responses[index];
+   const input=s.responses[index].trim();
    return {id:s.id+'-'+index,key:q.key,skill:q.skill,at,input,answer:q.answer,
     grade:!input?'skip':s.source.course?tutorEngine.evaluate(q,input):input===q.answer?'correct':'grammar',hint:false,retry:false,index};
   });

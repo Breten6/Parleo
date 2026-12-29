@@ -70,6 +70,9 @@
   popup.append(grammar);
   if(!popup.open)popup.showModal();
  }
+ window.lookupCourseTerm=term=>{
+  if(!window.assessment?.active())lookup(term);
+ };
  function atPoint(x,y){
   const pos=document.caretPositionFromPoint?.(x,y);
   const caret=pos?null:document.caretRangeFromPoint?.(x,y);

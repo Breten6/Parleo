@@ -40,6 +40,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#courseRetry');await p.waitForSelector('#beginCourse');await fit('course');
   await p.click('#exploreLesson');await p.locator('.coursePart summary').nth(1).click();
   await p.waitForSelector('.coursePart strong');await fit('map');
+  await p.getByRole('button',{name:'查词与收藏'}).first().click();
+  await p.waitForSelector('#lookupTitle');await p.keyboard.press('Escape');
   const pos=await p.evaluate(()=>textbook.current());
   await p.click('#previewNext');await p.waitForSelector('#setCurrent');
   assert.deepEqual(await p.evaluate(()=>textbook.current()),pos);
@@ -90,6 +92,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.fill('#ask','Give me listening comprehension questions');await p.click('#submitChat');
   await p.locator('.tutorTool').last().click();await p.waitForSelector('#hearCard');
   assert.deepEqual(await p.evaluate(()=>coach.sessions()[0].items.map(q=>q.answer)),['Ben','Paris','18']);
+  await p.click('#endPractice');
+  await p.evaluate(()=>{
+   const yesterday=Date.now()-86400000;
+   const s=tutorEngine.create('old-exam','Self-test',[{key:'venir · nous',prompt:'venir / nous …',answer:'venons',skill:'conjugation'}],{course:true,exam:true},yesterday);
+   learning.tutorSave({...s,phase:'done',attempts:[{id:'old-miss',at:yesterday,grade:'grammar',key:s.items[0].key,skill:'conjugation',input:'venez',index:0}]});
+  });
+  await p.click('#fresh');await p.getByRole('button',{name:/^Independent retest/}).click();
+  await p.fill('#examInput','venons');await p.click('#submitExam');await p.waitForSelector('#examResults');
+  assert.match(await p.innerText('#examResults'),/1 \/ 1/);
+  assert.equal(await p.evaluate(()=>courseEngine.retest(practice.pool().snapshot,bank.snapshot()).length),0);
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

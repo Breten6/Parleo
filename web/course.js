@@ -103,6 +103,23 @@ const courseEngine=(()=>{
   return [...groups.values()].filter(g=>g.pending&&[...g.days].filter(d=>d>=from).length>=(repeat?2:1))
     .sort((a,b)=>b.days.size-a.days.size||b.lastDay.localeCompare(a.lastDay));
  }
+ // A submitted miss becomes a closed-book retest on a later local day.
+ // Practice with hints and same-session repeats cannot retire it.
+ function retest(snapshot,bank,now=Date.now()){
+  const {groups}=E.studyPlan({snapshot,bank,now,limit:0});
+  const found=new Map();
+  for(const s of snapshot){
+   if(s.type!=='tutorial'||s.phase!=='done'||!s.source?.course||!s.source.exam)continue;
+   for(const a of s.attempts){
+    const q=s.items[a.index];
+    if(!q||!E.wrong(a)||a.hint||a.retry||a.at>now)continue;
+    const key=E.norm(E.missedWord(q,a.input)?.word||q.key),g=groups.get(key);
+    if(!g?.pending||!g.item||g.lastDay>=E.day(now)||g.item.multiple||g.item.open)continue;
+    found.set(key,{...E.variant(g.item),retry:false});
+   }
+  }
+  return [...found.values()].slice(0,20);
+ }
  // Allocate integer minute targets. Keep assisted retries out of the planned workload.
  function allocate(minutes,lanes){
   const seen=new Set(),stages=[];
@@ -119,6 +136,6 @@ const courseEngine=(()=>{
   }
   return stages.map(({stage,pool,minutes})=>({stage,minutes,items:pool.slice(0,Math.ceil(minutes/1.5)).map(q=>({...q,stage,minutes}))}));
  }
- return {id,path,request,weak,paper,allocate,mix};
+ return {id,path,request,weak,retest,paper,allocate,mix};
 })();
 if(typeof module!=='undefined')module.exports=courseEngine;

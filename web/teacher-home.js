@@ -29,6 +29,11 @@ window.teacherHome=(()=>{
     row.append(action,remove);host.append(row);
    }
    if(session)suggest('resume/'+session.id+'/'+session.index,t('Resume practice','继续练习'),session.title,()=>coach.draw(session));
+   if(window.courseUI){
+    const missed=courseEngine.retest(snapshot,bank.snapshot());
+    if(missed.length)suggest('retest/'+missed.length,t('Independent retest','隔天复测')+' · '+missed.length,
+     t('Unresolved exam mistakes','尚未独立答对的测验题'),()=>courseUI.retest());
+   }
    if(first)suggest('plan/'+plan.title+'/'+first.key+'/'+first.reason,t('Your study plan','今日学习计划')+' · '+plan.tasks.length,
     first.key+' · '+first.detail,()=>coach.preview());
    if(due.length)suggest('due/'+due.length+'/'+due.slice(0,5).join('|'),t('Quick review','快速复习'),

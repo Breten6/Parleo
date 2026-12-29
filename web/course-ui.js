@@ -124,6 +124,7 @@ window.courseUI=(()=>{
    if(w.example)el.append(node('p',t('Example · ','补充例句 · ')+w.example));
    if(w.source)el.append(node('p',w.source.text));
    context(el,w.source||{},[w.term,w.source?.text].filter(Boolean).join('\n'));
+   el.lastChild.append(btn(t('Look up & save','查词与收藏'),()=>{coach.stopAudio();window.lookupCourseTerm(w.term)}));
    coach.play(el.lastChild,w.term);
   });
   section(t('Grammar matches','语法线索'),x.patterns,(el,r)=>{
@@ -222,6 +223,12 @@ window.courseUI=(()=>{
    start(E.paper(pool,a.count,locale!=='en',recent()),a.level?'A1':rows.length<=4?rows.map(label).join(' / '):rows.length+t(' lessons',' 课'));
   });
  }
+ function retest(){
+  if(assessment.active())return;
+  const items=E.retest(practice.pool().snapshot,bank.snapshot());
+  if(!items.length){coach.shell(t('No pending retest','暂无复测任务'));return}
+  assessment.start(t('Independent retest','隔天复测'),{course:true,retest:true,origin:'Teacher'},items);
+ }
  function results(s){
   const summary=node('div','','courseScores'),skills=new Set(s.items.map(q=>q.skill));
   for(const skill of skills){
@@ -233,7 +240,9 @@ window.courseUI=(()=>{
   D.append(summary);
   const missed=s.attempts.filter(a=>a.grade!=='correct');
   if(missed.length){
-   D.append(node('p',t('Try missed items now. Test independently on another day.','现在可以订正，另一天再独立复测。')));
+   const missedAt=missed.find(a=>tutorEngine.wrong(a))?.at;
+   if(missedAt)D.append(node('p',t('Review now. Unresolved mistakes can be retested from ','现在可以订正。未解决的错题可复测，最早日期为 ')+tutorEngine.day(missedAt,1)));
+   if(E.retest(practice.pool().snapshot,bank.snapshot()).length)D.append(btn(t('Retest pending exam mistakes','复测到期错题'),retest));
    D.append(btn(t('Practice missed or skipped','练习错题与漏题'),()=>{
     const tasks=missed.map(a=>({...tutorEngine.variant(s.items[a.index]),retry:true}));
     coach.start(s.title,tasks,{origin:'Exam review',examId:s.id,correction:true});
@@ -289,5 +298,5 @@ window.courseUI=(()=>{
  }
  for(const event of ['parleo-position','course-ready','parleo-terms','parleo-history-loaded'])window.addEventListener(event,refresh);
  $('language').addEventListener('change',()=>queueMicrotask(refresh));refresh();
- return {action,describe,reply,launch,plan,stage,reference,results,finish,listen};
+ return {action,describe,reply,retest,launch,plan,stage,reference,results,finish,listen};
 })();
