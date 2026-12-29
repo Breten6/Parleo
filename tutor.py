@@ -6,6 +6,7 @@ import local_model
 import french_tools
 import grammar_match
 import teaching_checks as checks
+import teacher_policy
 import sentence_writing
 import lesson_search
 import workbook_match
@@ -390,7 +391,7 @@ def checked_basics(item, language):
     return None
 
 
-def teach(item, body, *, revision=False, reason=""):
+def teach(item, body, *, revision=False, reason="", policy=None):
     language = item.response_language()
     chinese = language == "Simplified Chinese"
     french = language == "French"
@@ -415,6 +416,7 @@ def teach(item, body, *, revision=False, reason=""):
     if item.kind == "chat" and re.search(r"(?<![a-z])(?:bon|bien)(?![a-z])", item.prompt, re.I):
         system += (" Usage note: bon (feminine bonne) is typically an adjective modifying a noun "
                    "(un bon café); bien is typically an invariable adverb modifying a verb (il chante bien).")
+    system += " " + (policy or teacher_policy.plan(item)).instruction
     fresh_example = bool(item.turns and chat_quality.new_example(item.prompt))
     if revision:
         system += (" The previous draft was incomplete or repetitive. Answer the latest question "
@@ -563,6 +565,11 @@ def teach(item, body, *, revision=False, reason=""):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
+    decision = teacher_policy.plan(item)
+    request.state.teaching_policy = decision.route
+    if decision.text:
+        request.state.engine = "reference"
+        return {"text": decision.text, "policy": decision.route}
     parts = sentence_writing.sources(item)
     lines, pending = sentence_writing.translations(parts)
     if len(pending) > 20:
@@ -674,8 +681,8 @@ def reply(item: Turn, request: Request):
             reason = ""
             for revision in (False, True):
                 try:
-                    draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision,reason=reason)
-                    checks.attribution(draft["text"])
+                    draft = teach(item, {**body, "options":body["options"].copy()}, revision=revision,reason=reason,policy=decision)
+                    teacher_policy.validate_answer(item, draft["text"])
                     if item.detailed and not verified_address(item) and item.style != "guided":
                         for line in re.findall(r"(?m)^\d+\. (.+)$", draft["text"]):
                             checks.example(line)

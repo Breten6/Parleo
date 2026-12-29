@@ -1,0 +1,146 @@
+"""Preflight evidence requirements and route standalone French tutoring questions."""
+from dataclasses import dataclass
+import re
+
+import french_tools as fr
+import teaching_checks as checks
+
+
+@dataclass(frozen=True)
+class Decision:
+    route: str
+    text: str = ""
+    instruction: str = ""
+
+
+def language_index(item):
+    return {"Simplified Chinese": 0, "English": 1, "French": 2}[item.response_language()]
+
+
+def missing_source(item):
+    """Page numbers, transcripts and personal records require actual evidence.
+
+    The reply endpoint has no access to learner storage. The client resolves
+    saved activities and textbook pages before asking this endpoint.
+    """
+    q = item.prompt.strip()
+    if item.kind not in {"chat", "homework"} or item.context.strip() or item.style == "guided":
+        return
+    if re.search(r"怎么说|造句|翻译|如何表达|translate|how (?:to|do I) say|tradui[rs]|comment dire", q, re.I):
+        return
+    idx = language_index(item)
+    page = re.search(r"(?:第\s*)?[\d一二三四五六七八九十百]+\s*页|页码|哪一?页|\b(?:pages?|p\.)\s*\d+|\b(?:which|what|quelle) page\b", q, re.I)
+    publication = re.search(r"教材|书上|练习册|课本|原文|官方答案|答案册|课文|textbook|workbook|book|manual|cahier|manuel|answer key|exact (?:line|quote|sentence)", q, re.I)
+    if (page and publication) or re.search(r"官方答案|答案册|official (?:answer|solution)|corrigé officiel", q, re.I):
+        return Decision("source.book",(
+            "这里没有可核对的教材原页。请选中对应课次并指定印刷页或 PDF 页，也可以附上题目截图。",
+            "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.",
+            "Je ne peux pas vérifier la page ou le corrigé. Choisis la leçon et la page imprimée ou PDF, ou joins une capture."
+        )[idx])
+    personal = re.search(r"我|我的|上次|上周|昨天|昨晚|记录|\b(?:my|mine|I|last|yesterday|mon|mes|ma|hier)\b", q, re.I)
+    metric = re.search(r"几分|多少分|分数|成绩|得分|得了多少|时长|多少分钟|多久|错了几|(?:score|mark|grade|duration|mistakes?|minutes?|hours?|erreurs?|résultat)\b|how long", q, re.I)
+    record = re.search(r"录音|音频|语音消息|\b(?:recording|voice note|audio file|enregistrement)\b", q, re.I)
+    query = re.search(r"多少|多久|第几|几分|几次|什么|哪|记录|听写|发的|回放|[?？]|\b(?:what|how|which|show|tell|find|recall|give|quote|combien|quel|quelle)\b",q,re.I)
+    if personal and query and (record or metric) and not re.search(r"建议|应该|计划|帮我改|should|recommend|correct my|how (?:can|do) I|give me a|plan|如何", q, re.I):
+        return Decision("source.personal",(
+            "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。",
+            "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.",
+            "Je n’ai pas cette trace ici. Ouvre la séance dans ta progression ou partage le document à vérifier."
+        )[idx])
+    evidence = item.turns[-1].answer if item.turns else ""
+    # A location is never by itself evidence of identity, age or work.
+    if evidence and re.search(r"住|居住|habite|vit à|lives? (?:in|at)|réside",evidence,re.I):
+        field = re.search(r"国籍|哪国人|nationalit[yé]|profession|métier|职业|工作是什么|job\b|occupation|how old|年龄|几岁",q,re.I)
+        if field and not re.search(r"怎么|how (?:do|to)|comment |meaning|explain",q,re.I):
+            place_only = re.fullmatch(r"[\w’' -]{1,45} (?:habite|vit|réside|lives?) (?:à|en|au|aux|in|at) [\w’' -]{1,48}[.!]?",evidence.strip(),re.I)
+            if place_only:
+                return Decision("source.inference",(
+                    "上文只说明了居住地，无法据此确定这项信息。请核对原文里是否另有说明。",
+                    "The note only establishes residence. That detail is not stated and cannot be inferred from an address.",
+                    "Seul le lieu de résidence est indiqué. On ne peut pas en déduire cette information."
+                )[idx])
+
+
+def plan(item):
+    if item.kind not in ("chat","homework") or item.style=="guided" or item.strict:
+        return Decision("general")
+    if missing := missing_source(item):
+        return missing
+    q = item.prompt
+    if correction := agreement_repair(item):
+        return Decision("grammar.repair",correction)
+    if re.search("改错|纠错|改正|纠正|corrig|correct|fix ",q,re.I):
+        return Decision("correction",instruction="Give the corrected French clause first. Preserve subject, meaning and tense unless the source makes them impossible. Identify the precise changed span. Avoid unrelated expansions.")
+    if re.search("为什么|为何|区别|why|explain|pourquoi|différence|语法",q,re.I):
+        return Decision("explanation",instruction="Identify the governing word and the local condition. Distinguish spelling, sound and gender. Explain the actual contrast. Do not claim a general rule from one example.")
+    if item.turns:
+        return Decision("continuation",instruction="Apply only the requested change to the most recent compatible task. If the referent is ambiguous, ask one focused clarification.")
+    return Decision("general")
+
+
+def validate_answer(item, text):
+    """Reject unverifiable claims even in short, otherwise fluent answers."""
+    checks.attribution(text)
+    if item.kind not in ("chat","homework") or item.style=="guided":
+        return
+    if not item.context and re.search(
+        r"(?:your|you scored|you made) (?:score (?:is|was) |last score was )?\d+ (?:points?|mistakes?)|"
+        r"你(?:上次|昨天|最近|的)?(?:考试|练习|听写)?(?:得了|得分是|错了)\d+|"
+        r"(?:on|see|from) page \d+ (?:of|in)|(?:官方答案是|原文出自第\d+页)",text,re.I):
+        raise checks.Rejected("No verified session, source or official score.")
+
+
+def agreement_repair(item):
+    """Repair only a unique, checkable local change. Never log it as mastery."""
+    if item.kind not in {"chat","homework"} or item.context or item.strict or item.style=="guided":
+        return
+    match=re.fullmatch(
+        r"(?:please |请|帮我)?(?:纠错|改错|改正|纠正|correct|fix|corrige[rz]?)"
+        r"(?:法语|句子| (?:this |the )?(?:french )?(?:sentence|phrase)| la phrase)?[ :：]+"
+        r"([A-Za-zÀ-ÿŒœ][A-Za-zÀ-ÿŒœ ’'-]{3,160})[.!。]?",item.prompt.strip(),re.I)
+    if not match:
+        return
+    line=match[1].strip()+"."
+    if re.search(r"\b(?:hier|demain|autrefois|depuis|quand|si|mais|car|dont|où|qu[e'i]|please|sentence)\b",line,re.I):
+        return
+    candidate=None
+    subject=re.match(r"(je|tu|il|elle|on|nous|vous|ils|elles) ([a-zà-ÿœ]+)\b",line,re.I)
+    if subject:
+        word=subject[2].lower()
+        roots={tag[1:].split("/")[0] for tag in fr.morphology(word) if "/:V" in tag and ":Ip" in tag}
+        if len(roots)==1:
+            table=fr.forms(roots.pop())
+            if table and word in table:
+                head=fr.phrase(subject[1],table[fr.PERSON[subject[1].lower()]])
+                replacement=head+line[subject.end():]
+                if replacement!=line:
+                    candidate=replacement
+    if not candidate:
+        with fr._lock:
+            errors,misspellings=fr.checker().getParagraphErrors(line)
+        if misspellings or len(errors)!=1:
+            return
+        error=errors[0]
+        options=error["aSuggestions"]
+        if len(options)!=1 or not re.search("_conj_|_ppas_|_accord_|_élisions_",error["sRuleId"]):
+            return
+        candidate=line[:error["nStart"]]+options[0]+line[error["nEnd"]:]
+    try:
+        verified=checks.example(candidate)
+    except checks.Rejected:
+        return
+    if verified==line:
+        return
+    idx=language_index(item)
+    before=line.rstrip(".").split()
+    after=verified.rstrip(".").split()
+    while before and after and before[0]==after[0]:
+        before.pop(0)
+        after.pop(0)
+    while before and after and before[-1]==after[-1]:
+        before.pop()
+        after.pop()
+    if not before or not after:
+        return
+    label=("改动","Change","Modification")[idx]
+    return verified+"\n"+label+" · "+" ".join(before)+" → "+" ".join(after)

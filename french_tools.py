@@ -235,6 +235,15 @@ def reference(item):
                         "Use ton before this feminine noun beginning with a vowel sound.",
                         "On emploie ton devant ce nom féminin qui commence par une voyelle.")[i]
             return f"{article} · {GENDERS[gender][i]}\n{possessive} {word}\n{note}\nGrammalecte"
+    if word := lexical_focus(q):
+        if answer := noun_note(word,i):
+            return answer
+    if parsed := parse_inflection(q) or inflection_followup(item):
+        verb,tense,who=parsed
+        table=forms(verb,tense)
+        people=[who] if who else SUBJECTS
+        rows=[phrase(s,table[PERSON[s]]) for s in people]
+        return "\n".join([verb+" · "+TENSES[tense][i],*rows,"Grammalecte"])
     edit = re.fullmatch(r"(?:请|帮我|简短|please )?(?:纠错|改错|改正|correct(?: the french)?|fix|corrige)[：: ]*(.+)",q,re.I)
     if edit and re.fullmatch(r"[a-zÀ-ÿœ0-9 ,.'’!?-]{2,360}",edit[1],re.I):
         original = edit[1].strip()+"."
@@ -286,3 +295,100 @@ def hints(text):
     if not rows:
         return ""
     return "\nFrench dictionary candidates (Grammalecte and Parléo). Select only relevant senses in context. " + " | ".join(rows[:8])
+
+
+def lexical_focus(text):
+    """Resolve one common noun. Exclude concept questions and multiple targets."""
+    if len(text)>180:
+        return
+    q=re.sub('[“”"«»\x60]', '', text).strip(" ?!！？。.").lower()
+    q=re.sub(r"\s+", " ", q)
+    if not re.search(r"gender|masculin|feminin|article|genre|性|冠词|^(?:l['’]|le |la )",q):
+        return
+    if re.search(r"why|explain|pourquoi|例句|解释|动词|复数|plural|possessive|indefinite|不定冠词|怎么说",q):
+        return
+    # Two spellings of the same noun, with conflicting articles.
+    pair=re.fullmatch(rf"(?:do (?:i|we) (?:write|say|use) |which is (?:correct|right),? )?(?:le |la |l['’])({WORD})\s*(?:还是|or|ou|/)\s*(?:le |la |l['’])\1",q)
+    if pair:
+        return pair[1]
+    latin=re.findall(WORD,q)
+    if re.search("[一-鿿]",q):
+        return latin[0] if len(latin)==1 and re.search(r"阴性|阳性|性别|什么性|哪个性|定冠词|阴阳性",q) else None
+    filler=set(('what is the gender of a an le la de du des les quel quelle est genre mot nom '
+                'noun masculine feminine masculin féminin correct article definite défini in french '
+                'which for before do i use say write goes take does singular and or ou it please').split())
+    tokens=[word for word in latin if word not in filler]
+    if len(tokens)==1 and re.search(r"\b(?:gender|masculine|feminine|masculin|féminin|genre|definite article|article défini|which article)\b",q):
+        return tokens[0]
+
+
+def noun_note(word, i):
+    info=noun(word)
+    if not info:
+        return
+    gender,article,_=info
+    if elides(word):
+        reason=(("哑音 h","silent h","h muet") if word.startswith("h") else ("元音","vowel","voyelle"))[i]
+        note=(f"在{reason}前，le 和 la 都省音为 l’。省音不改变名词的性别。",
+              f"Before a {reason}, le and la both become l’. Elision does not change gender.",
+              f"Devant une voyelle ou un h muet, le et la deviennent l’. Le genre reste le même.")[i]
+    elif word.startswith("h"):
+        note=("嘘音 h 阻止省音。","The aspirated h blocks elision.","Le h aspiré empêche l’élision.")[i]
+    else:
+        note=("这里用单数定冠词。","This is the singular definite article.","C’est l’article défini singulier.")[i]
+    return f"{article} · {GENDERS[gender][i]}\n{note}\nGrammalecte"
+
+
+def parse_inflection(text):
+    """A bounded grammar for one infinitive, one tense and optionally one person."""
+    q=text.strip(" .!?。！？").casefold().replace("’","'")
+    if not q or len(q)>160 or re.search("考|造句|不要|疑问|否定|过去分词|passé|quiz|test|negative|question|why|为什么|explain|解释|翻译|练习|例句",q):
+        return
+    tenses=[(r"简单将来时|futur simple|simple future|future tense",":If"),
+            (r"未完成过去时|imparfait|imperfect",":Iq"),
+            (r"直陈式现在时|现在时|présent|present(?: tense)?",":Ip")]
+    hits=[(p,t) for p,t in tenses if re.search(p,q)]
+    if len(hits)>1:
+        return
+    cue=r"变位(?:表)?|变形|conjugate|conjuguez?|conjugation|conjugaison|forms?"
+    if not (hits or re.search(cue,q)):
+        return
+    if hits:
+        q=re.sub(hits[0][0]," ",q)
+    q=re.sub(cue," ",q)
+    q=re.sub(r"写出|请|给我|帮我|直陈式|动词|的|如何|怎么|主语|用|换成|那|呢|六个|人称"," ",q)
+    q=re.sub(r"\b(?:how|do|we|i|please|what|is|the|in|with|for|of|au|à|avec|de|du|l')(?= |$)|\bl'"," ",q)
+    tokens=q.replace(","," ").replace("，"," ").split()
+    who=[s for s in tokens if s in PERSON]
+    rest=[s for s in tokens if s not in PERSON]
+    if len(rest)!=1 or len(who)>1 or not re.fullmatch(WORD,rest[0]):
+        return
+    tense=hits[0][1] if hits else ":Ip"
+    if forms(rest[0],tense):
+        return rest[0],tense,who[0] if who else None
+
+
+def inflection_followup(item):
+    """Use the nearest unambiguous inflection. Never search past a new topic."""
+    if not item.turns:
+        return
+    q=item.prompt.lower().strip(' .?!。？！')
+    q=re.sub(r"^(?:换成|改成|改为|那|et |and |what about |how about |now use |switch to |with |avec |use )+", "", q).strip()
+    q=re.sub(r"(?:\s*呢|，?时态不变| instead)$","",q).strip()
+    who={"第一人称单数":"je","第二人称单数":"tu","第一人称复数":"nous","第二人称复数":"vous"}.get(q,q)
+    if who not in PERSON:
+        return
+    turn=item.turns[-1]
+    prev=parse_inflection(turn.question)
+    if not prev and len(turn.answer.strip())<=65:
+        # A short model response is evidence only after matching local forms.
+        pair=re.fullmatch(r"(j['’]|je |tu |il |elle |on |nous |vous |ils |elles )("+WORD+r")[.! ]*",turn.answer.lower())
+        if pair:
+            old="je" if pair[1].startswith("j") else pair[1].strip()
+            options={(tag[1:].split("/")[0],tense) for tag in morphology(pair[2]) if "/:V" in tag
+                     for tense in TENSES if tense in tag}
+            matches=[(v,t,None) for v,t in options if forms(v,t) and forms(v,t)[PERSON[old]]==pair[2]]
+            if len(matches)==1:
+                prev=matches[0]
+    if prev:
+        return prev[0],prev[1],who
