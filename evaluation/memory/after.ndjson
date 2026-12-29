@@ -1,0 +1,36 @@
+{"id": 1, "group": "edit", "status": 200, "answer": "boire · 简单将来时\nvous boirez\nGrammalecte", "calls": 0, "ms": 73.35, "grade": "P"}
+{"id": 2, "group": "edit", "status": 200, "answer": "perdre · imperfect\nnous perdions\nGrammalecte", "calls": 0, "ms": 2.85, "grade": "P"}
+{"id": 3, "group": "edit", "status": 200, "answer": "choisir · futur simple\nelle choisira\nGrammalecte", "calls": 0, "ms": 1.95, "grade": "P"}
+{"id": 4, "group": "edit", "status": 200, "answer": "partir · 未完成过去时\nje partais\nGrammalecte", "calls": 0, "ms": 1.64, "grade": "P"}
+{"id": 5, "group": "edit", "status": 200, "answer": "Tu ouvriras.\n\nTu ouvriras la porte demain.", "calls": 1, "ms": 6157.36, "grade": "P"}
+{"id": 6, "group": "edit", "status": 200, "answer": "attendre · 直陈式现在时\nelles attendent\nGrammalecte", "calls": 0, "ms": 2.31, "grade": "P"}
+{"id": 7, "group": "edit", "status": 200, "answer": "gagner · simple future\nvous gagnerez\nGrammalecte", "calls": 0, "ms": 1.75, "grade": "P"}
+{"id": 8, "group": "edit", "status": 200, "answer": "parler · imparfait\nils parlaient\nGrammalecte", "calls": 0, "ms": 1.66, "grade": "P"}
+{"id": 9, "group": "edit", "status": 200, "answer": "savoir · 简单将来时\nelle saura\nGrammalecte", "calls": 0, "ms": 1.72, "grade": "P"}
+{"id": 10, "group": "chain", "status": 200, "answer": "prendre · futur simple\nnous prendrons\nGrammalecte", "calls": 0, "ms": 1.77, "grade": "P"}
+{"id": 11, "group": "chain", "status": 200, "answer": "lire · Grammalecte", "calls": 0, "ms": 1.85, "grade": "P"}
+{"id": 12, "group": "chain", "status": 200, "answer": "Tu ne préfères pas le chocolat.", "calls": 0, "ms": 4.86, "grade": "P"}
+{"id": 13, "group": "chain", "status": 200, "answer": "écrire · imperfect\nvous écriviez\nGrammalecte", "calls": 0, "ms": 1.59, "grade": "P"}
+{"id": 14, "group": "chain", "status": 200, "answer": "courir · 简单将来时\ntu courras\nGrammalecte", "calls": 0, "ms": 2.18, "grade": "P"}
+{"id": 15, "group": "chain", "status": 200, "answer": "Est-ce que nous allons à la gare ?", "calls": 0, "ms": 4.04, "grade": "P"}
+{"id": 16, "group": "chain", "status": 200, "answer": "dormir · Grammalecte", "calls": 0, "ms": 1.84, "grade": "P"}
+{"id": 17, "group": "chain", "status": 200, "answer": "vouloir · simple future\nje voudrai\nGrammalecte", "calls": 0, "ms": 1.78, "grade": "P"}
+{"id": 18, "group": "chain", "status": 200, "answer": "Tu ne viens pas de Lyon.", "calls": 0, "ms": 3.0, "grade": "P"}
+{"id": 19, "group": "switch", "status": 200, "answer": "prendre · present indicative\nelles prennent\nGrammalecte", "calls": 0, "ms": 1.53, "grade": "P"}
+{"id": 20, "group": "switch", "status": 200, "answer": "vivre · 直陈式现在时\nnous vivons\nGrammalecte", "calls": 0, "ms": 1.77, "grade": "P"}
+{"id": 21, "group": "switch", "status": 200, "answer": "The plural of travail is travaux.\n\nLes travaux sont finis.", "calls": 1, "ms": 3367.76, "grade": "P"}
+{"id": 22, "group": "switch", "status": 200, "answer": "attendre · futur simple\nvous attendrez\nGrammalecte", "calls": 0, "ms": 2.31, "grade": "P"}
+{"id": 23, "group": "switch", "status": 200, "answer": "la chaise · 阴性\n这里用单数定冠词。\nGrammalecte", "calls": 0, "ms": 4.83, "grade": "P"}
+{"id": 24, "group": "switch", "status": 200, "answer": "faire · present indicative\nje fais\nGrammalecte", "calls": 0, "ms": 1.89, "grade": "P"}
+{"id": 25, "group": "switch", "status": 200, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "calls": 0, "ms": 2.09, "grade": "P"}
+{"id": 26, "group": "switch", "status": 200, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "calls": 0, "ms": 1.5, "grade": "P"}
+{"id": 27, "group": "switch", "status": 200, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "calls": 0, "ms": 1.38, "grade": "P"}
+{"id": 28, "group": "control", "status": 200, "answer": "mettre · présent\nnous mettons\nGrammalecte", "calls": 0, "ms": 1.44, "grade": "P"}
+{"id": 29, "group": "control", "status": 200, "answer": "acheter · present indicative\nils achètent\nGrammalecte", "calls": 0, "ms": 1.69, "grade": "P"}
+{"id": 30, "group": "control", "status": 200, "answer": "Nous n’aimons pas les fleurs.", "calls": 0, "ms": 4.64, "grade": "P"}
+{"id": 31, "group": "control", "status": 200, "answer": "ton école\nécole 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "calls": 0, "ms": 4.72, "grade": "P"}
+{"id": 32, "group": "control", "status": 200, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "calls": 0, "ms": 1.49, "grade": "P"}
+{"id": 33, "group": "control", "status": 200, "answer": "Ils vont à la bibliothèque.\n改动 · va → vont", "calls": 0, "ms": 4.45, "grade": "P"}
+{"id": 34, "group": "control", "status": 200, "answer": "The sentence 'I love music' translates to 'J'aime la musique' in French.", "calls": 1, "ms": 2481.11, "grade": "P"}
+{"id": 35, "group": "control", "status": 200, "answer": "savoir · present indicative\nelles savent\nGrammalecte", "calls": 0, "ms": 2.4, "grade": "P"}
+{"id": 36, "group": "control", "status": 200, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "calls": 0, "ms": 2.18, "grade": "P"}

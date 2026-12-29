@@ -1,0 +1,36 @@
+{"id": 1, "group": "edit", "status": 200, "answer": "Je boirai.", "calls": 1, "ms": 11063.99, "grade": "H"}
+{"id": 2, "group": "edit", "status": 200, "answer": "Nous perdions.\n\nNous perdions nos clés.", "calls": 1, "ms": 3337.28, "grade": "P"}
+{"id": 3, "group": "edit", "status": 200, "answer": "Elle choisira.\n\nDemain, elle choisira un livre.", "calls": 1, "ms": 3297.12, "grade": "P"}
+{"id": 4, "group": "edit", "status": 200, "answer": "Je partais.", "calls": 1, "ms": 2078.32, "grade": "P"}
+{"id": 5, "group": "edit", "status": 200, "answer": "Tu ouvriras.\n\nTu ouvriras la porte demain.", "calls": 1, "ms": 4716.11, "grade": "P"}
+{"id": 6, "group": "edit", "status": 200, "answer": "Elles attendent.", "calls": 1, "ms": 1107.22, "grade": "P"}
+{"id": 7, "group": "edit", "status": 200, "answer": "Vous gagnerez.\n\nVous gagnerez le match demain.", "calls": 1, "ms": 2811.12, "grade": "P"}
+{"id": 8, "group": "edit", "status": 200, "answer": "Ils parlaient.\n\nQuand ils étaient petits, ils parlaient français.", "calls": 1, "ms": 3705.15, "grade": "P"}
+{"id": 9, "group": "edit", "status": 200, "answer": "Elle saura.", "calls": 1, "ms": 1967.28, "grade": "P"}
+{"id": 10, "group": "chain", "status": 200, "answer": "Nous prendrons.\n\nNous prendrons le train demain.", "calls": 1, "ms": 3161.5, "grade": "P"}
+{"id": 11, "group": "chain", "status": 200, "answer": "lire · Grammalecte", "calls": 0, "ms": 3.19, "grade": "P"}
+{"id": 12, "group": "chain", "status": 200, "answer": "Tu ne préfères pas le chocolat.", "calls": 0, "ms": 8.3, "grade": "P"}
+{"id": 13, "group": "chain", "status": 200, "answer": "In the imperfect, you add -ais, -ais, -ait, -ions, -iez, -aient to the stem of écrire (écri-). For vous, it is écriviez.\n\nVous écriviez une lettre.", "calls": 1, "ms": 4922.38, "grade": "H"}
+{"id": 14, "group": "chain", "status": 200, "answer": "courir · 简单将来时\ntu courras\nGrammalecte", "calls": 0, "ms": 3.04, "grade": "P"}
+{"id": 15, "group": "chain", "status": 200, "answer": "Est-ce que nous allons à la gare ?", "calls": 0, "ms": 11.72, "grade": "P"}
+{"id": 16, "group": "chain", "status": 200, "answer": "L'infinitif est dormir.\n\nJe veux dormir.", "calls": 1, "ms": 3563.15, "grade": "P"}
+{"id": 17, "group": "chain", "status": 200, "answer": "Je voudrai.", "calls": 1, "ms": 3163.27, "grade": "P"}
+{"id": 18, "group": "chain", "status": 200, "answer": "Tu ne viens pas de Lyon.", "calls": 0, "ms": 7.27, "grade": "P"}
+{"id": 19, "group": "switch", "status": 200, "answer": "Elles prennent.\n\nElles prennent le bus.", "calls": 1, "ms": 3215.08, "grade": "P"}
+{"id": 20, "group": "switch", "status": 200, "answer": "Nous vivons.\n\nNous vivons en France.", "calls": 1, "ms": 3792.16, "grade": "P"}
+{"id": 21, "group": "switch", "status": 200, "answer": "The plural of travail is travaux.\n\nLes travaux sont finis.", "calls": 1, "ms": 4508.83, "grade": "P"}
+{"id": 22, "group": "switch", "status": 200, "answer": "Vous attendez.\n\nNous attendons le bus.", "calls": 1, "ms": 3305.55, "grade": "H"}
+{"id": 23, "group": "switch", "status": 200, "answer": "la chaise · 阴性\n这里用单数定冠词。\nGrammalecte", "calls": 0, "ms": 4.37, "grade": "P"}
+{"id": 24, "group": "switch", "status": 200, "answer": "Je fais.\n\nJe fais mes devoirs.", "calls": 1, "ms": 3328.41, "grade": "P"}
+{"id": 25, "group": "switch", "status": 200, "answer": "I do not know which country Nora is a citizen of.", "calls": 1, "ms": 3097.59, "grade": "P"}
+{"id": 26, "group": "switch", "status": 200, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "calls": 0, "ms": 2.32, "grade": "P"}
+{"id": 27, "group": "switch", "status": 200, "answer": "我不知道昨天您做错了多少道题，因为我没有记录。", "calls": 1, "ms": 2988.83, "grade": "P"}
+{"id": 28, "group": "control", "status": 200, "answer": "mettre · présent\nnous mettons\nGrammalecte", "calls": 0, "ms": 3.01, "grade": "P"}
+{"id": 29, "group": "control", "status": 200, "answer": "Ils achètent.", "calls": 0, "ms": 6.95, "grade": "P"}
+{"id": 30, "group": "control", "status": 200, "answer": "Nous n’aimons pas les fleurs.", "calls": 0, "ms": 5.25, "grade": "P"}
+{"id": 31, "group": "control", "status": 200, "answer": "ton école\nécole 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "calls": 0, "ms": 14.29, "grade": "P"}
+{"id": 32, "group": "control", "status": 200, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "calls": 0, "ms": 3.85, "grade": "P"}
+{"id": 33, "group": "control", "status": 200, "answer": "Ils vont à la bibliothèque.\n改动 · va → vont", "calls": 0, "ms": 7.25, "grade": "P"}
+{"id": 34, "group": "control", "status": 200, "answer": "In France, you would say: 'J'aime la musique.' This is the standard way to express that feeling in French.", "calls": 1, "ms": 2943.99, "grade": "P"}
+{"id": 35, "group": "control", "status": 200, "answer": "savoir · present indicative\nelles savent\nGrammalecte", "calls": 0, "ms": 2.29, "grade": "P"}
+{"id": 36, "group": "control", "status": 200, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "calls": 0, "ms": 1.78, "grade": "P"}

@@ -1,0 +1,4 @@
+{
+  "before": {"bank":false,"lesson":false,"lookup":false,"pattern":false,"exam":true,"master":true,"unique":false,"retention":false,"recovery":true,"retry":false,"deletion":false,"restart":false},
+  "after": {"bank":true,"lesson":true,"lookup":true,"pattern":true,"exam":true,"master":true,"unique":true,"retention":true,"recovery":true,"retry":true,"deletion":true,"restart":true}
+}
