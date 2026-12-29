@@ -1,0 +1,150 @@
+[
+ {
+  "id": "T1",
+  "arm": "B",
+  "status": 200,
+  "answer": "The sentence 'Tu finis tôt' is correct.\n\nJe finis mes devoirs à 18 heures.",
+  "usage": [
+   [
+    344,
+    38
+   ]
+  ],
+  "ms": 4536.693,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "18f3421176bb754828053fe870cfd226a9591981035baf89fb184c0d132fa007"
+ },
+ {
+  "id": "T2",
+  "arm": "B",
+  "status": 200,
+  "answer": "Ils écoutent souvent.\n\nNous écoutons la radio.",
+  "usage": [
+   [
+    385,
+    29
+   ]
+  ],
+  "ms": 4271.648,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "ee6ff674fcfa91fbdf45d94eee33b7a75e85163e25cd08b5d5d39490f91bf059"
+ },
+ {
+  "id": "T3",
+  "arm": "B",
+  "status": 200,
+  "answer": "The sentence 'Nous lisons ensemble' is correct.\n\nNous lisons ensemble.",
+  "usage": [
+   [
+    345,
+    31
+   ]
+  ],
+  "ms": 3813.123,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3899cfa464c36a918b62c60df7e0136517cf261eea908db8c416f7f6704e3b6f"
+ },
+ {
+  "id": "T4",
+  "arm": "B",
+  "status": 200,
+  "answer": "句子正确。\n\nVous regardez souvent la télévision.",
+  "usage": [
+   [
+    350,
+    26
+   ]
+  ],
+  "ms": 3427.565,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "a94ca396d54ee36dafbd6cfca549b762a8597af57bd74e16b6d727e2cfbbd0ba"
+ },
+ {
+  "id": "T5",
+  "arm": "B",
+  "status": 200,
+  "answer": "Tu écris vite.",
+  "usage": [
+   [
+    398,
+    20
+   ]
+  ],
+  "ms": 6245.696,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3eea93a21e37bdb7e02ac38ef6fca5a79f58d050811b5e49846a6cf0794f2aee"
+ },
+ {
+  "id": "T6",
+  "arm": "B",
+  "status": 200,
+  "answer": "The correct sentence is: Elle va bien.\n\nElle va bien.",
+  "usage": [
+   [
+    480,
+    22
+   ]
+  ],
+  "ms": 6511.908,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "06a4c08b376f123a644c8be10a492e9fc725b11ef8bf5f14dd7b28f97d8fbda9"
+ },
+ {
+  "id": "T7",
+  "arm": "B",
+  "status": 409,
+  "answer": "",
+  "usage": [
+   [
+    382,
+    14
+   ],
+   [
+    400,
+    17
+   ]
+  ],
+  "ms": 6743.179,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "5e7bf1452264c7171a973e3a9668d903e1e4999641edb42d425393d9b8bda2f3"
+ },
+ {
+  "id": "T8",
+  "arm": "B",
+  "status": 200,
+  "answer": "The phrase 'you are here' translates to 'tu es ici' in French (informal) or 'vous êtes ici' (formal). The word 'here' corresponds to 'ici', and the verb 'to be' is conjugated as 'es' for 'tu' or 'êtes' for 'vous'. No specific context about the speaker, listener, location, or time can be inferred from this translation request alone.",
+  "usage": [
+   [
+    335,
+    92
+   ]
+  ],
+  "ms": 6723.406,
+  "seed": 41,
+  "commit": "4952a479639daf904803b971354fc4cd2f549ca8",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "1d4b1eba5a251ab8d110eca4af6851e64252f801b6ccba04d8a6bd698ba0aa0b"
+ }
+]

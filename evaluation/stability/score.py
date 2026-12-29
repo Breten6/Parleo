@@ -35,7 +35,7 @@ if __name__=='__main__':
     pairs()
 
 
-def dialogues(folder):
+def dialogues(folder,table=None):
     records=list(rows(folder))
     flags=marks(here,records)
     questions={}
@@ -69,6 +69,9 @@ def dialogues(folder):
             prev.append(r['answer'])
             for category in ('total',level,(int(step)-1)//5):
                 groups[category].append((r,values))
+        if table:
+            table(name.stem,groups)
+            continue
         print(name.stem,stream[0]['commit'][:8])
         for category,data in groups.items():
             result=[]
@@ -82,3 +85,18 @@ def dialogues(folder):
 
 if __name__=='__main__' and (here/'sessions').exists():
     dialogues(here/'sessions')
+
+
+def extras():
+    transfer=here/'transfer'
+    flags=marks(transfer,list(rows(transfer)))
+    for path in sorted(transfer.glob("*.json")):
+        batch=json.loads(path.read_text())
+        assert len(batch)==8
+        print(path.stem,sum('Q' in flags[r['id'],r['answer']] for r in batch),costs(batch))
+    refs=json.loads((here/'human-reference.json').read_text())
+    print("QFrBLiMP subset",sum(r['choice']==r['key'] for r in refs),len(refs),costs(refs))
+
+
+if __name__=="__main__":
+    extras()
