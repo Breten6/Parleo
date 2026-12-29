@@ -1,0 +1,152 @@
+[
+ {
+  "id": "d1",
+  "arm": "B",
+  "status": 200,
+  "answer": "Elles parlent vite.\nparle → parlent\n主语 elles 要求动词用第三人称复数形式。parler 的直陈式现在时对应 parlent。",
+  "usage": [],
+  "ms": 133.371,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d268afb1be80042583e103dd622ba53dfe206d133badd235a67c98358a8ab0d6"
+ },
+ {
+  "id": "d2",
+  "arm": "B",
+  "status": 200,
+  "answer": "Tu lis souvent.\nCorrect. The subject tu takes the second person singular verb form. In the present indicative of lire, that form is lis.",
+  "usage": [],
+  "ms": 5.142,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4a305f82481cc3486920c41065e9fd29a63fa4d4ccd40d44df748b83bd80358e"
+ },
+ {
+  "id": "d3",
+  "arm": "B",
+  "status": 200,
+  "answer": "只换主语，听听动词怎么变。\ndanser → je danse  /  nous dansons",
+  "usage": [],
+  "ms": 5.307,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4fa83df0805d7a7b914639e6bf1817b2d5fc5dc9ffb03814961ed6bb8e59108b"
+ },
+ {
+  "id": "d4",
+  "arm": "B",
+  "status": 200,
+  "answer": "换一个主语试试。danser 和 je 搭配时怎么说？",
+  "usage": [],
+  "ms": 3.104,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "7ccd81aaf690d3181fd51d5707f6b48eb587b1be86e8754cca102cbedbf68ead"
+ },
+ {
+  "id": "d5",
+  "arm": "B",
+  "status": 200,
+  "answer": "Nous dansons bien.\ndanse → dansons\n只换主语，听听动词怎么变。\ndanser → je danse  /  nous dansons",
+  "usage": [],
+  "ms": 2.582,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b8f8d282a5a777a208c09e8dee5c1f93864f5f3a5069f7b65daf80eb2a2ce8b6"
+ },
+ {
+  "id": "d6",
+  "arm": "B",
+  "status": 200,
+  "answer": "Your sentence has a small error. You cannot use 'le' before 'stade' when you already have 'à'. The correct form is: Je pars au stade (which means 'I am leaving for the stadium').\n\nJe pars au stade.",
+  "usage": [
+   [
+    398,
+    66
+   ]
+  ],
+  "ms": 5736.158,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c55b3761237610f4c522d8c3903c26e984754d11e1911aaeedfcf1e1580dfbae"
+ },
+ {
+  "id": "d7",
+  "arm": "B",
+  "status": 200,
+  "answer": "Your sentence 'Il va à la mairie' is correct. It means 'He goes to the town hall.'\n\nIl va à la mairie pour voter.",
+  "usage": [
+   [
+    382,
+    46
+   ]
+  ],
+  "ms": 4289.035,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "18df705562f9a4ffc09404421ad5753bab7900fa3377807691fb7b1769742896"
+ },
+ {
+  "id": "d8",
+  "arm": "B",
+  "status": 200,
+  "answer": "To express age in French, you use the verb 'avoir' (to have). You say 'I am X years old' as 'J'ai X ans'.\n\nJ'ai vingt-cinq ans.",
+  "usage": [
+   [
+    366,
+    56
+   ]
+  ],
+  "ms": 5278.648,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "527b37bd0595a2a1bf363ee57c65c18685e385f0df473652b6200deeeda350da"
+ },
+ {
+  "id": "d9",
+  "arm": "B",
+  "status": 200,
+  "answer": "表示不确定的数量时用 beaucoup de、peu de、assez de 或 trop de + 名词，元音或哑音 h 前用 d’。指特定群体中的一部分时可以保留定冠词，如 beaucoup des élèves de ma classe。这里 des 是 de + les。\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.",
+  "usage": [],
+  "ms": 6.16,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "76767189c9061b34c71a4a5caf29950c29b7e6f1310ceff507c2ffbc0cc858bd"
+ },
+ {
+  "id": "d10",
+  "arm": "B",
+  "status": 200,
+  "answer": "Look at the subject.\nWho is dancing?",
+  "usage": [
+   [
+    147,
+    24
+   ]
+  ],
+  "ms": 2271.305,
+  "seed": 41,
+  "commit": "4f8b5b0d4993f4a13fbfa433cb99f8bc75ca2b6c",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "89e13d9f9a0195f0facca08005c92f831c2e019b0324ebe3c469006cc6bacea8"
+ }
+]

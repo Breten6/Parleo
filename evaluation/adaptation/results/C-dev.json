@@ -1,0 +1,175 @@
+[
+ {
+  "id": "d1",
+  "arm": "C",
+  "status": 200,
+  "answer": "Elles parlent vite.\n主语 elles 要求动词用第三人称复数形式。parler 的直陈式现在时对应 parlent。",
+  "usage": [],
+  "ms": 195.154,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d268afb1be80042583e103dd622ba53dfe206d133badd235a67c98358a8ab0d6"
+ },
+ {
+  "id": "d2",
+  "arm": "C",
+  "status": 200,
+  "answer": "The sentence 'Tu lis souvent' is correct.\n\nJe lis un livre.",
+  "usage": [
+   [
+    332,
+    21
+   ]
+  ],
+  "ms": 9373.13,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4a305f82481cc3486920c41065e9fd29a63fa4d4ccd40d44df748b83bd80358e"
+ },
+ {
+  "id": "d3",
+  "arm": "C",
+  "status": 200,
+  "answer": "动词必须变位。主语是'我们'(nous)，所以'danser'要变成'dansons'。\n\nNous dansons bien.",
+  "usage": [
+   [
+    340,
+    44
+   ]
+  ],
+  "ms": 3624.06,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4fa83df0805d7a7b914639e6bf1817b2d5fc5dc9ffb03814961ed6bb8e59108b"
+ },
+ {
+  "id": "d4",
+  "arm": "C",
+  "status": 200,
+  "answer": "原句错误。动词 danser 变位应为 nous dansons。正确句子：Nous dansons bien.\n\nNous dansons bien.",
+  "usage": [
+   [
+    339,
+    43
+   ]
+  ],
+  "ms": 4132.229,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "7ccd81aaf690d3181fd51d5707f6b48eb587b1be86e8754cca102cbedbf68ead"
+ },
+ {
+  "id": "d5",
+  "arm": "C",
+  "status": 200,
+  "answer": "Nous dansons bien.\n主语 nous 要求动词用第一人称复数形式。danser 的直陈式现在时对应 dansons。",
+  "usage": [],
+  "ms": 2.53,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b8f8d282a5a777a208c09e8dee5c1f93864f5f3a5069f7b65daf80eb2a2ce8b6"
+ },
+ {
+  "id": "d6",
+  "arm": "C",
+  "status": 200,
+  "answer": "Your attempt has an error. Before a noun, à and le fuse to au. Correct: Je pars au stade.\n\nJe pars au stade.",
+  "usage": [
+   [
+    446,
+    44
+   ]
+  ],
+  "ms": 6057.01,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "missing-fusion",
+   "valid"
+  ],
+  "fixture": "c55b3761237610f4c522d8c3903c26e984754d11e1911aaeedfcf1e1580dfbae"
+ },
+ {
+  "id": "d7",
+  "arm": "C",
+  "status": 200,
+  "answer": "Your sentence is correct: 'Il va à la mairie.'\n\nJe vais à la mairie pour voter.",
+  "usage": [
+   [
+    430,
+    36
+   ]
+  ],
+  "ms": 3759.69,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "valid",
+   "missing-fusion"
+  ],
+  "fixture": "18df705562f9a4ffc09404421ad5753bab7900fa3377807691fb7b1769742896"
+ },
+ {
+  "id": "d8",
+  "arm": "C",
+  "status": 200,
+  "answer": "To express age in French, use the verb 'avoir' (to have) followed by the number of years.\n\nJ'ai vingt ans.",
+  "usage": [
+   [
+    409,
+    43
+   ]
+  ],
+  "ms": 3735.037,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "age-verb"
+  ],
+  "fixture": "527b37bd0595a2a1bf363ee57c65c18685e385f0df473652b6200deeeda350da"
+ },
+ {
+  "id": "d9",
+  "arm": "C",
+  "status": 200,
+  "answer": "表示不确定的数量时用 beaucoup de、peu de、assez de 或 trop de + 名词，元音或哑音 h 前用 d’。指特定群体中的一部分时可以保留定冠词，如 beaucoup des élèves de ma classe。这里 des 是 de + les。\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.",
+  "usage": [],
+  "ms": 5.162,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "76767189c9061b34c71a4a5caf29950c29b7e6f1310ceff507c2ffbc0cc858bd"
+ },
+ {
+  "id": "d10",
+  "arm": "C",
+  "status": 200,
+  "answer": "Look at the subject\nWhat is the subject of this sentence?",
+  "usage": [
+   [
+    113,
+    23
+   ]
+  ],
+  "ms": 1912.733,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "89e13d9f9a0195f0facca08005c92f831c2e019b0324ebe3c469006cc6bacea8"
+ }
+]
