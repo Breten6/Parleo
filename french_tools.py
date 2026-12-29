@@ -165,7 +165,7 @@ def explain_rule(q, i):
             "J’habite à Lyon. (I live in Lyon.)\nJ’aime le café. (I like coffee.)",
             "J’habite à Lyon.\nJ’aime le café.")[i]
     pairs = re.findall(r"(?<![a-z])(mon|ton|son|ma|ta|sa) +("+WORD+r")",q)
-    contrast = re.search(r"(?<![a-z])(?:ma|ta|sa)(?![a-z])|物主|限定词|possess|阴性|性别|元音|feminine",q)
+    contrast = re.search(r"(?<![a-z])(?:ma|ta|sa)(?![a-z])|物主|限定词|possess|阴性|性别|元音|feminine|why|pourquoi|为什么|为何",q)
     if contrast and pairs and len({w for _,w in pairs})==1:
         word = pairs[0][1]
         info = noun(word)
@@ -199,6 +199,8 @@ def reference(item):
     i = {"zh-CN":0,"en":1,"fr":2}.get(item.language,0 if re.search("[一-鿿]",item.prompt) else 1)
     q = unicodedata.normalize("NFC",item.prompt).strip(" .!?。！？")
     key = q.lower()
+    if spelling := spelling_reference(key,i):
+        return spelling
     if rule := explain_rule(key,i):
         return rule+"\n\nParléo · Grammalecte"
     request = verb_request(key)
@@ -392,3 +394,40 @@ def inflection_followup(item):
                 prev=matches[0]
     if prev:
         return prev[0],prev[1],who
+
+
+def plural_form(word):
+    """Require a singular noun and an attested plural. Do not pick among variants."""
+    from grammalecte.fr import mfsp
+    if word in {"œil", "oeil", "ciel", "aïeul"}:
+        return
+    tags=[tag for tag in morphology(word) if tag.startswith(">"+word+"/:N:")]
+    if any(":i" in tag for tag in tags):
+        return word
+    if not any(":s" in tag for tag in tags):
+        return
+    with _lock:
+        options=mfsp.getMiscPlural(word) or [word+"s"]
+    if len(options)==1 and any(tag.startswith(">"+word+"/:N:") and ":p" in tag for tag in morphology(options[0])):
+        return options[0]
+
+
+def spelling_reference(key,i):
+    """Use a single dictionary headword for number, gender and article contrasts."""
+    q=re.sub('[«»“”"\x60]', '', key).replace("’","'").strip()
+    if len(q)>180 or re.search(r"translate|翻译|造句|conjug|变位|quiz|考我|比较|区别|difference|verb\b",q):
+        return
+    words=re.findall(WORD,q)
+    if re.search(r"复数|\b(?:plural|pluriel)\b",q):
+        if re.search(r"why|为什么|pourquoi|造句|例句|example|句子",q):
+            return
+        filler=set("what is the plural form of in french please give me le la quel est pluriel de du mot noun".split())
+        choices=[w for w in words if w not in filler]
+        if len(choices)==1 and (plural:=plural_form(choices[0])):
+            return choices[0]+" → "+plural+"\nGrammalecte"
+    if re.search(r"(?:\bl'|article|apostroph|elision|élision|省音|冠词)",q):
+        focus=set(w for w in words if w.startswith('h') and noun(w))
+        if len(focus)==1 and not re.search(r"\b(?:or|ou)\s+[^ ']+ [^ ']+ (?:and|et)\b|plural|复数",q):
+            word=focus.pop()
+            if re.search(r"(?:\bl'|le |la |before |devant |^|[一-鿿])"+re.escape(word)+r"(?![a-zà-ÿ])",q):
+                return noun_note(word,i)

@@ -42,3 +42,14 @@ class TeacherPolicyTests(unittest.TestCase):
             self.assertIsNone(teacher_policy.agreement_repair(tutor.Turn(kind='chat',prompt=q)))
         with self.assertRaises(teaching_checks.Rejected):
             teacher_policy.validate_answer(tutor.Turn(kind='chat',prompt='My grade?'),'You scored 89 points.')
+
+    def test_number_and_articles(self):
+        for q,expected in (("What is the plural of bateau?", "bateaux"),
+                           ("animal的复数", "animaux"),
+                           ("Why le héros or l’héros?", "aspirated h"),
+                           ("Pourquoi l’hôtel ?", "silent h"),
+                           ("为什么是 ton université？", "阴性"),
+                           ("Why je n’ai pas de stylo?", "negation")):
+            self.assertIn(expected, self.send(q)["text"])
+        for q in ("why plural of animal", "the plural of place and orange", "translate le héros"):
+            self.assertIsNone(french_tools.spelling_reference(q, 1))

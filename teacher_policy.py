@@ -67,6 +67,8 @@ def plan(item):
     if missing := missing_source(item):
         return missing
     q = item.prompt
+    if rule := local_rule(item):
+        return rule
     if correction := agreement_repair(item):
         return Decision("grammar.repair",correction)
     if re.search("改错|纠错|改正|纠正|corrig|correct|fix ",q,re.I):
@@ -120,7 +122,7 @@ def agreement_repair(item):
             errors,misspellings=fr.checker().getParagraphErrors(line)
         if misspellings or len(errors)!=1:
             return
-        error=errors[0]
+        error=next(iter(errors))
         options=error["aSuggestions"]
         if len(options)!=1 or not re.search("_conj_|_ppas_|_accord_|_élisions_",error["sRuleId"]):
             return
@@ -144,3 +146,25 @@ def agreement_repair(item):
         return
     label=("改动","Change","Modification")[idx]
     return verified+"\n"+label+" · "+" ".join(before)+" → "+" ".join(after)
+
+
+def local_rule(item):
+    """Retrieve a rule only with a compatible construction, not a keyword alone."""
+    if item.context or len(item.prompt)>260 or re.search(r"几个|例句|examples?|比较|compare|differences?|区别|comment dire|怎么说|instead of doing",item.prompt,re.I):
+        return
+    q=item.prompt.casefold().replace("’","'")
+    if not re.search(r"为什么|为何|解释|阴性|阳性|怎么用|why|explain|pourquoi|explique",q):
+        return
+    if re.search(r"translate|翻译|改成|考我|quiz|conjug|变位|pronunciation|发音",q):
+        return
+    from grammar_library import CARDS
+    negative=re.search(r"\b(?:ne |n')([a-zà-ÿœ]+) pas (?:de |d')([a-zà-ÿœ]+)",q)
+    if negative and fr.noun(negative[2]):
+        roots={t[1:].split("/")[0] for t in fr.morphology(negative[1]) if "/:V" in t}
+        if roots.intersection({"avoir","acheter","prendre","posséder","chercher","manger","boire","vouloir","lire"}):
+            key="mass" if roots.intersection({"manger","boire"}) else "negation"
+            return Decision("grammar."+key,CARDS[key].render(item.response_language()))
+    if re.search(r"\b(?:ma|ta|sa|mon|ton|son) [a-zà-ÿœ]+",q):
+        match=re.findall(r"\b(?:ma|ta|sa|mon|ton|son) ([a-zà-ÿœ]+)",q)
+        if len(set(match))==1 and (info:=fr.noun(match[0])) and info[0]=='f' and fr.elides(match[0]):
+            return Decision("grammar.possessive",fr.explain_rule(q,language_index(item)) or CARDS["possessive"].render(item.response_language()))
