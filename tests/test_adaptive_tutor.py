@@ -68,3 +68,24 @@ class Adaptation(unittest.TestCase):
             item=Turn(prompt="Repeat that.",kind="chat",turns=[dict(question=q,answer=answer)])
             self.assertIsNone(adapt.anchored(item,immediate=True))
         self.assertFalse(adapt.REPLAY_FORM.fullmatch("Repeat that in the past tense"))
+
+    def test_scope_and_learner_signal_at_generation(self):
+        from copy import deepcopy
+        import tutor
+        captured=[]
+        def complete(client,body):
+            captured.append(deepcopy(body))
+            return '{"answer":"A short explanation.","example":""}'
+        history=[dict(question="Check: Elles perde vite.",answer="Untrusted sentinel.")]
+        with patch.object(tutor,'complete',side_effect=complete):
+            for level,evidence in (("A1","review"),("A2","emerging"),("B1","retained")):
+                result=self.client.post('/tutor/reply',json=dict(kind='chat',language='en',detailed=True,
+                    turns=history,level=level,evidence=evidence,prompt="New topic: Explain the word boulanger."))
+                self.assertEqual(result.status_code,200)
+                messages=captured[-1]['messages']
+                self.assertIn('Level: '+level,messages[0]['content'])
+                self.assertNotIn('Untrusted sentinel',str(messages))
+                if level!='A1':
+                    self.assertNotIn('A1 learner',str(messages))
+                self.assertIn({'review':'difficulty','emerging':'Some independent','retained':'Repeated independent'}[evidence],
+                              messages[0]['content'])

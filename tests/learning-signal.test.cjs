@@ -27,3 +27,30 @@ assert.equal(state(),'review');
 assert.equal(E.learningSignal(snapshot,'New topic: explain manger.'),undefined);
 assert.equal(E.learningSignal(snapshot,'Why?',[{question:'Nous jouons.'}]),'review');
 assert.equal(E.learningSignal([], 'Nous jouons.'),undefined);
+
+// Same prompt across changing histories. A chat exposure, a retry and a hidden exam never count.
+for(const [verb,forms] of Object.entries({
+ aller:['vais','vas','va','allons','allez','vont'],
+ faire:['fais','fais','fait','faisons','faites','font'],
+ parler:['parle','parles','parle','parlons','parlez','parlent']
+})){
+ const item=E.conjugate(verb,forms)[3], log=[{type:'chat',text:item.answer}];
+ const ask='Check: Nous '+item.answer+' souvent.';
+ const verify=(expected)=>{
+  const before=JSON.stringify(log);
+  assert.equal(E.learningSignal(log,ask,[],{[verb]:forms}),expected);
+  assert.equal(E.learningSignal(log,'Explain le and la.',[],{[verb]:forms}),undefined);
+  assert.equal(JSON.stringify(log),before);
+ };
+ verify(undefined);
+ for(const [i,caseType,expected] of [
+  [1,'miss','review'],[2,'hint','review'],[3,'retry','review'],
+  [4,'clean','emerging'],[5,'clean','retained'],[6,'miss','review']
+ ]){
+  const now=Date.UTC(2026,6,i);
+  let s=E.create('round'+i,'Session',[caseType==='retry'?E.variant(item):item],{},now);
+  if(caseType==='hint')s=E.step(s,{kind:'hint',version:s.version},now);
+  log.push(E.step(s,{kind:'check',input:caseType==='miss'?'unknown':item.answer,version:s.version},now));
+  verify(expected);
+ }
+}
