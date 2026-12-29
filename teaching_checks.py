@@ -201,8 +201,8 @@ def restore_restriction(line):
     raise Rejected("Use written ne before the verb and que before the restricted complement.")
 
 
-def compact(item, body, generate, check_direct, *, frame=True):
-    level_note = f"at level {item.level}" if frame else "for an A1 learner"
+def compact(item, body, generate, check_direct):
+    level_note = f"for {'an' if item.level.startswith('A') else 'a'} {item.level} learner"
     """Only request content appropriate to this turn. Do not manufacture a pitfall."""
     q=item.prompt
     language=item.response_language()

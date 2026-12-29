@@ -44,14 +44,13 @@ class Adaptation(unittest.TestCase):
         self.assertFalse(bank.retrieve("Conjugate écrire.","B1"))
 
     def test_turn_frame(self):
-        import teaching_frame as frame
+        import chat_quality
         from pydantic import ValidationError
         item=Turn(kind="chat",prompt="Why?",level="B1",evidence="review",
                   turns=[dict(question="Check: Je saute.",answer="Correct.")])
-        self.assertEqual(frame.choose(item,"direct"),item.turns)
-        self.assertFalse(frame.choose(item.model_copy(update={"prompt":"New topic: explain en."}),"new"))
-        self.assertIn("B1",frame.describe(item,"direct"))
-        self.assertIn("difficulty",frame.describe(item,"direct"))
+        self.assertEqual(chat_quality.relevant_turns(item),item.turns)
+        self.assertFalse(chat_quality.relevant_turns(item.model_copy(update={"prompt":"New topic: explain en."})))
+        self.assertIn("difficulty",adapt.evidence_note(item.evidence))
         self.assertNotIn("evidence",item.model_dump())
         with self.assertRaises(ValidationError):
             Turn(kind="chat",prompt="Hi",evidence="force mastery")
@@ -83,7 +82,7 @@ class Adaptation(unittest.TestCase):
                     turns=history,level=level,evidence=evidence,prompt="New topic: Explain the word boulanger."))
                 self.assertEqual(result.status_code,200)
                 messages=captured[-1]['messages']
-                self.assertIn('Level: '+level,messages[0]['content'])
+                self.assertIn('CEFR level '+level,messages[0]['content'])
                 self.assertNotIn('Untrusted sentinel',str(messages))
                 if level!='A1':
                     self.assertNotIn('A1 learner',str(messages))

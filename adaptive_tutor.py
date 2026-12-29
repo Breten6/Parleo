@@ -197,3 +197,12 @@ def response(item, decision):
                 reason=clue
                 break
     return dict(text="\n".join(filter(None,[proof.answer,changed,reason])),pedagogy="repair")
+
+
+def evidence_note(signal):
+    """Practice may affect the size of the next step, never the verdict."""
+    return " "+{
+        "review":"Recent independent difficulty on a related exercise. Prefer a smaller step.",
+        "retained":"Repeated independent success on a related exercise. Vary optional practice.",
+        "emerging":"Some independent success. Stay at this level.",
+    }[signal]+" Never infer mastery or add a quiz to a direct request."

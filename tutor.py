@@ -8,7 +8,6 @@ import grammar_match
 import teaching_checks as checks
 import teacher_policy
 import adaptive_tutor
-import teaching_frame
 import reviewed_examples
 import sentence_writing
 import vocabulary_homework
@@ -432,15 +431,12 @@ def teach(item, body, *, revision=False, reason="", policy=None):
         system += " Repair the last validation failure. " + reason
     if item.kind in ("chat", "homework") and item.style != "guided":
         system += french_tools.hints(item.prompt[:600])
-    history = chat_quality.relevant_turns(item)
-    if teaching_frame.ENABLED and adaptive_tutor.applies(item):
-        mode = adaptive_tutor.state(item)
-        system += teaching_frame.describe(item,mode)
-        history = teaching_frame.choose(item,mode)
+    if item.evidence and adaptive_tutor.applies(item):
+        system += adaptive_tutor.evidence_note(item.evidence)
     body["messages"] = [dict(role="system",content=system)]
     remaining = 10000
     pairs = []
-    for prior in reversed(history):
+    for prior in reversed(chat_quality.relevant_turns(item)):
         remaining -= len(prior.question) + len(prior.answer)
         if remaining < 0:
             break
@@ -521,7 +517,7 @@ def teach(item, body, *, revision=False, reason="", policy=None):
     if (item.kind in ("chat","homework") and item.detailed and item.style=="normal" and
             not item.context and not item.strict and not subjects and not verified_address(item)):
         with httpx.Client(trust_env=False,timeout=90) as client:
-            return checks.compact(item,body,lambda:json.loads(complete(client,body)),direct, frame=teaching_frame.ENABLED)
+            return checks.compact(item,body,lambda:json.loads(complete(client,body)),direct)
     if detailed and item.kind in ("chat","homework") and not subjects:
         return detailed_lesson(item, body, language)
     if detailed and subjects:
@@ -577,8 +573,6 @@ def teach(item, body, *, revision=False, reason="", policy=None):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
-    if teaching_frame.ENABLED and adaptive_tutor.applies(item) and teaching_frame.RESET.match(item.prompt.strip()):
-        item = item.model_copy(update={"turns":[]})
     item = adaptive_tutor.prepare(item)
     if assignment := vocabulary_homework.parse(item):
         request.state.teaching_policy = "homework.vocabulary"
