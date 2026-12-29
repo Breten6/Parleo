@@ -53,3 +53,16 @@ class TeacherPolicyTests(unittest.TestCase):
             self.assertIn(expected, self.send(q)["text"])
         for q in ("why plural of animal", "the plural of place and orange", "translate le héros"):
             self.assertIsNone(french_tools.spelling_reference(q, 1))
+
+    def test_constrained_followups(self):
+        def change(q,source):
+            return self.send(q,turns=[dict(question="One French sentence.",answer=source)])["text"]
+        self.assertEqual(change("Use the negative instead.","J’aime la ville."),"Je n’aime pas la ville.")
+        self.assertEqual(change("Now ask it as a question.","Elle travaille ici."),"Est-ce qu’elle travaille ici ?")
+        self.assertEqual(change("换成 vous。","Il adore la mer."),"Vous adorez la mer.")
+        self.assertIn("au parc",self.send("Is à le parc correct?")["text"])
+        self.assertIn("next word",self.send("Why ma jeune amie but mon ancienne amie?")["text"])
+        self.assertIn("a regardé",self.send("Corrige : Il regarde la série hier.")["text"])
+        for text in ("Ils sont grands.","Nous avons fini.","Tu parles et il écoute.","Il lit son livre."):
+            item=tutor.Turn(kind="chat",prompt="换成 vous。",turns=[dict(question="Example",answer=text)])
+            self.assertIsNone(teacher_policy.transform(item))

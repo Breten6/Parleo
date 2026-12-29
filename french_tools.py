@@ -165,7 +165,7 @@ def explain_rule(q, i):
             "J’habite à Lyon. (I live in Lyon.)\nJ’aime le café. (I like coffee.)",
             "J’habite à Lyon.\nJ’aime le café.")[i]
     pairs = re.findall(r"(?<![a-z])(mon|ton|son|ma|ta|sa) +("+WORD+r")",q)
-    contrast = re.search(r"(?<![a-z])(?:ma|ta|sa)(?![a-z])|物主|限定词|possess|阴性|性别|元音|feminine|why|pourquoi|为什么|为何",q)
+    contrast = re.search(r"(?<![a-z])(?:ma|ta|sa)(?![a-z])|物主|限定词|possess|阴性|性别|元音|feminine",q) or re.fullmatch(r"(?:why|pourquoi|为什么|为何)(?: is it| do we say|用|是)? *[«“]?(?:mon|ton|son) "+WORD+r"[»”]?[?？]?",q)
     if contrast and pairs and len({w for _,w in pairs})==1:
         word = pairs[0][1]
         info = noun(word)
@@ -305,7 +305,7 @@ def lexical_focus(text):
         return
     q=re.sub('[“”"«»\x60]', '', text).strip(" ?!！？。.").lower()
     q=re.sub(r"\s+", " ", q)
-    if not re.search(r"gender|masculin|feminin|article|genre|性|冠词|^(?:l['’]|le |la )",q):
+    if not re.search(r"gender|masculin|f[ée]minin|article|genre|性|冠词|\b(?:l['’]|le |la )",q):
         return
     if re.search(r"why|explain|pourquoi|例句|解释|动词|复数|plural|possessive|indefinite|不定冠词|怎么说",q):
         return
@@ -313,11 +313,14 @@ def lexical_focus(text):
     pair=re.fullmatch(rf"(?:do (?:i|we) (?:write|say|use) |which is (?:correct|right),? )?(?:le |la |l['’])({WORD})\s*(?:还是|or|ou|/)\s*(?:le |la |l['’])\1",q)
     if pair:
         return pair[1]
+    option=re.fullmatch(rf"(?:do (?:we|i) (?:say|write|use)|is it) (?:le or la|la or le) (?:before |for )?({WORD})",q)
+    if option:
+        return option[1]
     latin=re.findall(WORD,q)
     if re.search("[一-鿿]",q):
         return latin[0] if len(latin)==1 and re.search(r"阴性|阳性|性别|什么性|哪个性|定冠词|阴阳性",q) else None
     filler=set(('what is the gender of a an le la de du des les quel quelle est genre mot nom '
-                'noun masculine feminine masculin féminin correct article definite défini in french '
+                'est-ce que est féminin masculine feminine masculin noun correct article definite défini in french '
                 'which for before do i use say write goes take does singular and or ou it please').split())
     tokens=[word for word in latin if word not in filler]
     if len(tokens)==1 and re.search(r"\b(?:gender|masculine|feminine|masculin|féminin|genre|definite article|article défini|which article)\b",q):
@@ -417,6 +420,9 @@ def spelling_reference(key,i):
     q=re.sub('[«»“”"\x60]', '', key).replace("’","'").strip()
     if len(q)>180 or re.search(r"translate|翻译|造句|conjug|变位|quiz|考我|比较|区别|difference|verb\b",q):
         return
+    feminine=re.fullmatch(r"(?:quelle est la (?:forme )?féminine? (?:de |du mot )|quel est le féminin (?:de |du mot )|(?:what is the )?feminine (?:form )?of )("+WORD+r")",q)
+    if feminine and (form:=feminine_form(feminine[1])):
+        return feminine[1]+" → "+form+"\nGrammalecte"
     words=re.findall(WORD,q)
     if re.search(r"复数|\b(?:plural|pluriel)\b",q):
         if re.search(r"why|为什么|pourquoi|造句|例句|example|句子",q):
@@ -431,3 +437,30 @@ def spelling_reference(key,i):
             word=focus.pop()
             if re.search(r"(?:\bl'|le |la |before |devant |^|[一-鿿])"+re.escape(word)+r"(?![a-zà-ÿ])",q):
                 return noun_note(word,i)
+
+
+def feminine_form(word):
+    from grammalecte.fr import mfsp
+    if not re.fullmatch(WORD,word):
+        return
+    with _lock:
+        variants = mfsp.getFemForm(word,False)
+    if len(variants)==1 and any(tag.startswith(">"+word+"/") and ":f:s" in tag for tag in morphology(variants[0])):
+        return variants[0]
+
+
+def simple_clause(text):
+    """Extract one attested subject, indicative verb and invariant complement."""
+    match = re.fullmatch(r"(je |j’|tu |il |elle |on |nous |vous |ils |elles )("+WORD+r")((?: [a-zà-ÿœ'’ -]+)?)",
+                         text.strip(" .!").replace("'","’").lower())
+    if not match:
+        return
+    subject = "je" if match[1]=="j’" else match[1].strip()
+    verb, tail = match[2],match[3]
+    if re.search(r"\b(?:qui|que|mais|et|car|ne|pas|ni|se|si|me|te|mon|sa|son|ta|notre|votre|ma|mes|leurs?|ton|vos|nos|tes|ses)\b",tail):
+        return
+    candidates = {(tag[1:].split('/')[0], tense) for tag in morphology(verb) if "/:V" in tag
+                  for tense in TENSES if tense in tag}
+    valid = [(root,t) for root,t in candidates if forms(root,t) and forms(root,t)[PERSON[subject]]==verb]
+    if len(valid)==1:
+        return subject,*valid[0],tail
