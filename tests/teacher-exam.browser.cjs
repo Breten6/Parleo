@@ -37,6 +37,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#sideChat>div:first-child button:last-child');await p.click('#endPractice');
   await p.reload();await p.waitForSelector('#ask');assert(!await p.isVisible('#recallSession'));
 
+  await p.fill('#ask','What was my last exam score?');await p.click('#submitChat');
+  const receipt=p.locator('#thread .answer').last();
+  await receipt.getByText('Open original').waitFor();
+  assert.match(await receipt.innerText(),/Independent 1 .*Incorrect 1 .*Ungraded 8/);
+  await receipt.getByText('Open original').click();
+  await p.waitForSelector('#examResults');
+  assert.match(await p.innerText('#examResults'),/1 \/ 10/);
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

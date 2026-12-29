@@ -252,9 +252,8 @@ async function solve(m,signal,last){
  if(!m.only&&!m.imported&&!m.quote&&!m.images&&['homework','chat'].includes(type)){
   const direct=teacherCore.direct(q,last,language,practice.verbs);
   if(direct)return direct;
-  const found=teacherCore.recent(q,db.results);
-  if(found!==undefined)return found?{text:found.title,archiveId:found.id}:
-   {text:t('没有找到对应的已保存材料。','No saved material matched.')};
+  const found=teacherCore.recall(q,db,language,tutorEngine);
+  if(found)return found;
  }
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
@@ -424,8 +423,8 @@ function submit(retry,chosen,version){
  let type=retry?.type||(followup?'course':intent(q,last,c?.role,imported));
  if(!retry&&!imported&&!quote&&!c?.role&&!independent&&/语法|grammar/i.test(q)&&/总结|整理|列出|summary|summari[sz]e|list/i.test(q)&&/课|单元|lesson|unit/i.test(q))type='course';
  if(!retry&&type==='course'&&!followup&&!locator(q)&&!$('only').checked&&
-    !/教材|课|页|练习册|lesson|book|unit|page/i.test(q))type='chat';
- if(!retry&&!imported&&!quote&&!c?.role&&!$('only').checked&&teacherCore.recent(q,db.results)!==undefined)type='chat';
+    !/教材|课|页|练习册|lesson|book|cahier|unit|page/i.test(q))type='chat';
+ if(!retry&&!imported&&!quote&&!c?.role&&!$('only').checked&&teacherCore.archiveQuery(q))type='chat';
  const wordStyle=!retry&&!imported&&!quote&&!c?.role&&!$('only').checked?teacherCore.preference(q):undefined;
  const glossary=!retry&&!imported&&!c?.role&&!independent&&priorGlossary(q,history,prev?.id);
  if(!retry&&!imported&&!c?.role&&!$('only').checked&&!locator(q)&&!followup&&
@@ -451,11 +450,12 @@ function submit(retry,chosen,version){
  const workbookQuery=pinned?'Workbook P'+pinned.page+' exercises '+pinned.numbers.join(', ')+' '+q:!imported&&!c?.role&&!independent&&priorPage&&last.solutions&&!locator(q)&&
   /^(?:请|给我|显示|查看|请给我|看一下|show me |show )*(?:第[一二三四0-9、. ]+题(?:的)?|the )?(?:答案|解答|answers?|solutions?)[。！!？? ]*$/i.test(q)
   ?'Workbook P'+priorPage.printed+' '+(exerciseNumbers(q).length?q:last.prompt+' '+q):null;
+ if(!retry&&!imported&&!c?.role&&!independent&&locator(q)&&['chat','homework'].includes(type))type='course';
  const workbookPage=!imported&&!c?.role&&!independent&&locator(workbookQuery||q)?.work;
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
  if(images&&!retry)type='homework';
- const reference=!retry&&teacherCore.recent(q,db.results)===undefined&&!imported&&!c?.role&&!followup&&!glossary&&!workbookQuery&&
+ const reference=!retry&&!teacherCore.archiveQuery(q)&&!imported&&!c?.role&&!followup&&!glossary&&!workbookQuery&&
   ['course','chat','homework'].includes(type)&&!formQuestion(q)&&!/(?:词汇表|词表|语法.*总结|总结.*语法|grammar.*summary)/i.test(q)?
   bookPlan(q,history,prev?.id,quote,$('only').checked):null;
  if(!retry&&$('only').checked&&reference&&!quote)type='course';
@@ -488,9 +488,10 @@ function submit(retry,chosen,version){
  const imageReading=singleImage&&!$('only').checked&&!quote&&(!q||/^(?:请|帮我|我要|给我|这句|的|音标|意思|和|发音|翻译|朗读|[，。 、]|translate|read|ipa|pronunciation|meaning|audio|and)+$/i.test(q))&&
   (q||!/[\d?_…]|\.{2,}|\n.*\n/.test(singleImage)&&/^(trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(singleImage))&&
   phraseRequest(singleImage,null,{},null,'',true);
- const reading=wordStyle===undefined&&!retry&&!reference?.required&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
+ const reading=!teacherCore.archiveQuery(q)&&wordStyle===undefined&&!retry&&!reference?.required&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
   ['chat','homework','read'].includes(type)&&(images?imageReading:phraseRequest(q,history,db.results,prev?.id,quote,imported));
  if(reading)type=reading.text?'read':'chat';
+ else if(type==='read'&&!retry&&!imported&&/^(?:translate|read)\b/i.test(q))type='chat';
  const word=retry?.word||reading?.text||extractFrench(q,last);
  if(type==='read'&&reading?.source!=='list'&&retry?.readSource!=='list'&&word.length>500){warn(t('请选取 500 个字符以内的句子，长文请使用随身读。','Select up to 500 characters or open long passages in Reader.'));return}
  if(['save','lookup'].includes(type)&&(!/^[-’'\p{Script=Latin}]+$/u.test(word)||words(word).length!==1)){
@@ -972,7 +973,7 @@ function renderResult(r,inside){
  const bar=el('div','','actions');
  if(r.archiveId)bar.append(button(t('打开原文','Open original'),()=>{
   const record=db.results[r.archiveId];
-  if(record?.lines)openResult(record);else warn(t('原记录已删除。','Original removed.'));
+  if(record?.type==='tutorial'&&record.phase==='done'){if(modal.open)modal.close();closeSide();coach.draw(record);}else if(record?.lines)openResult(record);else warn(t('原记录已删除。','Original removed.'));
  }));
  if(r.exposure)bar.append(button(t('保存表达','Save expressions'),event=>{
   try{bank.importTerms(r.exposure);event.currentTarget.textContent=t('已保存','Saved');event.currentTarget.disabled=true}
@@ -1266,7 +1267,7 @@ function paintSide(){
   sideLog.append(el('div',m.prompt,'bubble'));
   if(m.answer.sentenceList)sentencePlayer(sideLog,m.answer);
   else if(m.answer.word)phraseCard(sideLog,m.answer);
-  else if(m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
+  else if(m.answer.archiveId||m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
   const source={origin:'Side Chat',threadId:sideThread.id,messageId:m.id};
   if(m.answer.tool)sideLog.append(button(t('打开','Open'),()=>{
@@ -1351,7 +1352,7 @@ async function sendSide(){
   const wordStyle=teacherCore.preference(prompt);
   const answer=wordStyle!==undefined?rememberWordStyle(wordStyle):tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
    (plan.mode==='listen'?t('听写','Dictation'):t('练习题数','Practice items'))+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
-   teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
+   teacherCore.recall(prompt,db,language,tutorEngine)??teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await consult(reference,prompt,language,ctrl.signal)??
    (page?{text:t('没有可核对的原文。','No verified passage available.')}:

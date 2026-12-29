@@ -13,6 +13,14 @@ ROUTES = frozenset({
 })
 
 
+# Only static categories may leave the server. Never copy a rule, prompt or model reply.
+TEACHING_ROUTES = frozenset({
+    "source.book", "source.personal", "source.inference", "grammar.repair",
+    "grammar.possessive", "grammar.mass", "grammar.negation", "correction",
+    "continuation", "explanation", "general", "teaching.rejected",
+})
+
+
 def install(app):
     events = deque(maxlen=150)
 
@@ -44,6 +52,11 @@ def install(app):
             event.update(ms=round((monotonic() - start) * 1000), at=round(time() * 1000))
             if getattr(request.state, "engine", None) == "reference" or path=="/reader/morphology":
                 event["engine"] = "reference"
+            policy = getattr(request.state, "teaching_policy", "")
+            if policy in TEACHING_ROUTES:
+                event["teachingPolicy"] = policy
+            elif policy.startswith("grammar."):
+                event["teachingPolicy"] = "grammar"
             if profile := getattr(request.state, "model_profile", None):
                 event["modelProfile"] = profile
             if getattr(request.state, "repeated", False):

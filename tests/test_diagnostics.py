@@ -40,5 +40,11 @@ class DiagnosticAccess(TestCase):
             self.assertIn("no-store",log.headers["cache-control"])
             for secret in [code,"private exercise","disposable-test","do-not-log","parleo_session"]:
                 self.assertNotIn(secret, log.text)
+            owner.post("/tutor/reply", headers={"X-Parleo":"tutor"},
+                       json={"kind":"chat","prompt":"What was my last exam score in private exercise?"}).raise_for_status()
+            log=owner.get(route,headers=auth)
+            event=log.json()[-1]
+            self.assertEqual(event["teachingPolicy"], "source.personal")
+            self.assertNotIn("private exercise", log.text)
             with patch("diagnostics.time",return_value=event["at"]/1000+1801):
                 self.assertEqual(owner.get(route,headers=auth).json(),[])

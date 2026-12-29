@@ -59,12 +59,44 @@ const teacherCore=(()=>{
   }
   return null;
  }
+ function archiveQuery(prompt){
+  const q=clean(prompt).replaceAll('’',"'");
+  const zh=q.match(/^(?:帮我|请)?(?:找一下|找|找出|看看|找到|打开|调出|再看|重读|播放|继续读)?(?:你)?(昨天|今天|上次|最近)(?:你)?(?:帮我|给我)?(?:写|生成)?(?:的)?(?:那篇|一篇|那段|那一篇)?(文章|对话|故事|短文)$/);
+  const en=q.match(/^(?:please )?(?:show(?: me)?|open|find|read|replay|play|continue reading) (?:(?:my|the) )?(?:(today's|yesterday's|last|latest|most recent) )?(article|story|conversation|dialogue|dialog)(?: from (today|yesterday))?$/i);
+  if(!zh&&(!en||!!en[1]===!!en[3]))return;
+  const when=zh?.[1]||en[1]||en[3],kind=zh?.[2]||en[2];
+  return {offset:/昨天|yesterday/i.test(when)?-1:/今天|today/i.test(when)?0:null,
+          type:/对话|conversation|dialog/i.test(kind)?'dialogue':'article'};
+ }
  function recent(prompt,records,now=new Date()){
-  const m=clean(prompt).match(/^(?:帮我|请)?(?:找一下|找|找到|打开|调出|再看|重读|播放)(?:你)?(昨天|今天|上次|最近)(?:你)?(?:帮我|给我)?(?:写|生成)?(?:的)?(?:那篇|一篇|那段|那一篇)?(文章|对话|故事|短文)$/);
-  if(!m)return;
-  const day=new Date(now);day.setDate(day.getDate()-(m[1]==='昨天'?1:0));
-  const type=m[2]==='对话'?'dialogue':'article';
-  return Object.values(records).filter(r=>r.type===type&&r.lines?.length&&(!['昨天','今天'].includes(m[1])||new Date(r.created).toDateString()===day.toDateString())).sort((a,b)=>b.created-a.created)[0]||null;
+  const request=archiveQuery(prompt);
+  if(!request)return;
+  const date=new Date(now);date.setDate(date.getDate()+request.offset);
+  let found=null;
+  for(const r of Object.values(records)){
+   if(r.type!==request.type||!r.lines?.length||!Number.isFinite(r.created)||r.created>+now)continue;
+   if(request.offset!==null&&new Date(r.created).toDateString()!==date.toDateString())continue;
+   if(!found||r.created>found.created)found=r;
+  }
+  return found;
+ }
+ // Only submitted records may support a score. Never use the conversation as a ledger.
+ function recall(q,db,language,engine){
+  const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr:en;
+  const record=recent(q,db.results);
+  if(record!==undefined)return record?{text:record.title,archiveId:record.id}:
+   {text:t('没有找到对应的已保存材料。','No saved material matched.','Aucun document enregistré ne correspond.')};
+  const request=clean(q).match(/^(?:(?:请|帮我)?(?:查看|告诉我|显示)?我?(?:上次|最近一次)(?:的)?(语法自测|考试|练习|测试)(?:的)?(?:成绩|分数|得分|错了几题|结果)(?:是多少)?|(?:show(?: me)?|what was) my (?:last|latest) (exam|practice|quiz|test) (?:score|result|results)|quel était mon dernier résultat (de test|d’examen))$/i);
+  if(!request)return;
+  const exam=/考试|自测|exam/i.test(q);
+  const session=Object.values(db.results).filter(r=>r.type==='tutorial'&&r.phase==='done'&&
+   !!r.source?.exam===exam&&Array.isArray(r.attempts)&&r.attempts.length).sort((a,b)=>b.updated-a.updated)[0];
+  if(!session)return {text:t('没有找到已提交的对应记录。','No matching submitted attempt.','Aucune tentative terminée.')};
+  const score=engine.score(session);
+  const label=t('独立答对','Independent','Sans aide');
+  const detail=t('提示后答对','With help','Avec aide')+' '+score.helped+' · '+t('答错','Incorrect','Erreurs')+' '+score.missed+
+   ' · '+t('未评分','Ungraded','Non noté')+' '+score.ungraded;
+  return {text:[session.title,new Date(session.updated).toLocaleDateString(language),label+' '+score.independent+' · '+detail].join('\n'),archiveId:session.id};
  }
  // Derive exposure from retained messages. Removing a thread removes its contribution.
  function vocabulary(db,bank,now=Date.now()){
@@ -99,6 +131,6 @@ const teacherCore=(()=>{
   if(/^(?:请)?(?:以后|今后|从现在起).{0,12}(?:单词|词汇).{0,12}(?:英文|英语)(?:意思|释义)?(?:和|及|与|、)\s*(?:音标|IPA)$/i.test(q)&&!/不|别|如果|是否|能否/.test(q))return true;
   if(/^always (?:include|show|give me) english (?:definitions|meanings) and ipa (?:for|when explaining) (?:french )?words$/i.test(q))return true;
  }
- return {direct,recent,vocabulary,preference};
+ return {direct,recent,archiveQuery,recall,vocabulary,preference};
 })();
 if(typeof module!=='undefined')module.exports=teacherCore;

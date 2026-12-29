@@ -7,13 +7,14 @@ function intent(q,last,role,imported){
  if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$))\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
  /^(?:请)?把\s*(?:这个词|它|[\p{Script=Latin}’'-]+)\s*(?:加入词库|存入词库|保存到词库)[。！!]?$/iu.test(q))return 'save';
  if(/^(请|帮我|请帮我)?(查询|查一下|查词|查|(?:lookup|look up)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'lookup';
+ if(/\btranslate\b.*\b(?:into|to) french\b/i.test(q))return 'chat';
  if(/^(请|帮我|请帮我)?(翻译|朗读|读一下|读|(?:translate|read)(?=\s|[:：]|$))\s*[:：]?/i.test(q))return 'read';
  if(/角色扮演|role[ -]?play|陪我练习对话/i.test(q))return 'turn';
  if(/词表|词汇表|单词|vocabulaire|vocabulary|words/i.test(q)&&/(?:\bp\.?|page)\s*\d|页/i.test(q))return 'course';
  if(/作业|默写|变位|homework|conjugat/i.test(q))return 'homework';
  if(/对话|dialogue|dialog\b/i.test(q)&&/生成|改成|编成|写|create|generate|write|convert|make/i.test(q))return 'dialogue';
  if(/(?:写|生成|创作).*(?:文章|短文|故事)|(?:write|generate).*(article|story)/i.test(q))return 'article';
- if(/课|教材|练习册|页|lesson|workbook|textbook|page|unit\s*\d/i.test(q))return 'course';
+ if(/课|教材|练习册|页|lesson|workbook|textbook|cahier|page|unit\s*\d/i.test(q))return 'course';
  if(last?.type==='homework'||last?.type==='course')return last.type;
  return 'chat';
 }
@@ -147,14 +148,18 @@ if(typeof module!=='undefined')module.exports.replyLanguage=replyLanguage;
 
 // Only explicit learner requests can start a local study tool.
 function teachingTool(prompt){
- const q=prompt.trim();
- if(/不要|不想|怎么|如何|don't|how (to|do)|[“”「」"\x60]|\n/i.test(q))return null;
- if(/^(请|帮我|please )*(继续(上次|上一轮|刚才|未完成的)?(的)?(练习|训练|测试)|resume (my |the )?(last |previous )?(quiz|practice|session))/i.test(q))return 'resume';
- if(/^(请|帮我|please )*(再考我|再练一次|quiz me again|test me again)/i.test(q)&&!/(变位|单词|课|语法)/.test(q))return 'again';
- if(/^(请|帮我|please )*(把刚才错的|整理.{0,6}错题|复习错题|重练错题|review (my )?(last )?mistakes|show (my )?mistakes)/i.test(q))return 'mistakes';
- if(/^(请|帮我|给我)*(今日计划|今天(?:我)?(?:应该|该)?学什么|what should i study today|五分钟快练|制定.{0,4}学习计划|today.s plan|quick practice)/i.test(q))return 'plan';
- if(/^(请|帮我|给我|来一次|开始|start |a )*(模拟考试|模拟测验|mock exam)/i.test(q))return 'exam';
- if(/^(请|帮我|开始|来一轮|start )*(语法专项|语法练习|练习语法|grammar practice)/i.test(q))return 'grammar';
+ // Match the whole command. A discussion about an action is not permission to start it.
+ if(/[\n“”「」«»"\x60]/.test(prompt))return null;
+ const q=prompt.trim().replace(/[.?!？！。]+$/,'').trim()
+  .replace(/^(?:(?:请|帮我|给我|来一轮|来一次|开始)|(?:please|start|give me|a) )+/i,'')
+  .replace(/(?:吧|一下| please)$/i,'');
+ if(/不要|不想|怎么|如何|什么意思|为什么|(?:do not|don't|how to|why)\b/i.test(q))return null;
+ if(/^(?:(?:继续|接着)(?:上次|上一轮|刚才|未完成的)?的?(?:练习|训练|测试)|(?:resume|continue) (?:my |the )?(?:last |previous )?(?:quiz|practice|session))$/i.test(q))return 'resume';
+ if(/^(?:再考我|再练一次|相同练习|quiz me again|test me again)$/i.test(q))return 'again';
+ if(/^(?:把刚才错的(?:再练一遍|整理出来)|整理.{0,6}错题|(?:复习|重练)(?:一下)?(?:我的)?错题|(?:review|show|practi[cs]e) (?:my )?(?:last )?mistakes)$/i.test(q))return 'mistakes';
+ if(/^(?:今日计划|我?今天我?(?:应该|该)?学什么好?|what should i study today|五分钟快练|制定.{0,4}学习计划|today['’]s plan|quick practice)$/i.test(q))return 'plan';
+ if(/^(?:模拟(?:考试|测验|测试)|mock exam)$/i.test(q))return 'exam';
+ if(/^(?:语法专项(?:练习)?|语法练习|练习语法|grammar practice)$/i.test(q))return 'grammar';
  return null;
 }
 // Keep Chinese writing requests out of the French audio/IPA extractor.
@@ -187,17 +192,28 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   const target=text=>clean(text).replace(/^['‘](.+)['’]$/,'$1');
   const body=s.replace(/\?+$/,'').trim().replace(/[, ]+please[.!]?$/i,'')
    .replace(/\s+in (?:french|english|chinese)[.!]?$/i,'').trim();
+  const french=body.match(/^(?:que (?:signifie|veut dire)|(?:la )?prononciation de|comment (?:on |se )?prononce|comment lire|lis(?:ez)? à voix haute|tradui[st])\s+(.+)$/i);
+  if(french)return target(french[1].replace(/ en (?:anglais|chinois)$/i,''));
+  const passive=body.match(/^how (?:is|are) (.+?) pronounced$/i);
+  if(passive)return target(passive[1]);
   const meaning=body.match(/^what does (.+) mean[.!]?$/i);
   if(meaning)return target(meaning[1]);
-  const prefix=body.match(/^(?:(?:please|can you|could you|how (?:do (?:i|you|we)|to)|give me|show me|what(?:['’]s| is)(?: the)?)\s+)*(?:pronounce|play|read(?: aloud)?|translate|(?:french )?(?:pronunciation|audio|ipa|meaning)(?: and (?:audio|ipa|meaning|pronunciation))*(?: of| for)?|comment prononcer|prononce[rz]?|lis|lire)(?:\s*[:：]\s*|\s+|$)(.*)$/i);
-  if(prefix)return target(prefix[1]);
-  const suffix=body.replace(/[.!]+$/,'').match(/^(.+?)(?:\s*[,;:–—-]\s*|\s+)(?:french )?(?:pronunciation|ipa|meaning|audio|phonetics?)(?:\s+(?:and|&)\s+(?:pronunciation|ipa|meaning|audio|phonetics?))*$/i);
-  return suffix?target(suffix[1]):s;
+  const prefix=body.match(/^(?:(?:please|can you|could you|how (?:do (?:i|you|we)|to)|give me(?: the)?|show me(?: the)?|tell me the|what(?:['’]s| is)(?: the)?)\s+)*(?:pronounce|play|read(?: aloud)?|translate|(?:french )?(?:pronunciation|audio|ipa|meaning)(?: and (?:audio|ipa|meaning|pronunciation))*(?: of| for)?|comment prononcer|prononce[rz]?|lis|lire)(?:\s*[:：]\s*|\s+|$)(.*)$/i);
+  if(prefix)return target(prefix[1].replace(/ (?:for me|aloud|again)$/i,''));
+  const suffix=body.replace(/[.!]+$/,'').match(/^(.+?)(?:\s*[,;:–—-]\s*|\s+)(?:(?:french|in) )?(?:pronunciation|ipa|meaning|audio|phonetics?|phonetic transcription)(?:\s+(?:and|&)\s+(?:pronunciation|ipa|meaning|audio|phonetics?))*$/i);
+  if(suffix)return target(suffix[1]);
+  // Unparsed English prose or an explanation request is never a safe audio payload.
+  if(/\b(?:pronounced?|pronunciation|meaning|phonetics?|audio|ipa|read aloud|prononciation|prononcer)\b/i.test(s))return s==='IPA'?'':null;
+  return s;
  }
- const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^what does .+ mean\b|^(?:play|read|translate)\s/i.test(s);
+ const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|播放|怎么连读|翻成中文|读给我听|再听一遍|再念一次|^que (?:signifie|veut dire)|^ça veut dire quoi|^comment lire|^tradui[st] |\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^what does .+ mean\b|^(?:play|read|translate)\s/i.test(s);
  const q=clean(prompt);
  if(!imported&&sentenceWriting(prompt))return null;
  const reject=s=>/不要|不想|别读|为什么|区别|规则|什么是音标|教材|练习册|单词表|词表|词汇表|选择题|怎么设置|设置|切换|语音额度|不能|不了|没有|出错|失败|doesn.t work|\b(?:why|rules?|settings|quota|error|don.t|what is ipa)\b/i.test(s);
+ // Reject negative requests, diagnostics and metalinguistic questions before
+ // trying a quote or an earlier French target.
+ const discussion=/不对|怎么关|无法|没听懂|错误|坏了|按钮|这不是|不是我要|^ne (?:lis|prononce)|^pourquoi|^comment améliorer|\b(?:do not|cannot|can't|not working|doesn't|slowly|quota|speed|stopped|broken|change the voice|guide|feedback|difference|compare|improve|my pronunciation|réglages|cassé|différence)\b/i;
+ if(!imported&&(discussion.test(q)||/\btranslate\b.*\b(?:into|to) french\b/i.test(q)))return null;
  const readingCue=ask(q);
  const instruction=/^(?:trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(q);
  if(imported||(instruction&&!readingCue&&valid(q))){
@@ -230,7 +246,9 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
  const correction=/的(?:啊|呀|呢|啦)[！。？!?.]*$/.test(q);
  const requested=readingCue||aloud;
  if(!requested&&!correction)return null;
- const text=explicit(q);
+ const referent=/^(?:how (?:is|are) (?:it|they|that|this) pronounced|what about (?:its|the) pronunciation|(?:please )?(?:read|play|pronounce) (?:it|that|this)(?: again| aloud)?|what does (?:this|that|it) mean)(?: in french)?[.!?]*$/i.test(q);
+ const text=referent?'':explicit(q);
+ if(text===null)return null;
  if(valid(text)&&(!correction||requested||history?.messages.some(m=>m.id===parent&&ask(m.prompt))))return {text,source:'explicit'};
  if(correction)return null;
  if(text&&!/^(?:it|this|that|this (?:phrase|sentence|word)|that (?:phrase|sentence|word))\??$/i.test(text)
@@ -256,11 +274,11 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   // Re-resolve legacy cards whose saved word still includes the English request.
   if(r?.word){
    const text=valid(r.word)?r.word:ask(r.word)?explicit(r.word):'';
-   if(valid(text))return {text,source:'reading'};
+   if(text&&valid(text))return {text,source:'reading'};
   }
   const prior=clean(m.images?.length===1?m.images[0].text:m.prompt);
   const target=ask(prior)||/的[啊呀呢啦]$/.test(prior)?explicit(prior):prior;
-  if(valid(target)&&!reject(prior))return {text:target,source:m.imported?'ocr':'previous'};
+  if(target&&valid(target)&&!reject(prior))return {text:target,source:m.imported?'ocr':'previous'};
   if(m.quote&&valid(clean(m.quote)))return {text:clean(m.quote),source:'quote'};
   if(!ask(prior)||reject(prior))break;
   key=m.parent;

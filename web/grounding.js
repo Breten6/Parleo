@@ -45,16 +45,17 @@ function resolveScope(text,lessons,reference,current){
   return same.find(x=>x.number===base.number)||null;
 }
 function locator(text){
-  const match=text.normalize('NFKC').match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?(?:page|\bp\.?|pdf)\s*(\d+)/i);
+  const normalized=text.normalize('NFKC').replace(/(?:印刷|打印|书本|教材|正文|学生书|练习册)页(?:码)?\s*[:：]?\s*(\d+)/g,'第$1页');
+  const match=normalized.match(/(PDF|练习册|workbook|印刷|书中)?\s*第?\s*([0-9一二三四五六七八九十百]+)\s*页|(?:(PDF|workbook)\s*)?(?:page|\bp\.?|pdf)\s*(\d+)/i);
   if(!match)return null;
-  return {pdf:/pdf/i.test(text),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook/i.test(text)};
+  return {pdf:/pdf/i.test(text),page:Number(ordinal(match[2]||match[4])),work:/练习册|workbook|\bcahier\b/i.test(text)};
 }
 function findEvidence(scope,text,notes=[],only=false){
   if(!scope)return [];
   const page=locator(text);
   const key=x=>JSON.stringify([x.volume,x.unit,x.number]);
   let sources=[...(scope.sources||[])];
-  if(/练习册|workbook/i.test(text))sources=sources.filter(s=>s.source==="workbook");
+  if(/练习册|workbook|cahier/i.test(text))sources=sources.filter(s=>s.source==="workbook");
   else if(!only&&!page)notes.forEach((c,i)=>{
     if(!c.position||key(c.position)!==key(scope))return;
     c.pages.forEach((body,j)=>sources.push({id:'note:'+(c.created||i)+':'+j,
@@ -64,7 +65,7 @@ function findEvidence(scope,text,notes=[],only=false){
     (page.work?s.source==='workbook':s.source==='student'));
   const words=text.toLowerCase().match(/[a-zà-ÿœ]{3,}/g)||[];
   const rank=s=>words.reduce((n,w)=>n+Number(s.text.toLowerCase().includes(w)),0)
-    +Number(/练习册|workbook/i.test(text)===(s.source==='workbook'));
+    +Number(/练习册|workbook|cahier/i.test(text)===(s.source==='workbook'));
   return sources.sort((a,b)=>rank(b)-rank(a));
 }
 if(typeof module!=='undefined')module.exports={resolveScope,findEvidence,scopeNumbers,locator};
@@ -277,7 +278,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{exerciseNumbers,wor
 // a multi-selection without mutating the learner's saved progress.
 function lessonSearchPlan(q,catalog,progress,selection,previous,quote,only=false){
  if(/考我|出题|quiz me|test me/i.test(q))return null;
- if(selection?.length===0||freeTopic(q)||/练习册|workbook|单词表|语法总结|总结语法|grammar summary|词表|词汇表|背诵|vocabulary list|word list|讲了什么|学了什么|总结|概括|summary|summari[zs]e|what.*(?:cover|about)|课的内容|主要内容/i.test(q))return null;
+ if(selection?.length===0||freeTopic(q)||/练习册|workbook|cahier|单词表|语法总结|总结语法|grammar summary|词表|词汇表|背诵|vocabulary list|word list|讲了什么|学了什么|总结|概括|summary|summari[zs]e|what.*(?:cover|about)|课的内容|主要内容/i.test(q))return null;
  const loc=locator(q);
  const p=scopeNumbers(q);
  const exact=p.number||q.match(/\bl\s*(\d+)\b/i)?.[1];
