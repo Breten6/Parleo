@@ -21,7 +21,7 @@ const url='https://parleo-practice.parleo.workers.dev/'
   assert.equal(await guest.inputValue('[name=invite]'),testCode)
   assert.equal(guest.url(),url)
   assert.equal(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
-  for(const path of ['textbook/assets/student.pdf','textbook/one','tutor/catalog','tutor/passages/1/1','learner','reader/recordings','study/app.js','speech-engine/phones.onnx','study/phone-worker.js']){
+  for(const path of ['textbook/assets/student.pdf','textbook/one','tutor/catalog','tutor/workbook-clip/3-1-q.jpg','tutor/passages/1/1','learner','reader/recordings','study/app.js','speech-engine/phones.onnx','study/phone-worker.js']){
    const r=await page.request.get(url+path,{headers:{Range:'bytes=0-2','X-Profile':'personal'}})
    assert.equal(r.status(),401,path)
   }

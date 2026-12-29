@@ -27,7 +27,11 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/solution.png'});
   assert.ok(await p.evaluate(()=>document.querySelector('.matchedPage').getBoundingClientRect().top>=document.querySelector('#thread').getBoundingClientRect().top-1));
   for(const re of [/中文翻译/,/prénom/,/Berne/,/Nationalité — non indiquée/,/Nationalité — suisse/,/重点词汇/,/pen pal/,/Il est aussi étudiant/])assert.match(text,re);
-  assert.doesNotMatch(text,/Supprimer|Répondre|Amélie|OCR/);
+  assert.doesNotMatch(text,/Supprimer|Répondre|OCR/);
+  // The full screenshot also includes exercise 3. A request limited
+  // to 1–2 must still exclude it (workbook-review.browser.cjs).
+  assert.match(text,/第 3 题[\s\S]*Amélie Morin/);
+  assert.equal(await a.locator('button.workbookClip').count(),3);
   assert.equal(await a.locator('table').count(),3);
   assert.equal(await a.locator('table').first().locator('tr').count(),14);
   assert.deepEqual(await a.locator('a').evaluateAll(ls=>ls.map(a=>a.hash)),['#page=1','#page=2']);

@@ -9,6 +9,7 @@ import teaching_checks as checks
 import sentence_writing
 import lesson_search
 import workbook_match
+import workbook_index
 import chat_quality
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -20,7 +21,7 @@ from coverage_demo import tokenize
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 
 router = APIRouter(prefix="/tutor")
 root = Path(__file__).resolve().parent / "private"
@@ -54,7 +55,7 @@ def pages(item):
         yield "student", item["page"], 4, 4 if n == 1 else 3
     else:
         yield "student", item["page"], 4 if n < 7 else 5 if n == 7 else 6, 4
-        end = workbook[n] if n < len(workbook) else 95
+        end = workbook[n] if n < len(workbook) else 94
         yield "workbook", workbook[n-1], 3, end-workbook[n-1]
 
 
@@ -73,6 +74,14 @@ def workbook_pages(item):
 
 
 def workbook_layout(pdf, printed):
+    guide = workbook_index.load(root)
+    if guide:
+        page = guide.pages.get(str(printed))
+        if not page or page["pdf"] != pdf:
+            return {}
+        return {k: page[k] for k in ("exercises", "answerPdf", "answerPrinted")}
+    if (root / "workbook-guide/index.json").exists():
+        return {}
     path = root / "p0/layout/workbook" / f"{pdf}.json"
     try:
         data = json.loads(path.read_text())
@@ -812,9 +821,35 @@ def lesson_evidence(item: lesson_search.Search, request: Request):
     return answer
 
 
+@router.get("/workbook-clip/{name}")
+def workbook_clip(name: str, request: Request):
+    if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+        raise HTTPException(403)
+    path = workbook_index.clip(root, name)
+    if not path:
+        raise HTTPException(404)
+    return FileResponse(path, media_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "Cross-Origin-Resource-Policy": "same-origin"
+    })
+
+
 @router.post("/workbook-match")
 def match_workbook(item: workbook_match.Capture, request: Request):
     local(request)
+    guide = workbook_index.load(root)
+    # Rank the entire edition before filtering. A restricted scope must
+    # never force a different page to win.
+    if guide:
+        match = guide.match(item.text)
+        if match:
+            for lesson in catalog():
+                key = f"{lesson['unit']}:{lesson['number']}"
+                if item.lessons is not None and key not in item.lessons:
+                    continue
+                if any(p["pdf"] == match["pdf"] for p in workbook_pages(lesson)):
+                    return dict(id=f"v1:workbook:{match['pdf']}", kind="book",
+                                source="workbook", lesson=key, **match)
+        return None
     pages, mapped = [], []
     for lesson in catalog():
         key = f"{lesson['unit']}:{lesson['number']}"

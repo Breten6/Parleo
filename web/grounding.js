@@ -154,7 +154,10 @@ function workbookReply(query,page,language){
   }
   const title=zh?'第 '+number+' 题':(fr?'Exercice ':'Exercise ')+number;
   sections.push([title,fr?'':zh?row.zh:row.en,row.question].filter(Boolean).join('\n'));
-  solutions.push([title,row.answer,fr?'':zh?row.hintZh:row.hintEn].filter(Boolean).join('\n'));
+  const mode=row.clip?.mode;
+  const kind=mode==='example'?(zh?'参考示例':fr?'Exemple':'Sample answer'):
+   mode==='open'?(zh?'开放题':fr?'Réponse libre':'Open response'):'';
+  solutions.push([title+(kind?' · '+kind:''),row.answer,fr?'':zh?row.hintZh:row.hintEn].filter(Boolean).join('\n'));
  }
  if(!page)return {text:zh?'没有找到该练习册页面，请核对印刷页码或 PDF 页码。':'Workbook page not found. Check the print or PDF page number.',sources:[]};
  if(missing.length||!sections.length){
@@ -187,7 +190,10 @@ function workbookChanges(row){
 }
 function workbookGuide(row,title,language){
  const zh=language==='zh-CN',choose=(a,b)=>zh?a:b,note=row.study;
- const lines=['**'+title+' · '+(zh?row.zh:row.en)+'**'];
+ const mode=row.clip?.mode;
+ const kind=mode==='example'?choose(' · 参考示例',' · Sample answer'):
+  mode==='open'?choose(' · 开放题',' · Open response'):'';
+ const lines=['**'+title+' · '+(zh?row.zh:row.en)+kind+'**'];
  const answers=row.answer.split('\n');
  if(note?.labels?.length===answers.length){
   lines.push(choose('根据原文 | 中文','From the passage | Meaning'));
@@ -235,13 +241,15 @@ function teachWorkbook(query,page,language,prompt,pinned,only){
  const zh=language==='zh-CN',fr=language==='fr';
  const label=(cn,en,fn)=>zh?cn:fr?fn:en;
  reply.task={tool:'workbook',page:page.printed,pdf:page.pdf,numbers,depth,index};
+ const clips=numbers.map(n=>page.exercises[n]?.clip).filter(Boolean);
+ if(clips.length)reply.clips=clips;
  if(!only&&!depth&&!index&&!fr&&!/只要答案|只给答案|just the answer|answers only/i.test(query))
   addWorkbookGuide(reply,page,numbers,language);
  if(numbers.length!==1)return reply;
  const row=page.exercises[numbers[0]];
  if(!row)return reply;
  const hint=only?'':zh?row.hintZh:fr?'':row.hintEn;
- if(hint&&!/简单|simpler/i.test(prompt))reply.text+='\n\n'+hint;
+ if(hint&&(!row.clip||depth||index)&&!/简单|simpler/i.test(prompt))reply.text+='\n\n'+hint;
  if(index){
   const line=s=>s.split('\n').find(x=>x.startsWith(index+'. '));
   const question=line(row.question),answer=line(row.answer);

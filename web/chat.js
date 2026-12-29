@@ -201,15 +201,23 @@ async function matchCapture(m,context,language,signal,thread){
  const q=m.prompt;
  // Preserve explicit translation, discussion, and correction requests.
  if(m.quote||m.images.length!==1||thread?.selection?.length===0||freeTopic(q)||
-    q&&!/^(?:请|帮我|完成|解答|讲解|解题|做|第|题|练习册|练习|这|张|图|片|页|截图|作业|答案|给我|并|和|、|[一二三四五六七八九十\d，。,.\s]|p|solve|please|explain|these|this|exercises?|and|worksheet|homework)+$/i.test(q))return null;
+    q.replace(/(?:请|帮我|完成|解答|讲解|解题|做|第|题|解释|一下|参照|自行|核对|给出|所有|整|的|练习册|只看题|只给题|不要答案|不看答案|先不要答案|答案册|参考|本|只|道|至|到|练习|这|张|图|片|页|截图|作业|答案|给我|并|和|、|[一二三四五六七八九十\d，。,.\s]|solve|please|explain|these|this|exercises?|and|worksheet|homework|complete|page|p|workbook|without|answers?|the|questions?|no|hide|corrigé|exercices?|[–—-])/gi,''))return null;
  const lessons=thread?.selection?selectedLessons(thread).map(x=>x.unit+':'+x.number):null;
  const page=await api('/tutor/workbook-match',{text:context,lessons},signal);
- if(!page||locator(q)&&locator(q).page!==page[locator(q).pdf?'pdf':'printed'])return null;
+ if(!page)return null;
+ const target=locator(q);
+ const mismatch=()=>{
+  const info=language==='zh-CN'?'图片匹配到练习册第 '+page.printed+' 页，但无法核对你指定的页码或题号。请补发完整题目。':
+   'The image matches workbook p. '+page.printed+', but the requested page or exercise is not visible. Include the full question.';
+  const {exercises,...source}=page;
+  return {text:info,sources:[{...source,text:''}]};
+ };
+ if(target&&target.page!==page[target.pdf?'pdf':'printed'])return mismatch();
  if(page.unreviewed)return page;
  const requested=exerciseNumbers(q);
- if(requested.some(n=>!page.exercises[n]))return null;
+ if(requested.some(n=>!page.exercises[n]))return mismatch();
  const query='Workbook P'+page.printed+' '+q+' answers';
- const result=teachWorkbook(query,page,language,q,null,false);
+ const result=teachWorkbook(query,page,language,q,null,m.only);
  result.scope=scopeOf(catalog.find(x=>x.unit+':'+x.number===page.lesson));
  result.capture=true;
  return result;
@@ -218,7 +226,7 @@ async function solve(m,signal,last){
  const {prompt:q,scope,type}=m;
  const language=m.replyLanguage||replyLanguage(m.imported?'':q,locale);
  const t=(zh,en,fr)=>language==='zh-CN'?zh:language==='fr'?fr||en:en;
- if(m.only&&(m.quote||m.imported||!['course','bankImport'].includes(type))){
+ if(m.only&&!(type==='homework'&&m.images?.length)&&(m.quote||m.imported||!['course','bankImport'].includes(type))){
   return {text:t('仅限教材。请指定教材页码或课次，或取消此限制再使用其他工具。','Book only. Specify a page or lesson, or turn off this limit to use other tools.'),sources:[]};
  }
  const batch=listAnswer(m.readSource,m.word,m.expected);
@@ -244,11 +252,12 @@ async function solve(m,signal,last){
  const turns=recentTurns(history,db.results,m.parent);
  if(m.images?.length){
   const context=m.images.map(x=>x.text).join('\n\n');
-  if(!m.quote&&/\bhabiter\b/i.test(context)&&/\bhabiter\b/i.test(q)&&/变位|conjugat/i.test(q)&&
+  if(!m.only&&!m.quote&&/\bhabiter\b/i.test(context)&&/\bhabiter\b/i.test(q)&&/变位|conjugat/i.test(q)&&
       !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q))
    return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true};
   const matched=await matchCapture(m,context,language,signal,thread);
   if(matched&&!matched.unreviewed)return matched;
+  if(m.only)return {text:t('未能核对这张图，请提供完整题目或练习册页码。','Cannot verify this image. Include the full exercise or workbook page number.'),sources:[]};
   const analysis=await api('/tutor/reply',{kind:'screenshot',automatic:!q&&!m.quote&&m.images.length===1,language,level:style.level,
    prompt:q||t('请完成图中的练习，按题号给出答案并用中文简要解释原因。如果没有练习，翻译并讲解重点。','Solve the exercises with short explanations, or translate and explain the main points.'),
    context:(m.quote?'Quote: '+m.quote.slice(0,1500)+'\n\n':'')+context},signal);
@@ -430,7 +439,7 @@ function submit(retry,chosen,version){
   ['course','chat','homework'].includes(type)&&!formQuestion(q)&&!/(?:词汇表|词表|语法.*总结|总结.*语法|grammar.*summary)/i.test(q)?
   bookPlan(q,history,prev?.id,quote,$('only').checked):null;
  if(!retry&&$('only').checked&&reference&&!quote)type='course';
- if(!retry&&$('only').checked&&
+ if(!retry&&$('only').checked&&!images?.length&&
     (quote||imported||!['course','bankImport'].includes(type))){
   warn(t('仅限教材。请指定教材页码或课次，或取消此限制。','Book only. Specify a textbook page or lesson, or turn off this limit.'));return;
  }
@@ -452,7 +461,7 @@ function submit(retry,chosen,version){
  }
  if(mistakes&&!mistakes.length){warn(t('暂无错词，请先完成一次练习。','No mistakes recorded. Complete a practice session first.'));return}
  const singleImage=images?.length===1&&images[0].text;
- const imageReading=singleImage&&!quote&&(!q||/^(?:请|帮我|我要|给我|这句|的|音标|意思|和|发音|翻译|朗读|[，。 、]|translate|read|ipa|pronunciation|meaning|audio|and)+$/i.test(q))&&
+ const imageReading=singleImage&&!$('only').checked&&!quote&&(!q||/^(?:请|帮我|我要|给我|这句|的|音标|意思|和|发音|翻译|朗读|[，。 、]|translate|read|ipa|pronunciation|meaning|audio|and)+$/i.test(q))&&
   (q||!/[\d?_…]|\.{2,}|\n.*\n/.test(singleImage)&&/^(trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(singleImage))&&
   phraseRequest(singleImage,null,{},null,'',true);
  const reading=!retry&&!reference?.required&&!c?.role&&!plan&&!studyTool&&!glossary&&!followup&&!locator(q)&&!workbookQuery&&
@@ -820,6 +829,32 @@ function wordPlayback(box,r){
 const legacyIpa=new Map();
 let ipaQueue=Promise.resolve();
 modal.addEventListener('close',glossaryPlayer.stop);
+function workbookClips(container,clips,answers){
+ if(!Array.isArray(clips))return;
+ for(const clip of clips){
+  if(!/^[1-9]\d?-[1-9]\d?$/.test(clip?.id)||![1,2].includes(clip.pieces))continue;
+  const n=clip.id.split('-')[1];
+  const label=t('第 '+n+' 题 · '+(answers?'答案册原图':'练习册原题'),
+   'Exercise '+n+' · '+(answers?'Original key':'Original exercise'));
+  const images=el('div','','workbookImages');
+  images.hidden=true;
+  const toggle=button(label,()=>{
+   images.hidden=!images.hidden;
+   toggle.setAttribute('aria-expanded',String(!images.hidden));
+   if(images.hidden||images.childElementCount)return;
+   for(let i=0;i<(answers?clip.pieces:1);i++){
+    const img=document.createElement('img');
+    img.alt=label+' ('+(i+1)+')';
+    img.src='/tutor/workbook-clip/'+clip.id+'-'+(answers?'a'+i:'q')+'.jpg';
+    img.onerror=()=>img.replaceWith(el('small',t('请打开下方 PDF 查看原页。','Open the source PDF below.')));
+    images.append(img);
+   }
+  });
+  toggle.classList.add('workbookClip');
+  toggle.setAttribute('aria-expanded','false');
+  container.append(toggle,images);
+ }
+}
 function renderResult(r,inside){
  // Hide legacy OCR dumps without changing the saved conversation.
  if(r.sources?.some(s=>s.source==='workbook')&&/\n\nOCR\n/.test(r.text||'')){
@@ -842,8 +877,12 @@ function renderResult(r,inside){
  else if(r.solutions&&r.reveal&&r.keyPages?.length&&!r.task?.index&&!r.task?.depth){
   const questions=el('details');
   questions.append(el('summary',t('查看题目与原文','Questions and source text')),formatted(content(r)));
+  workbookClips(questions,r.clips,false);
   box.append(questions);
- }else if(!r.drill?.length)box.append(formatted(content(r)));
+ }else if(!r.drill?.length){
+  box.append(formatted(content(r)));
+  workbookClips(box,r.clips,false);
+ }
  if(r.excerpts?.length){
   const extra=el('details');extra.className='lessonExamples';
   extra.append(el('summary',t('对照教材原句','Compare textbook wording')));
@@ -881,6 +920,10 @@ function renderResult(r,inside){
   const answers=el('details');answers.className='workbookKey'+(r.guide?' workbookGuide':'');answers.open=!!r.reveal;
   const page=r.keyPages?.map(pair=>pair[1]).join(' / ')||r.sources[0].answerPrinted;
   answers.append(el('summary',t('参考答案与讲解','Answers and explanations')+(page?' · '+t('答案册第 '+page+' 页','Answer key p. '+page):'')),formatted(r.solutions));
+  if(r.clips?.length){
+   answers.append(el('small',t('以上为整理版，展开原图可逐项核对。','Study version · expand the original key to compare.')));
+   workbookClips(answers,r.clips,true);
+  }
   for(const [pdf,printed] of r.keyPages||[]){
    if(!Number.isSafeInteger(pdf)||pdf<1)continue;
    const a=el('a',t('查看答案册第 '+printed+' 页','Open answer key p. '+printed),'grammarReference');

@@ -1,5 +1,14 @@
 # Parléo development status
 
+## Full A1 workbook · release candidate
+
+- Mapped all 274 numbered exercises on 91 printed exercise pages to 290 original answer regions. Sixteen exercises need two regions. The private edition includes 274 original question crops, compact answers, Chinese study notes and vocabulary. Retained the original six detailed annotations. Corrected a lesson 21/22 collision in question 2 and tested both lessons separately.
+- A single image can be sent without a caption. Explicit exercise numbers restrict the answer. A conflicting page or invisible question asks for clarification. Book-only mode also works with images. Unrecognized images in ordinary mode are marked unchecked. Original pages and images require the existing authenticated session.
+- Local verification used independent Vision runs on rendered pages and on individual question crops. All 91 pages and 274 crops returned the expected exercise sets. All 564 image responses and 11 key references passed tests/local_workbook_eval.py. This measures retrieval on these scans, not the accuracy of every transcription, variant answer or phone photo.
+- Disposable Chrome sessions passed workbook-screenshot, workbook-review and full-workbook with mobile and desktop widths from 320 to 1440 pixels. Full P9 now includes exercise 3, while the explicit 1–2 request excludes it. Tested key continuations, missing questions, hidden solutions, reload and unchanged progress. Local observed time from upload through recognition on eight JPEG cases was 1.89–2.90 seconds, excluding internet latency.
+- Ran unittest discovery in tests with local audio fixtures (140 passed), all 13 non-browser JavaScript suites, node --check on the client scripts and git diff --check. All 16 browser regression suites passed on the final run. The scope reload test timed out once on the initial run and passed both separately and on the full rerun.
+- Reproduction and private fixture requirements are in docs/architecture.md. Keep the original PDFs and guide together. Neither the course bundle nor learner data belongs in Git. Remaining work includes additional translations, skewed phone-photo tests and more detailed subitem tutoring.
+
 ## Production · v0.1.92 · Verified lesson lookup and workbook screenshots
 
 - Fast-forwarded main from 9fb47d3 through 4a86bac (lesson evidence) to ee06648 (screenshot guides). Copied the private index and annotations to the original serving directory. Reused Mobile.command and Online.command without changing the public hostname, invitation policy or gateway configuration. No remote Git upload.
