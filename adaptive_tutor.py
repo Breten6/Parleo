@@ -8,6 +8,15 @@ import teacher_policy
 
 BEHAVIOR = True
 RETRIEVAL = False
+NO_HINT = re.compile(
+    r"(?:别|不想要|不需要|不要|不用|无需)(?:再|任何|给我|给|只|一点)*提示|"
+    r"\b(?:(?:no|without|skip|stop|avoid)(?: any| the| more)? hints?|"
+    r"do(?: not|n['’]t) (?:give|show|offer)(?: me)? (?:any |a )?hints?|"
+    r"(?:pas d['’]|sans (?:un )?)indices?)\b",re.I)
+NAMED_TOPIC = re.compile(
+    r"[«“「\x22].+[»”」\x22]|\b(?:confused about|explain|understand|simplify|comprends? pas) "
+    r"(?!(?:it|this|that|you|yet|still|now|ça|encore)\b)[\wÀ-ÿ]+|"
+    r"没(?:听|看)?懂.{0,8}[a-zà-ÿ]{2,}",re.I)
 GUIDE = re.compile(r"别.{0,5}答案|不(?:要|用).{0,5}答案|提示|引导我|hint|guide me|don't tell|indice",re.I)
 DIRECT = re.compile(r"直接.{0,6}(?:答案|告诉|解释|回答)|只[给要].{0,3}答案|给我答案|翻译|查词|什么意|变位表|语法|"
                     r"\b(?:translate|define|grammar|meaning|what does|what is|how do|why|explain|(?:the |just |direct )answer|traduis|explique|réponse)\b|为什么",re.I)
@@ -28,6 +37,8 @@ def state(item):
     q = item.prompt.strip(" .?!。？！")
     if not applies(item):
         return "other"
+    if NO_HINT.search(q):
+        return "direct"
     if GUIDE.search(q):
         return "guided"
     if CHECK.search(q):
@@ -43,6 +54,8 @@ def state(item):
 
 def prepare(item):
     if BEHAVIOR and applies(item):
+        if NO_HINT.search(item.prompt):
+            return item.model_copy(update=dict(style="normal")) if item.style=="guided" else item
         if GUIDE.search(item.prompt):
             return item.model_copy(update=dict(style="guided"))
         if item.style == "guided" and DIRECT.search(item.prompt):
@@ -177,6 +190,8 @@ def response(item, decision):
             expected=review.clean(prior.answer).casefold().strip(".")
             if expected!=review.clean(sources[0]).casefold().strip("."):
                 return dict(text=prior.answer,pedagogy="rechecked")
+    if mode=="confused" and (chat_quality.standalone(item.prompt) or NAMED_TOPIC.search(item.prompt)):
+        return
     if mode in ("confused","understood") and (prior:=anchored(item)):
         for depth in range(3):
             clue=scaffold(prior,idx,mode=="understood",depth)

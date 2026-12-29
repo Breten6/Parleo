@@ -101,3 +101,17 @@ class Adaptation(unittest.TestCase):
                         got=self.ask(replay,[dict(question=q,answer=prior)])
                         self.assertEqual(got.get('text'),expected)
                         self.assertEqual(got.get('pedagogy'),'rechecked')
+
+    def test_negative_guidance_and_new_subjects(self):
+        import teacher_policy
+        for q in ("No hints, just the answer.", "不要提示，直接给答案。", "Sans indice, donne la réponse.",
+                  "Don’t give me a hint. Explain."):
+            item=Turn(prompt=q,kind="chat",style="guided")
+            self.assertEqual(adapt.prepare(item).style,"normal")
+            self.assertEqual(adapt.state(item),"direct")
+        for q in ("Don't tell me the answer, just a hint.", "不要告诉我答案，给我提示"):
+            self.assertEqual(adapt.prepare(Turn(prompt=q,kind="chat")).style,"guided")
+        for q in ("New topic: I'm confused about travel.", "我不懂 « sa » 的用法", "I still don't understand venir.",
+                  "Je ne comprends pas vouloir."):
+            item=Turn(prompt=q,kind="chat",turns=[dict(question="Correct: Ils danse.",answer="Ils dansent.")])
+            self.assertIsNone(adapt.response(item,teacher_policy.plan(item)))
