@@ -35,6 +35,7 @@ def lexeme(term):
         data.update(gender=info[0],article=info[1])
     if term.islower() and (table:=fr.forms(word)):
         data["forms"]=table
+        data["phrases"]=[fr.phrase(s,v) for s,v in zip(("je","tu","il","nous","vous","ils"),table)]
     if tags:=fr.describe(word):
         data["tags"]=tags
     return data

@@ -122,7 +122,7 @@ function bankRequest(q){
   /单词表|所选|选中|本课|这些课|教材词表|全部词表|单元|\bu\s*\d|selected|lessons?|unit/i.test(q)&&
   !/左栏|右栏|左边|右边|只要|仅限|部分|除了|排除|第.{1,3}个词|\b(?:except|only|exclude)\b/i.test(q);
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{requestedLessons,bankRequest});
+if(typeof module!=='undefined')Object.assign(module.exports,{requestedLessons,bankRequest,ordinal});
 
 function exerciseNumbers(text){
  const n='[0-9零一二三四五六七八九十]+';
