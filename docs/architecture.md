@@ -1,5 +1,15 @@
 # Architecture
 
+## Teacher entry and context
+
+Chat owns the active conversation. The optional welcome is a view of existing evidence. The home module computes at most two actions after rendering, skips populated conversations and keeps a profile-scoped daily list of seen actions on this browser. It makes no generation or speech request. Progress keeps the historical #today route.
+
+A selection produces a short excerpt and resource identity. The side panel sends the visible excerpt and source label, scopes textbook evidence by lesson and PDF page, and keeps its own message chain. Removing the context starts a clean chain. The shared preferences, deterministic teacher functions, history store and practice engine are reused. Unsaved side drafts are held in memory for up to 24 contexts in the tab. Opening a panel does not navigate the current section.
+
+A thread carries up to 16 recent scope edit IDs. If a previous write finished remotely before a reload, an incoming edit can advance that thread only if the stored edit is an ancestor and non-scope fields match. A sibling edit does not replace it. This is a bounded retry rule, not a general conflict resolver.
+
+The A1 self-test saves responses to a versioned tutorial. Only submission produces scored attempts. Skips remain separate from mistakes. The browser gates contextual help and restores pending sessions after reload. Answer keys exist in the local application. This design cannot provide secure exam proctoring.
+
 ## Runtime boundaries
 
 The current study UI uses plain HTML, CSS and JavaScript served by study.py on loopback. The launcher builds SlideOCR.swift for local macOS Vision recognition. FastAPI and Pydantic validate requests. Browser storage holds the word bank, lesson links, language, voice choice, the latest accepted article and an unfinished long draft. The optional textbook directory stays outside Git. The authenticated study entry point is study.app. The unwrapped study.core is for isolated tests. Keep both on loopback and never expose the test server.

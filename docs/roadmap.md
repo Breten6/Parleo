@@ -1,5 +1,7 @@
 # Milestones
 
+The current release sequence follows [the product direction](../PRODUCT_VISION.md). Prioritize independent French evaluations, precise cross-section context, editable learner memory and retention checks. Next, validate original listening and reading assessment items, including time and date distractors, before developing extended TCF-style simulations.
+
 The original fourteen-day plan is a sequence of goals. See [status](../STATUS.md) for actual delivery.
 
 | Stage | Goal | Acceptance check |

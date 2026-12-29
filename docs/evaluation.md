@@ -1,5 +1,11 @@
 # Evaluation and reproduction
 
+## Teacher checks
+
+Run `PYTHONPATH=. .venv/bin/python tests/run_teacher.py` with Node, Playwright, Chrome and an authorized local course. Set `PARLEO_EVAL_COURSE` to the course directory if needed. The runner binds to loopback on disposable ports and uses temporary accounts and databases. Screens are written under ignored `private/teacher-qa/`. Word lookups and grammar checks use local fixtures. The article, speech recognition and free-form side reply in these scenarios are simulated. They test routing and persistence, not speech or model quality.
+
+The five suites cover the homepage at seven widths, topic changes, restart and saved articles, detachable context with dictation, and the submission boundary. Run `node tests/teacher-core.test.cjs` separately for deterministic routing and exposure. Keep the Python synchronization conflict tests in the release gate.
+
 ## Local checks
 
 Run the Python suite, JavaScript unit tests and offline demos listed in README.md. Check syntax with node --check on each web script and CommonJS test. Use a clean browser context to avoid changing learner state.

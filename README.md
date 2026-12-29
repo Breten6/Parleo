@@ -1,10 +1,10 @@
 # Parléo
 
-Parléo is a local French reading and listening app for macOS. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
+Parléo is a local French teacher for macOS with a browser interface. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
 ## AI Tutor
 
-Open [Today](https://parleo-practice.parleo.workers.dev/#today) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
+Open [Chat](https://parleo-practice.parleo.workers.dev/#chat) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
 
 ### Teaching and pronunciation
 
@@ -26,7 +26,7 @@ Use an isolated checkout and a private browser window. The optional course argum
 PYTHONPATH=. .venv/bin/python tests/tutor_preview.py --course-root ./private
 ~~~
 
-Choose a temporary password in the terminal. Sign in as `preview` at [Today](http://127.0.0.1:18769/#today). Use Thomas for speech. The server uses a different cookie, disables Google credentials and removes the temporary database at shutdown. Close the private window to discard browser storage. Never point the preview at a production learner database.
+Choose a temporary password in the terminal. Sign in as `preview` at [Chat](http://127.0.0.1:18769/). Use Thomas for speech. The server uses a different cookie, disables Google credentials and removes the temporary database at shutdown. Close the private window to discard browser storage. Never point the preview at a production learner database.
 
 Open **Learning memory** to adjust explanations or inspect evidence. **Grammar** includes searchable examples, IPA and masked verb forms. Ask Chat “Quiz me on the conjugation of aller”, select Start practice, answer once, pause, then ask “Resume my quiz” in that conversation. Open Lessons to select new words before listening. Use Reader's **Study passage** menu for focused work. See [AI Tutor report](AI_TUTOR_UPGRADE_REPORT.md) for the actual evaluation, limitations and rollout checks.
 
@@ -50,7 +50,9 @@ The report shows the routing decision, scope, language, elapsed time, status, ca
 
 ## Study studio
 
-Open the app without a fragment to start on Today. It shows the current lesson, due cards, recent mistakes, a Reader draft and first attempts from the last seven days. Press Alt with 1 through 6 to change sections. Use Settings for account controls, invitations, sync, usage and system, light or dark appearance.
+Open the app without a fragment to enter Chat. Existing conversations resume without an extra greeting. On a blank chat, dismiss a suggestion with × or start typing. Open **Study tools** in the sidebar for grammar, speaking, pronunciation, practice, exams and settings. The microphone requires on-device French recognition and inserts editable text. Use keyboard dictation if unavailable.
+
+From another section, press **Ask teacher** or Ctrl+Shift+K. Select text first for a narrower question. Remove the context with × to start without quoted material. Use **Progress** (the existing #today link) for the study plan. It shows the current lesson, due cards, recent mistakes, a Reader draft and first attempts from the last seven days. Press Alt with 1 through 6 to change sections. Use Settings for account controls, invitations, sync, usage and system, light or dark appearance.
 
 Start a review in Words or Lessons. Choose a flashcard, spelling, dictation or gap exercise. First attempts determine the session score. Incorrect answers return for another attempt. Successful practice schedules the next review at intervals of 1, 3, 7, 14, 30 and 60 days. Vocabulary status remains a separate learner decision. Ask Chat to “Quiz me on the conjugation of aller” to practise all six forms.
 

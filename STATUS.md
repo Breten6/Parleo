@@ -1,5 +1,31 @@
 # Parléo development status
 
+## Local teacher branch · v0.1.102
+
+Branch `upgrade/teacher-home` started at 09ed545 in a separate worktree. This version is not deployed. The production checkout, learner database, tunnel, course originals and recordings were not replaced. No new providers or schema migrations.
+
+### Delivered and verified
+
+- b4bd1d1 added bounded follow-ups, dated retrieval, lookup and intake evidence, corrective feedback and explicitly confirmed error practice. a661c8d kept the active verb for question forms and verified the separate save receipt and intake.
+- 7ddde35 made Chat the initial route. Progress keeps the old URL. New chats show at most two dismissible suggestions from active course and practice data. Existing chats retain their messages. Sidebar tools and local-only French dictation share the composer.
+- 1dbbf30 addressed a reproducible all-lessons selection returning after clearing and reloading. Scope edit ancestry preserves causal updates while rejecting conflicting siblings.
+- 1e130f7 and 5876cf5 added removable contextual excerpts and scoped practice from Reader, vocabulary, lessons, grammar and mistakes. b57771e added the current shadowing sentence. Speaking audio never enters that attachment.
+- 75cd190 added a ten-item A1 grammar self-test with resumable responses, post-submission explanations and recorded attempts. 4a90746 connected encountered vocabulary, persistent English gloss preferences, recent vocabulary for generation and shared article identity in Reading and Listening.
+
+### Validation record
+
+- Baseline of 140 Python tests, 13 JavaScript unit suites and eight selected Chrome suites. Local Qwen3.5 9B with thinking off and a 12,288-token context was compared with the existing application on three topic switches. Raw generation continued discussing a previous verb on the country-gender question. The old pipeline recovered the gender but gave a circular reason. Raw observations ranged from 10.75 to 17.30 s and the old pipeline from 3.49 to 8.97 s. These are individual probes, not benchmarks or an accuracy estimate. No alternative model was evaluated.
+- `python -m unittest discover -s tests -p 'test_*.py'` passed 141 tests. Node passed 14 unit scripts in tests matching *.test.cjs or *.test.mjs excluding the browser-based language test. `git diff 09ed545 --check` and Node syntax checks passed.
+- The isolated local browser runner exercised 48 distinct suites across the iteration, including language.test. All 48 passed after fixes. A stale runner entry for an absent material.browser.cjs file was excluded from this count. The layout matrix passed 168 combinations. The new homepage verified 320, 375, 390, 430, 768, 1280 and 1440 CSS pixels. Coverage includes English and Chinese, reload, account separation, OCR, interruption, offline edits, sync conflicts and scope selection. The continuity test now visits Progress explicitly after verifying the new user's blank Chat.
+- The final five teacher flows passed again using `PYTHONPATH=. .venv/bin/python tests/run_teacher.py`. They cover mocked voice recognition, simulations of article generation and side replies, actual DOM interactions and disposable persistence. The bounded turn sequence completes without a tutor model call. A separate Chrome login on the isolated preview confirmed v0.1.102 and the composer in English and Chinese. Screenshots are ignored local files under private/teacher-qa.
+- Follow the isolated preview procedure in README. Try a verb and then a different verb, select one Reader sentence, ask for dictation in Side Chat, then take the A1 exam, reload and review a missed item after submission.
+
+### Limits and next checks
+
+- This is the Chat-first milestone of the [product direction](PRODUCT_VISION.md). The new deterministic grammar coverage is finite. Open-ended reliability, general semantic error detection, device microphones, real mobile background audio, paid voices and live service deployment were not certified.
+- The local recognition button requires an installed on-device French recognizer. Recommendations are suppressed per browser and profile. Side drafts stay in the current tab. A saved article has one stable record across sections. Audio still requires an explicit playback action. Lesson context can use the linked starting PDF page, not the scroll position of an external PDF viewer.
+- The browser restricts hints during an A1 self-test. No official score, secure proctoring, automatic TCF mock exams, validated listening item bank or full writing and speaking assessment. Next prioritize unseen French teaching scenarios, calibrated audio items for dates and times, profile-aware follow-ups and real-device checks.
+
 ## Production · v0.1.93 · Full A1 workbook
 
 - Fast-forwarded main from f3370eb to d54f22c. Copied and compared the private guide locally. No course data was added to Git. The Mac responded on v0.1.92 before release while public health timed out. After restarting the existing launchers the Mac and public endpoint returned v0.1.93. The public health request returned 200 in 0.78 s and tests/online.browser.cjs passed, including anonymous denial for an exercise clip. The site still requires the Mac and tunnel to remain online.
