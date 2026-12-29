@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Teacher memory and continuity · v0.1.117
+
+- Added a reasoned Chat plan and a cross-session weakness view. Scheduling combines retained structured Chat terms, saved vocabulary, the active lesson, legacy cards and submitted practice. A repeated error day counts once. Mastery remains explicit. No schema changes or new external calls.
+- The discussion boundary now follows topic resets, fresh screenshots, quoted text and tool history. A test caught over-filtering of a quote sent from Side Chat. The corrected path retains the immediately matching source and passed the original regression. A verified form can carry its subject, tense, lemma and safe complement through another edit.
+- See [paired evaluation](evaluation/memory/RESULTS.md). Run `python evaluation/memory/report.py` for the 36 responses and 12 memory checks. With the project environment, `python -m unittest discover -s tests -p 'test_*.py' -v` passed 151 tests. The 15 Node unit scripts passed. Syntax checks on web scripts and CJS tests and diff checks passed. `python evaluation/skills.py . private/new-skills.jsonl` matched the previous 438/450 case by case.
+- `PYTHONPATH=. python tests/run_teacher.py` passed seven Chrome flows including home layout at seven widths and the new plan at 320, 390 and 1280 px. The disposable browser harness also passed coaching, practice, studytools, chat, side, phrase, context, language.test, continuity, focus, references and chat-images across the iteration. Repeated side, context, continuity, practice, chat and phrase on the final candidate. No paid speech or production learner writes in QA.
+- Next test long natural conversations with ambiguous pronouns, per-skill retention and mixed time zones. This run did not measure learning gains, real device sync under concurrent edits or arbitrary grammar explanations.
+
 ## Production · v0.1.111 · Teacher evaluation and Chat routing
 
 - Fast-forwarded local main from 1a9ba74 to 18c6899 after the measured gates and regressions passed. Restarted the existing Mobile.command and Online.command launchers. Public health returned v0.1.111. The anonymous Chrome smoke test passed for mobile login, access isolation and POST forwarding. Signed-in workflows ran only on isolated temporary accounts. No production learner activity was generated.

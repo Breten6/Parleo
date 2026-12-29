@@ -2,6 +2,14 @@
 
 Parléo is a local French teacher for macOS with a browser interface. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
+## Personal study plan
+
+Open a new Chat or ask “What should I review today?” to see up to six items with reasons. The plan balances recurring mistakes, recent errors, delayed recall, flagged words, repeated Chat vocabulary, the current lesson and other saved words. Ask “What are my weaknesses?” for unresolved independent misses across sessions. Select **Review current plan** to refresh a saved recommendation, then **Start practice**. Use **Pause** and reopen the same activity to resume. Progress offers longer sessions.
+
+The scheduler uses account records and local calendar days. Independent correct responses on separate days advance the interval through 1, 3, 7, 14, 30 and 60 days. An independent miss returns the item to review. A retry or hint alone cannot clear a miss. Looking up a word does not change its mastery. The scheduler skips unfinished sessions and mastered words. Open **Learning memory** to exclude repeated Chat terms from future plans. Only retained structured word and exposure records from the past 30 days qualify, with at least two messages per term. Removing a record changes future plans. Existing replies and started sessions are historical snapshots.
+
+Use “New topic” to break the current thread context. For a single verified French verb, try “Conjugate prendre with tu in the future”, then “And nous?” and “Now in the imperfect.” The resolver handles present, imperfect and simple future edits. Other requests can still use the local model. See the [paired evaluation](evaluation/memory/RESULTS.md).
+
 ## AI Tutor
 
 Open [Chat](https://parleo-practice.parleo.workers.dev/#chat) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
