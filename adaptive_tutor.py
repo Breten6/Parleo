@@ -1,0 +1,170 @@
+"""Transient pedagogical choices. Never write scores or treat dialogue as a key."""
+import re
+
+import chat_quality
+import correction_review as review
+import french_tools as fr
+import teacher_policy
+
+BEHAVIOR = True
+RETRIEVAL = False
+GUIDE = re.compile(r"别.{0,5}答案|不(?:要|用).{0,5}答案|提示|引导我|hint|guide me|don't tell|indice",re.I)
+DIRECT = re.compile(r"直接.{0,6}(?:答案|告诉|解释|回答)|只[给要].{0,3}答案|给我答案|翻译|查词|什么意|变位表|语法|"
+                    r"\b(?:translate|define|grammar|meaning|what does|what is|how do|why|explain|(?:the |just |direct )answer|traduis|explique|réponse)\b|为什么",re.I)
+STUCK = re.compile(r"没.{0,3}(?:懂|明白|听清)|不(?:太|是很)?(?:懂|明白|清楚|理解)|糊涂|困惑|简单点|换.{0,4}(?:方式|说法)|"
+                   r"confus|don['’]?t (?:get|understand)|lost|simpl(?:er|ify)|break (?:that|it) down|pas compris|comprends pas",re.I)
+READY = re.compile(r"(?:好[的啊]?[,， ]*)?(?:这次|现在)?(?:我)?(?:听懂了|懂了|明白了|理解了|理解了这个)"
+                   r"(?:[，,。 ]*(?:继续|下一[个题]|往下|我想再往下学))?|"
+                   r"(?:(?:ok|yes)[, ]+)?(?:i (?:got it|understand|get it)|(?:that )?makes sense|got it|j['’]ai compris)(?: now)?",re.I)
+CHECK = re.compile(r"改错|批改|对吗|对不对|检查|纠错|我写|我的答案|有问题吗|正确吗|"
+                   r"\b(?:check|correct|corrige|vérifie|my (?:attempt|answer)|acceptable|grammatical|is .+ right)\b",re.I)
+
+
+def applies(item):
+    return item.kind in ("chat","homework") and not (item.strict or item.practice or item.context)
+
+
+def state(item):
+    q = item.prompt.strip(" .?!。？！")
+    if not applies(item):
+        return "other"
+    if GUIDE.search(q):
+        return "guided"
+    if CHECK.search(q):
+        return "attempt"
+    if item.turns and len(q)<100 and STUCK.search(q):
+        return "confused"
+    if item.turns and READY.fullmatch(q):
+        return "understood"
+    if DIRECT.search(q):
+        return "direct"
+    return "new"
+
+
+def prepare(item):
+    if BEHAVIOR and applies(item):
+        if GUIDE.search(item.prompt):
+            return item.model_copy(update=dict(style="guided"))
+        if item.style == "guided" and DIRECT.search(item.prompt):
+            return item.model_copy(update=dict(style="normal", detailed=True))
+    return item
+
+
+def instruction(item):
+    if not BEHAVIOR or not applies(item):
+        return ""
+    if item.style == "guided":
+        return (" If the learner is stuck, reduce the task to one contrast or a smaller choice."
+                " Give a different cue after an earlier hint. Never treat a hint as independent success.")
+    mode = state(item)
+    return " " + {
+        "attempt": "Assess the attempted French in its intended sense. Explicitly affirm a valid answer and say why. Preserve valid alternatives. For an error give the minimal repair, point to the changed span and explain the trigger in plain language. Distinguish a valid sentence from a mismatch with the intended meaning.",
+        "confused": "Change approach. Show one shorter concrete contrast for the same point. Do not repeat the explanation. Reduce jargon.",
+        "understood": "Move on to one new, slightly harder transfer task on the last point. Do not claim mastery.",
+        "direct": "Answer directly first. Do not quiz the learner or make them solve it first.",
+        "new": "Teach the new point directly with one level-appropriate illustration when helpful.",
+    }.get(mode,"")
+
+
+def token_change(source, answer):
+    left,right = source.split(),answer.split()
+    while left and right and left[0].lower()==right[0].lower():
+        left.pop(0)
+        right.pop(0)
+    while left and right and left[-1]==right[-1]:
+        left.pop()
+        right.pop()
+    return " ".join(left)+" → "+" ".join(right) if left and right else ""
+
+
+def anchored(item):
+    """Re-prove the latest exercise. Stop at another topic or an unverified reply."""
+    for turn in reversed(item.turns[-3:]):
+        q=turn.question.strip(" .?!。？！")
+        if STUCK.search(q) or review.FOLLOW.fullmatch(q):
+            continue
+        proof=review.direct(turn.question)
+        if proof and review.clean(turn.answer).casefold().startswith(review.clean(proof.answer).casefold()):
+            return proof
+        break
+
+
+def scaffold(proof, idx, advance, depth=0):
+    """Inflect a contrast from a proof, never from a generated explanation."""
+    line=review.clean(proof.answer).rstrip(".")
+    head=review.HEAD.match(line)
+    if head and proof.kind in ("verb","age","elision"):
+        subject=head[1].lower().strip().replace("j'","je")
+        person=fr.PERSON[subject]
+        roots=review.present_roots(head[2].lower(),person)
+        if len(roots)!=1:
+            return
+        root=next(iter(roots))
+        forms=fr.forms(root)
+        other=[i for i,value in enumerate(forms) if value!=forms[person]]
+        if not other:
+            return
+        chosen=other[depth%len(other)]
+        pronoun=("je","tu","il","nous","vous","ils")[chosen]
+        pair=fr.phrase(pronoun,forms[chosen])
+        if advance:
+            return (f"换一个主语试试。{root} 和 {pronoun} 搭配时怎么说？",
+                    f"Try a different subject. How do you say {root} with {pronoun}?",
+                    f"Change de sujet. Comment conjuguer {root} avec {pronoun} ?")[idx]
+        if proof.kind=="age":
+            return ("把年龄想成“有多少年”。","Think of age as how many years you have.",
+                    "Pense au nombre d’années que tu as.")[idx] + f" avoir → {pair}  /  {fr.phrase(subject,forms[person])} + … ans"
+        return ("只换主语，听听动词怎么变。","Change just the subject. Notice the verb.",
+                "Change seulement le sujet. Observe le verbe.")[idx]+f"\n{root} → {pair}  /  {fr.phrase(subject,forms[person])}"
+    if proof.kind=="number":
+        word=line.split()[-1]
+        nouns={tag[1:].split('/')[0] for tag in fr.morphology(word) if '/:N:' in tag}
+        if len(nouns)==1:
+            noun=next(iter(nouns))
+            if advance:
+                return ("换个数量。","Change the quantity. ","Change la quantité. ")[idx]+f" cinq ___ ({noun}) ?"
+            return ("一个和多个，比较词尾。","Compare one with several. Look at the ending.",
+                    "Compare le singulier et le pluriel. Regarde la fin.")[idx]+f"\n{noun} → {word}"
+    return None
+
+
+def response(item, decision):
+    if not BEHAVIOR or not applies(item) or item.style=="guided" or decision.route.startswith("source."):
+        return
+    idx=teacher_policy.language_index(item)
+    mode=state(item)
+    if mode in ("confused","understood") and (prior:=anchored(item)):
+        for depth in range(3):
+            clue=scaffold(prior,idx,mode=="understood",depth)
+            if clue and all(clue not in h.answer for h in item.turns[-3:]):
+                return dict(text=clue, pedagogy=mode)
+    if mode!="attempt":
+        return
+    sources=review.extract(item.prompt)
+    if len(sources)!=1:
+        return
+    line=sources[0]
+    proof=review.direct(item.prompt)
+    if not proof and not decision.text:
+        # Confirm only simple subject/verb checks with a bounded adjunct.
+        m=review.HEAD.match(line)
+        if m and re.fullmatch(r"(?:bien|mal|souvent|vite|ici|tôt|tard|ensemble|parfois|beaucoup|toujours)?",
+                               line[m.end():].strip().lower()):
+            proof=review.prove(line,confirm=True)
+    if not proof:
+        return
+    if review.clean(proof.answer).strip(".").casefold()==line.casefold():
+        return dict(text=proof.answer+"\n"+("正确。","Correct. ","C’est correct. ")[idx]+proof.reasons[idx],
+                    pedagogy="affirm")
+    if not decision.route.startswith("proof."):
+        return
+    changed=token_change(line,proof.answer.rstrip("."))
+    repeated=any(chat_quality.normalize(t.question)==chat_quality.normalize(item.prompt) for t in item.turns[-2:])
+    reason=proof.reasons[idx]
+    if repeated:
+        for depth in range(4):
+            clue=scaffold(proof,idx,False,depth)
+            if clue and all(clue not in t.answer for t in item.turns[-3:]):
+                reason=clue
+                break
+    return dict(text="\n".join(filter(None,[proof.answer,changed,reason])),pedagogy="repair")
