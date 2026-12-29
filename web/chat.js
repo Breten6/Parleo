@@ -238,13 +238,15 @@ async function solve(m,signal,last){
  if(m.practicePlan){
   const {items,mode,source}=m.practicePlan;
   const n=mode==='verb'?6:items.length;
-  const label={today:t('今天实际练习过的词','Words practised today'),bank:t('词库','Word bank'),errors:t('易错词','Mistakes'),book:t('课内词汇','Lesson vocabulary'),due:t('到期词汇','Due words')}[source]||source;
+  const label={added:t('今天新增的词','Added today'),today:t('今天实际练习过的词','Words practised today'),bank:t('词库','Word bank'),errors:t('易错词','Mistakes'),book:t('课内词汇','Lesson vocabulary'),due:t('到期词汇','Due words')}[source]||source;
   return {text:label+' · '+(n?n+t(' 题，逐题作答。',' questions, one at a time.'):t('暂无符合条件的词。','No matching words.'))};
  }
- const form=!m.images&&!m.imported&&!m.quote&&!m.quoteRef&&['homework','chat'].includes(type)&&formQuestion(q);
- if(form){
-  const verified=formAnswer(form,language,window.practice?.verbs||{});
-  if(verified)return verified;
+ if(!m.only&&!m.imported&&!m.quote&&!m.images&&['homework','chat'].includes(type)){
+  const direct=teacherCore.direct(q,last,language,practice.verbs);
+  if(direct)return direct;
+  const found=teacherCore.recent(q,db.results);
+  if(found!==undefined)return found?{text:found.title,archiveId:found.id}:
+   {text:t('没有找到对应的已保存材料。','No saved material matched.')};
  }
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
@@ -407,6 +409,7 @@ function submit(retry,chosen,version){
  if(!retry&&!imported&&!quote&&!c?.role&&!independent&&/语法|grammar/i.test(q)&&/总结|整理|列出|summary|summari[sz]e|list/i.test(q)&&/课|单元|lesson|unit/i.test(q))type='course';
  if(!retry&&type==='course'&&!followup&&!locator(q)&&!$('only').checked&&
     !/教材|课|页|练习册|lesson|book|unit|page/i.test(q))type='chat';
+ if(!retry&&!imported&&!quote&&!c?.role&&!$('only').checked&&teacherCore.recent(q,db.results)!==undefined)type='chat';
  const glossary=!retry&&!imported&&!c?.role&&!independent&&priorGlossary(q,history,prev?.id);
  if(!retry&&!imported&&!c?.role&&!$('only').checked&&!locator(q)&&!followup&&
     !/教材|练习册|本课|课本|lesson|textbook|workbook/i.test(q)&&
@@ -435,7 +438,7 @@ function submit(retry,chosen,version){
  if(workbookPage&&!retry)type='course';
  if(quote&&!retry)type='chat';
  if(images&&!retry)type='homework';
- const reference=!retry&&!imported&&!c?.role&&!followup&&!glossary&&!workbookQuery&&
+ const reference=!retry&&teacherCore.recent(q,db.results)===undefined&&!imported&&!c?.role&&!followup&&!glossary&&!workbookQuery&&
   ['course','chat','homework'].includes(type)&&!formQuestion(q)&&!/(?:词汇表|词表|语法.*总结|总结.*语法|grammar.*summary)/i.test(q)?
   bookPlan(q,history,prev?.id,quote,$('only').checked):null;
  if(!retry&&$('only').checked&&reference&&!quote)type='course';
@@ -516,6 +519,7 @@ function submit(retry,chosen,version){
  debugTrace.route(m);
  solve(m,ctrl.signal,last).then(answer=>{
   if(job!==ctrl||ctrl.signal.aborted)return;
+  if(answer.correction)answer.evidenceId=m.id+'-confirmed';
   const original=read('learning');
   if(type==='bankImport'){
    if(!original.threads.find(x=>x.id===threadId)?.messages.some(x=>x.run===m.run))throw Error('storage');
@@ -945,6 +949,26 @@ function renderResult(r,inside){
   box.append(el('small',issues.join(' · ')||t('未满足篇幅或词汇要求','Length or vocabulary target missed')));
  }
  const bar=el('div','','actions');
+ if(r.archiveId)bar.append(button(t('打开原文','Open original'),()=>{
+  const record=db.results[r.archiveId];
+  if(record?.lines)openResult(record);else warn(t('原记录已删除。','Original removed.'));
+ }));
+ if(r.exposure)bar.append(button(t('保存表达','Save expressions'),event=>{
+  try{bank.importTerms(r.exposure);event.currentTarget.textContent=t('已保存','Saved');event.currentTarget.disabled=true}
+  catch{warn(msg('storageFail'))}
+ }));
+ if(r.correction)bar.append(button(t('记录错题并练习','Record mistake and practise'),()=>{
+  const {verb,pos,input,answer}=r.correction;
+  const item=tutorEngine.conjugate(verb,practice.verbs[verb])[pos];
+  if(item.answer!==answer||!r.evidenceId)return;
+  const id=r.evidenceId;
+  if(!db.results[id]){
+   const session=tutorEngine.create(id,verb,[item],{origin:'Confirmed correction',lesson:textbook.current()});
+   const graded=tutorEngine.step(session,{kind:'check',input,version:session.version});
+   if(!learning.tutorSave({...graded,phase:'done'}))return;
+  }
+  coach.start(verb,[item],{origin:'Correction'});
+ }));
  for(const s of r.sources||[]){
   if(s.text)bar.append(cite(s));
   if(['student','workbook'].includes(s.source)&&Number.isInteger(s.pdf)&&s.pdf>0){
@@ -1182,7 +1206,7 @@ function paintSide(){
   sideLog.append(el('div',m.prompt,'bubble'));
   if(m.answer.sentenceList)sentencePlayer(sideLog,m.answer);
   else if(m.answer.word)phraseCard(sideLog,m.answer);
-  else if(m.answer.sources?.length)sideLog.append(renderResult(m.answer,false));
+  else if(m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
  }
  sideLog.scrollTop=sideLog.scrollHeight;
@@ -1209,13 +1233,14 @@ async function sendSide(){
  try{
   const reading=phraseRequest(prompt,th,{},parent,th.quote);
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
-  const answer=listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
+  const answer=teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await consult(bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false),prompt,language,ctrl.signal)??
    await api('/tutor/reply',{kind:'chat',detailed:true,language,prompt,context:th.quote,
    turns:recentTurns(th,{},parent)},ctrl.signal));
   if(ctrl.signal.aborted)return;
   const message={id:id(),threadId:th.id,parent,prompt,answer,type:'chat',replyLanguage:language};
+  if(answer.correction)answer.evidenceId=message.id+'-confirmed';
   if(!update(d=>{
    let stored=d.threads.find(x=>x.id===th.id);
    if(!stored){if(parent)return false;stored={...th,messages:[]};d.threads.unshift(stored)}

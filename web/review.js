@@ -271,7 +271,11 @@ else (()=>{
   const {due,errors,cards}=pool();
   const mode=/听写|dictation/i.test(q)?'listen':/填空|cloze/i.test(q)?'cloze':/复习|review/i.test(q)?'cards':'write';
   let items=unique([...due,...bank.snapshot().map(([w])=>w)]),source='bank';
-  if(/写错|错词|mistakes/i.test(q)){items=errors;source='errors'}
+  if(/今天.{0,5}(?:加|录入|导入)|added today/i.test(q)){
+   const active=new Set(bank.snapshot().map(([w])=>w));
+   items=[...new Set(records().filter(r=>r.type==='intake'&&calendar(r.created)===calendar(Date.now())).flatMap(r=>r.terms).filter(w=>active.has(w)))];
+   source='added';
+  }else if(/写错|错词|mistakes/i.test(q)){items=errors;source='errors'}
   else if(lessons?.length){items=unique(lessons.flatMap(x=>x.terms||[]));source='book'}
   else if(/今天学|studied today/i.test(q)){
    items=[...cards].filter(([term,c])=>c.last===calendar(Date.now())&&!term.includes(' · ')).map(([term])=>term);

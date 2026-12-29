@@ -3,6 +3,7 @@
 const pronunciationGuide=(()=>{
  const key=s=>s.normalize().toLowerCase().replaceAll('’',"'").replace(/[,!?….\s]+/gu,' ').trim();
  const cards=new Map([
+  ["mes","me","我的（用于复数名词，如 mes livres）。","my (before a plural noun, as in mes livres)."],
   ["Moi, je m'appelle Marie","mwa ʒə ma.pɛl ma.ʁi","我呢，我叫 Marie。","As for me, my name is Marie."],
   ["Toi, tu t'appelles Hélène","twa ty ta.pɛl e.lɛn","你呢，你叫 Hélène。","As for you, your name is Hélène."],
   ["Nous sommes chinois, et vous ?","nu sɔm ʃi.nwa e vu","我们是中国人，您呢？","We’re Chinese. And you?"],

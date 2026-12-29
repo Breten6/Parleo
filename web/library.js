@@ -48,6 +48,11 @@ const bank=(()=>{
   function persist(next){
     try{save('wordBank',[...next]);}
     catch{localText(note,'storageFail');return false;}
+    const added=[...next.keys()].filter(term=>!entries.has(term));
+    if(added.length&&window.learning){
+      const created=Date.now();
+      learning.tutorSave({type:'intake',id:crypto.randomUUID(),created,terms:added,origin:'Vocabulary'});
+    }
     entries.clear();
     for(const [w,state] of next)entries.set(w,state);
     clearText(note);

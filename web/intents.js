@@ -152,7 +152,7 @@ function teachingTool(prompt){
  if(/^(请|帮我|please )*(继续(上次|上一轮|刚才|未完成的)?(的)?(练习|训练|测试)|resume (my |the )?(last |previous )?(quiz|practice|session))/i.test(q))return 'resume';
  if(/^(请|帮我|please )*(再考我|再练一次|quiz me again|test me again)/i.test(q)&&!/(变位|单词|课|语法)/.test(q))return 'again';
  if(/^(请|帮我|please )*(把刚才错的|整理.{0,6}错题|复习错题|重练错题|review (my )?(last )?mistakes|show (my )?mistakes)/i.test(q))return 'mistakes';
- if(/^(请|帮我|给我)*(今日计划|今天学什么|五分钟快练|制定.{0,4}学习计划|today.s plan|quick practice)/i.test(q))return 'plan';
+ if(/^(请|帮我|给我)*(今日计划|今天(?:我)?(?:应该|该)?学什么|what should i study today|五分钟快练|制定.{0,4}学习计划|today.s plan|quick practice)/i.test(q))return 'plan';
  if(/^(请|帮我|给我|来一次|开始|start |a )*(模拟考试|模拟测验|mock exam)/i.test(q))return 'exam';
  if(/^(请|帮我|开始|来一轮|start )*(语法专项|语法练习|练习语法|grammar practice)/i.test(q))return 'grammar';
  return null;

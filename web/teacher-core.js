@@ -1,0 +1,58 @@
+'use strict';
+// These decisions run before retrieval. A detected topic is valid for one turn only.
+const teacherCore=(()=>{
+ const clean=q=>q.normalize().trim().replace(/[。？！?.!]+$/u,'').trim();
+ const places=new Map([
+  ['健身房','à la salle de sport'],['体育馆','au gymnase'],['电影院','au cinéma'],
+  ['超市','au supermarché'],['学校','à l’école'],['图书馆','à la bibliothèque'],
+  ['厕所','aux toilettes'],['游泳池','à la piscine'],['公园','au parc'],
+  ['咖啡馆','au café'],['医院','à l’hôpital'],['银行','à la banque']
+ ]);
+ const people=['je','tu','il','nous','vous','ils'];
+ function direct(prompt,last,language,verbs){
+  const q=clean(prompt),zh=language==='zh-CN';
+  const follow=last?.verb&&q.match(/^(?:那\s*|what about |and |et )?([a-zà-ÿœ]+)\s*(呢|怎么样)?$/i);
+  const next=follow&&(follow[2]||/^(那|what about |and |et )/i.test(q))&&follow[1].toLowerCase();
+  const verb=formQuestion(q)||(next&&Object.hasOwn(verbs,next)?next:null);
+  if(verb){
+   const answer=formAnswer(verb,language,verbs);
+   if(answer)return Object.hasOwn(verbs,verb)?{...answer,verb}:answer;
+  }
+  const trip=q.match(/^(?:(?:请|帮我)?(?:翻译|用法语说|翻译成法语)[：: ]*)?(我|你|他|她|我们|你们|您|他们|她们)(经常|常常|有时|总是|偶尔|很少|每天)?去(.+?)(?:用法语)?(?:怎么说|怎么翻译|如何表达)$/);
+  if(trip&&places.has(trip[3])){
+   const subject=({我:'je',你:'tu',他:'il',她:'elle',我们:'nous',你们:'vous',您:'vous',他们:'ils',她们:'elles'})[trip[1]];
+   const index=people.indexOf(subject.replace('elle','il'));
+   const adverb=({经常:'souvent',常常:'souvent',有时:'parfois',总是:'toujours',偶尔:'parfois',很少:'rarement'})[trip[2]];
+   const place=places.get(trip[3]),form=verbs.aller[index];
+   const sentence=[subject[0].toUpperCase()+subject.slice(1),form,adverb,place,trip[2]==='每天'?'tous les jours':''].filter(Boolean).join(' ')+'.';
+   return {text:sentence+'\n'+[form+' ← aller',adverb&&adverb+' · '+trip[2],place+' · '+trip[3]].filter(Boolean).join('   /   '),
+    exposure:['aller',adverb,place.replace(/^(?:à la |à l’|au |aux )/,'')].filter(Boolean)};
+  }
+  const countries=new Map([['法国','France'],['中国','Chine'],['加拿大','Canada'],['日本','Japon'],['德国','Allemagne']]);
+  const gender=q.match(/^(?:为什么)?(法国|中国|加拿大|日本|德国)(?:为什么)?(?:是|为)(?:阴性|阳性)(?:的|名词)?$/);
+  if(gender){
+   const name=countries.get(gender[1]),f=name.endsWith('e');
+   return {text:(f?(name==='Allemagne'?'l’':'la '):'le ')+name+' · '+(f?'阴性':'阳性')+'\n法语国名的性别是约定俗成的。以 -e 结尾的国名多数是阴性，也有例外，如 le Mexique。\n'+(f?'en ':'au ')+name};
+  }
+  // Only an unquoted assertion counts as a possible production error.
+  const attempt=q.match(/^(je|tu|il|elle|on|nous|vous|ils|elles) (vais|vas|va|allons|allez|vont)( (?:au|à|aux|en|chez|dans) [\p{L} ’'-]+)$/iu);
+  if(attempt){
+   const subject=attempt[1].toLowerCase().replace('elle','il').replace(/^on$/,'il');
+   const pos=people.indexOf(subject),correct=verbs.aller[pos];
+   if(correct&&correct!==attempt[2].toLowerCase()){
+    const text=attempt[1]+' '+correct+attempt[3]+'.';
+    return {text:text+'\n'+attempt[1]+' → '+correct+' ('+(zh?'aller 的直陈式现在时':language==='fr'?'aller, indicatif présent':'aller, present indicative')+')',correction:{verb:'aller',pos,input:attempt[2],answer:correct}};
+   }
+  }
+  return null;
+ }
+ function recent(prompt,records,now=new Date()){
+  const m=clean(prompt).match(/^(?:帮我|请)?(?:找一下|找|找到|打开|调出|再看|重读|播放)(?:你)?(昨天|今天|上次|最近)(?:你)?(?:帮我|给我)?(?:写|生成)?(?:的)?(?:那篇|一篇|那段|那一篇)?(文章|对话|故事|短文)$/);
+  if(!m)return;
+  const day=new Date(now);day.setDate(day.getDate()-(m[1]==='昨天'?1:0));
+  const type=m[2]==='对话'?'dialogue':'article';
+  return Object.values(records).filter(r=>r.type===type&&r.lines?.length&&(!['昨天','今天'].includes(m[1])||new Date(r.created).toDateString()===day.toDateString())).sort((a,b)=>b.created-a.created)[0]||null;
+ }
+ return {direct,recent};
+})();
+if(typeof module!=='undefined')module.exports=teacherCore;

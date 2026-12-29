@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+Object.assign(global,require('../web/intents.js'));
+const {direct,recent}=require('../web/teacher-core.js');
+const verbs={aller:['vais','vas','va','allons','allez','vont']};
+const ask=(s,last)=>direct(s,last,'zh-CN',verbs);
+assert.equal(ask('aller 呢',{}),null);
+assert.match(ask('那 aller 呢',{verb:'avoir'}).text,/ils \/ elles vont/);
+assert.equal(ask('我昨天去游泳池怎么说？'),null);
+assert.match(ask('她们每天去图书馆怎么说？').text,/Elles vont à la bibliothèque tous les jours/);
+assert.equal(ask('Je vais à Paris.'),null);
+assert.equal(ask('“Je vas à Paris.”'),null);
+assert.equal(ask('Tu vont au parc.').correction.answer,'vas');
+assert.equal(recent('打开昨天的文章',[]),null);
+const row={id:'one',type:'article',created:Date.now(),lines:[['A','B']]};
+assert.equal(recent('打开今天的文章',[row]).id,'one');
+assert.equal(recent('写一篇文章',[row]),undefined);
+console.log('PASS teacher topic boundaries, grammar and lookup');
