@@ -1,6 +1,12 @@
 # Parléo development status
 
-## Explanation audit release candidate
+## Production · French explanation audit · v0.1.137
+
+Merged the tested branch into local main at e7f008a with the previous production checkpoint 79d84f2 as first parent. Four local SQLite backups in private/releases/before-explanation-af82b6a passed integrity checks. Restarted the original Mobile.command and Online.command launchers. No gateway configuration, model, quota or permission changes. No GitHub push.
+
+The existing public health endpoint returned v0.1.137 at verification and on three follow-up reads. node tests/online.browser.cjs passed public login UI, mobile layout, anonymous isolation and POST forwarding. The new English and Chinese Chrome exercise passed again on merged main using disposable state. No real learner session was used. The backup comparison preserved existing accounts, languages, learning snapshots, history, images, recordings, speech usage and reminders.
+
+## Explanation audit validation
 
 The candidate at af82b6a passed the [frozen study](evaluation/reasoning/REPORT.md) against both 79d84f2 and 90e39d2. The supported-answer count rose from 19 and 25 to 34 out of 42. The new grammar path checks tense, lemma and person claims. It handles direct tense queries and bounded nonpresent agreement locally. Follow-ups use new contrasts when independently supported. No database migration or training.
 
