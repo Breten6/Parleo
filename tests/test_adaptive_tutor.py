@@ -32,3 +32,13 @@ class Adaptation(unittest.TestCase):
         self.assertIsNone(adapt.anchored(item))
         self.assertEqual(adapt.prepare(Turn(kind="chat",prompt="Just the answer",style="guided")).style,"normal")
         self.assertEqual(adapt.prepare(Turn(kind="chat",prompt="Give me a hint")).style,"guided")
+
+    def test_reviewed_bank(self):
+        import reviewed_examples as bank
+        for ex in bank.INDEX:
+            self.assertIn("utexas.edu/", ex.source)
+            self.assertTrue(ex.practice and ex.accepted and ex.reason)
+        self.assertEqual(bank.retrieve("Il retourne à le collège.","A1")[0].error,"missing-fusion")
+        self.assertEqual(bank.retrieve("Ce n'est pas un singe.","A1")[0].error,"copula")
+        self.assertNotIn(bank.INDEX[0],bank.retrieve("Elle va à le bureau.","A1"))
+        self.assertFalse(bank.retrieve("Conjugate écrire.","B1"))

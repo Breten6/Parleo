@@ -8,6 +8,7 @@ import grammar_match
 import teaching_checks as checks
 import teacher_policy
 import adaptive_tutor
+import reviewed_examples
 import sentence_writing
 import vocabulary_homework
 import lesson_search
@@ -420,7 +421,7 @@ def teach(item, body, *, revision=False, reason="", policy=None):
         system += (" Usage note: bon (feminine bonne) is typically an adjective modifying a noun "
                    "(un bon café); bien is typically an invariable adverb modifying a verb (il chante bien).")
     system += " " + (policy or teacher_policy.plan(item)).instruction
-    system += adaptive_tutor.instruction(item)
+    system += adaptive_tutor.instruction(item) + body.pop("analogies", "")
     fresh_example = bool(item.turns and chat_quality.new_example(item.prompt))
     if revision:
         system += (" The previous draft was incomplete or repetitive. Answer the latest question "
@@ -703,6 +704,10 @@ def reply(item: Turn, request: Request):
         if item.kind in ("chat", "homework"):
             if checked := checked_basics(item, item.response_language()):
                 return {"text":checked}
+            demonstrations = []
+            if adaptive_tutor.RETRIEVAL and adaptive_tutor.applies(item) and item.style != "guided":
+                context, demonstrations = reviewed_examples.support(item,root,catalog,student_pages)
+                body["analogies"] = context
             reason = ""
             for revision in (False, True):
                 try:
@@ -723,6 +728,8 @@ def reply(item: Turn, request: Request):
                         raise
                     continue
                 if verified_address(item) or not chat_quality.repeated(item,draft["text"]):
+                    if demonstrations:
+                        draft["demonstrations"] = demonstrations
                     return draft
                 request.state.repeated = True
             raise HTTPException(409, "Repeated tutor response")
