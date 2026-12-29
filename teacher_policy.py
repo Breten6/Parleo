@@ -207,7 +207,8 @@ def local_rule(item):
                 if info[1].startswith("l’"):
                     reason=("元音或哑音 h 前，定冠词省音为 l’。","Before a vowel or silent h, le and la become l’.","Devant une voyelle ou un h muet, le et la deviennent l’.")
                     return Decision("grammar.article","à "+info[1]+"\n"+reason[language_index(item)])
-                if article=="le" and re.search("correct|正确|对吗|corrige|pourquoi|why|为什么",q):
+                # Why-questions need the complete card as an anchor for follow-up edits.
+                if article=="le" and re.search("correct|正确|对吗|corrige",q):
                     return Decision("grammar.article",f"à + le → au · au {word}")
     if not re.search(r"为什么|为何|解释|阴性|阳性|怎么用|why|explain|pourquoi|explique",q):
         return
