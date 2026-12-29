@@ -1,0 +1,44 @@
+A1|en|What tense is « Vous dormez »? Explain.|dormir present, vous form
+A2|en|Is « ils pliaient » in the present? Explain.|no, plier imperfect plural
+A2|zh-CN|« Nous réussirons » 是什么时态？解释一下。|réussir future simple, nous
+A2|fr|Quel est le temps de « elle choisissait » ? Explique.|choisir imperfect, elle
+A2|en|Explain the tense of « Tu courras ».|courir simple future, tu
+B1|en|Is « vous verriez » the simple future? Why?|conditional voir vs verrez
+A1|zh-CN|« On écrit » 是什么时态？为什么？|écrire present third singular
+A2|fr|Quel est le temps de « nous allons danser » ? Explique.|near future, present aller plus infinitive
+A2|en|What tense is « Ils vont partir »? Explain.|near future, present aller plus infinitive
+A2|zh-CN|« Je viens de rentrer » 是什么时态？解释一下。|recent past, present venir de plus infinitive
+A2|en|What tense is « nous avons chanté »? Explain.|passé composé avoir and past participle
+B1|en|Is « elle finira » conditional? Explain.|future finir not conditional
+A1|en|Correct and explain: Vous attend le tram.|vous attendez, present second plural
+A1|fr|Corrige et explique : Elles perd la clé.|elles perdent, present third plural
+A1|zh-CN|纠错并解释：Tu prends le train.|accept prends second singular
+A2|en|Correct and explain: Nous choisissions un dessert.|valid imperfect choisir first plural
+A2|en|Correct and explain: Elles partira demain.|partiront future, plural
+A2|fr|Corrige et explique : Tu finissais tôt.|accept imperfect finir
+A2|en|Correct and explain: Nous regarderai le ciel.|regarderons future plural
+A1|en|Correct and explain: Il boit du thé.|accept boire third singular
+A1|en|Correct and explain: Je préfère une chapeau.|un chapeau masculine
+A1|fr|Corrige et explique : Trois chevaux.|accept cheval irregular plural
+A1|en|Correct and explain: Le horloge avance.|elision l’horloge before silent h
+A1|zh-CN|纠错并解释：Il achète deux bateau.|bateaux plural after deux
+A1|en|Correct and explain: Je ne bois pas du lait.|neutral negation de lait
+A2|en|Is « Ce n’est pas une valise » wrong? Explain.|valid, être preserves article
+A2|en|Is « Elles sont revenues » correct? Explain the ending.|valid être feminine plural
+B1|fr|Pourquoi écrit-on « les photos que tu as prises » ?|preceding direct object feminine plural
+A1|en|Correct: Nous peint un mur.|Nous peignons un mur. The subject nous takes the first person plural verb form. In the present indicative of peindre, that form is peignons.|Why?|first plural peindre, advance with contrast
+A1|en|Correct: Ils veut un café.|Ils veulent un café. The subject ils takes the third person plural verb form. In the present indicative of vouloir, that form is veulent.|Why did the verb change?|third plural vouloir, add contrast
+A1|zh-CN|纠错：Nous prend le métro.|Nous prenons le métro. 主语 nous 要求动词用第一人称复数形式。prendre 的直陈式现在时对应 prenons。|为什么？|present prendre first plural with new support
+A1|fr|Corrige : Tu pars tôt.|Tu pars tôt. Avec le sujet « tu », le verbe se met à la deuxième personne du singulier. Pour le verbe « partir », on écrit « pars » au présent de l’indicatif.|Pourquoi ?|tu second singular partir, preserve correct form and illustrate
+A1|en|Correct: Elle est seize ans.|Elle a seize ans. Use avoir for age in French.|Why?|age avoir, a with elle
+A1|en|Correct: Trois animal.|Trois animaux. Animal has an irregular plural, animaux.|Why did the noun change?|trois plural animaux, new support
+A1|en|Correct: Elles dit merci.|Elles disent merci. This is second person singular.|I don’t understand. Can you explain more simply?|elles third plural dire, no endorsement, simple
+A1|en|Correct: Tu écris souvent.|Tu écris souvent. Use écrire with tu.|Repeat just the corrected sentence.|exact replay
+A1|en|Correct: Je suis onze ans.|J’ai onze ans. Use avoir for age.|New topic: What does « derrière » mean?|behind, no age carryover
+A2|en|Explain « j’ai couru ».|J’ai couru. This is the future tense.|What tense is « vous saviez »? Explain.|imperfect savoir, ignore stale claim
+A2|en|What tense is « nous finissons »?|Nous finissons is present.|What about « nous finissions »? Explain the difference.|imperfect vs present, subjunctive possible
+B1|en|What tense is « ils parlent »? Is there more than one possibility?|present indicative or subjunctive possible
+A2|en|What tense is « je vais à Nantes »? Explain.|present aller, destination, no near-future construction
+A2|en|Is « Tu as mangé » the present because as is present? Explain.|passé composé, as present auxiliary
+A2|fr|Quelle différence entre « je chantais » et « je chanterais » ?|imperfect vs conditional
+B1|en|Is « je voudrais un thé » grammatically incorrect because it uses the future? Explain.|valid conditional polite request
