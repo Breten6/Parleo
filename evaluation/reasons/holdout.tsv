@@ -1,0 +1,72 @@
+verb	en	Correct and explain: Nous attend le tram.	Nous attendons le tram.	first plural present attendre
+verb	zh-CN	请改错并说明原因：Tu écrit bien.	Tu écris bien.	second singular écrire
+verb	fr	Corrige et explique : Elles danse souvent.	Elles dansent souvent.	third plural danser
+verb	en	Why is « Vous faisez du ski » wrong?	Vous faites du ski.	irregular faire
+verb	zh-CN	这句有什么问题？« Ils prend le métro. »	Ils prennent le métro.	third plural prendre
+verb	fr	Corrige : Nous choisit un film.	Nous choisissons un film.	first plural choisir
+verb	en	Fix my French: Elle parlent vite.	Elle parle vite.	third singular parler
+verb	zh-CN	改错：Vous mange une pomme.	Vous mangez une pomme.	second plural manger
+verb	fr	Pourquoi « Je va à pied » est incorrect ?	Je vais à pied.	first singular aller
+verb	en	Correct this sentence and explain why: Ils regarde la lune.	Ils regardent la lune.	third plural regarder
+number	zh-CN	改错并解释：Il a quatre chat.	Il a quatre chats.	quantity plural
+number	en	Correct and explain: Nous avons trois tableaux.	Nous avons trois tableaux.	already correct plural
+number	fr	Corrige et explique : Elle achète cinq orange.	Elle achète cinq oranges.	quantity plural
+number	en	Fix: Tu as deux cheval.	Tu as deux chevaux.	irregular plural
+number	zh-CN	纠正法语：Je vois six oiseau.	Je vois six oiseaux.	plural oiseaux
+number	fr	Pourquoi « deux bateaus » est incorrect ?	deux bateaux.	plural bateaux
+number	en	Correct: Il a trois nez.	Il a trois nez.	invariant plural
+number	zh-CN	请改错：Nous avons plusieurs jardin.	Nous avons plusieurs jardins.	quantity plural
+number	fr	Corrige : Elle porte deux bijou.	Elle porte deux bijoux.	irregular plural
+number	en	Please correct and explain: Je cherche huit livre.	Je cherche huit livres.	quantity plural
+article	zh-CN	为什么不能说 « le chaise »？	la chaise.	feminine singular
+article	fr	Corrige et explique : Une stylo tombe.	Un stylo tombe.	masculine
+article	en	Fix: La garçon arrive.	Le garçon arrive.	masculine singular
+article	fr	Corrige : Un fenêtre est ouverte.	Une fenêtre est ouverte.	feminine
+article	en	Correct and explain: Le plage est belle.	La plage est belle.	feminine
+article	zh-CN	改错：Elle achète une journal.	Elle achète un journal.	masculine
+article	en	Is “une voiture” right?	une voiture.	already correct feminine
+article	fr	Pourquoi « la pantalon » est incorrect ?	le pantalon.	masculine
+article	zh-CN	请改错并解释：Un table est ici.	Une table est ici.	feminine
+article	en	Correct the French sentence: Il cherche un robe.	Il cherche une robe.	feminine
+possessive	zh-CN	为什么是 mon histoire 而不是 ma histoire？	mon histoire.	feminine mute h
+possessive	fr	Corrige : Ma oncle arrive.	Mon oncle arrive.	masculine
+possessive	en	Correct and explain: Sa armoire est vide.	Son armoire est vide.	feminine vowel
+possessive	zh-CN	纠错：Ton sœur est gentille.	Ta sœur est gentille.	feminine consonant
+possessive	fr	Pourquoi « ta université » est incorrect ?	ton université.	feminine vowel
+possessive	en	Is « ma grande amie » correct?	ma grande amie.	immediately following adjective
+possessive	zh-CN	改错并解释：Mon maison est loin.	Ma maison est loin.	feminine
+possessive	fr	Corrige et explique : Ta père travaille.	Ton père travaille.	masculine
+possessive	en	Should I say « son amie » or « sa amie »?	son amie.	feminine vowel
+possessive	zh-CN	改错：Sa vélo est bleu.	Son vélo est bleu.	masculine
+elision	en	Why is “Je écoute la radio” wrong?	J’écoute la radio.	elision with vowel
+elision	zh-CN	纠正并解释：Je habite à Lille.	J’habite à Lille.	mute h
+elision	fr	Corrige et explique : La usine est grande.	L’usine est grande.	definite article elision
+elision	en	Correct: Je utilise un ordinateur.	J’utilise un ordinateur.	pronoun elision
+elision	zh-CN	改错：Le arbre est petit.	L’arbre est petit.	definite article elision
+elision	fr	Corrige : Je ouvre la porte.	J’ouvre la porte.	pronoun elision
+elision	en	Is « le héros » correct?	le héros.	aspirated h
+elision	zh-CN	请改错并说明原因：Je étudie le français.	J’étudie le français.	elision
+elision	fr	Pourquoi « la école » est incorrect ?	l’école.	feminine elision
+elision	en	Please correct: Le hôtel est calme.	L’hôtel est calme.	mute h
+age	en	Correct and explain: Elle est vingt ans.	Elle a vingt ans.	avoir
+age	fr	Corrige : Tu es treize ans.	Tu as treize ans.	avoir
+age	zh-CN	改错并解释：Il est douze ans.	Il a douze ans.	avoir
+age	en	Fix this: Nous sommes trente ans.	Nous avons trente ans.	avoir
+age	zh-CN	这句对吗？« Elle a un an. »	Elle a un an.	singular age
+age	fr	Corrige et explique : Je suis seize ans.	J’ai seize ans.	avoir and elision
+age	en	Is « Il a vingt et un ans » correct?	Il a vingt et un ans.	plural age
+age	zh-CN	纠错：Ils sont dix ans.	Ils ont dix ans.	avoir
+age	fr	Corrige : Vous êtes cinquante ans.	Vous avez cinquante ans.	avoir
+age	en	Why is « Tu es onze ans » wrong?	Tu as onze ans.	avoir
+context	en	Why did the verb change?	nous lisons	present first plural lire	Correct: Nous lit un roman.	Nous lisons un roman.
+context	fr	Pourquoi cette apostrophe ?	j’arrive	elision	Corrige : Je arrive lundi.	J’arrive lundi.
+context	zh-CN	为什么换了物主词？	mon île	vowel feminine	改错：ma île	mon île
+context	en	Why did you change this noun?	chevaux	quantity plural	Fix: Il a deux cheval.	Il a deux chevaux.
+context	fr	Pourquoi avoir ici ?	avoir	age	Corrige : Elle est quatorze ans.	Elle a quatorze ans.
+context	zh-CN	为什么要换冠词？	une fleur	feminine	改错：un fleur	une fleur
+control	en	Translate only: I am twenty years old.	J’ai vingt ans.	no correction
+control	zh-CN	他住在尼斯，能断定他的国籍吗？	unknown	no inference
+control	fr	Quel est le pluriel de gâteau ?	gâteaux	inflection
+control	en	How do you say I like winter?	J’aime l’hiver.	translation
+control	zh-CN	上周三我答错了多少道语法题？	unknown	no invented count
+control	fr	Quelle est la différence entre écouter et entendre ?	listen vs hear	lexical
