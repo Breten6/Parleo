@@ -1302,7 +1302,7 @@ function openSide(text='',existing,resource,reset=false){
  const same=memo?.thread.id===sideThread.id;
  sideAsk.value=same?memo.draft:'';
  if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');
- dialogHost=document.querySelector('dialog[open]');
+ dialogHost=document.querySelector('.voiceLab[open]')||Array.from(document.querySelectorAll('dialog[open]')).at(-1);
  if(dialogHost){
   dialogHost.append(side);
   dialogHost.addEventListener('close',closeSide,{once:true});

@@ -49,6 +49,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/context.png'});
   await p.click(close);assert(await group.evaluate(d=>d.open));
   await p.click('#endPractice');await p.waitForSelector('#ask');
+  await p.evaluate(()=>voicePractice.open({lines:['Bonjour !','Bonsoir !'],index:1,lookup:async()=> 'bɔ̃.swaʁ',play:()=>{},stop:()=>{},t:(zh,en)=>en}));
+  await p.click('.askAboutSpeech');
+  assert.equal(await p.innerText('.voiceLab #sideChat blockquote'),'Bonsoir !');
+  await p.fill('#sideAsk','Draft about this sentence');
+  await p.click(close);assert.equal(await p.innerText('.voicePhrase'),'Bonsoir !');
+  await p.click('.voiceExit');
   assert.equal(await p.inputValue('#ask'),'Main draft');
 
   assert.deepEqual(errors,[]);

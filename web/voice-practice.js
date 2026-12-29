@@ -85,7 +85,12 @@ const voicePractice=(()=>{
   const replay=btn(t('听自己','My take'),()=>hear());
   const mic=btn('',()=>recording?finish():ready?record():prepare(),'voiceMic');
   const nav=node('div','','voiceNav');nav.append(prev,next);nav.hidden=count<2;
-  actions.append(demo,slow,replay);
+  const ask=btn(t('问老师','Ask teacher'),()=>{
+   if(recording)return;
+   window.studyChat.side(lines[index],null,{kind:'speaking',id:String(index),label:t('跟读 · ','Shadowing · ')+(index+1)});
+  },'askAboutSpeech');
+  ask.hidden=!window.studyChat;
+  actions.append(demo,slow,replay,ask);
   status.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
   dialog.setAttribute('aria-label',t('跟读练习','Pronunciation practice'));
   note.textContent=t('录音只在本机分析，关闭后清除。首次加载约 134 MB，建议用 Wi-Fi。','Audio stays on this device and clears on close. First load about 134 MB. Wi-Fi recommended.');
@@ -100,6 +105,7 @@ const voicePractice=(()=>{
   function listen(slow){source?.stop();stop();play(index,slow)}
   function controls(busy=false){
    const take=sessions.get(index);
+   ask.disabled=busy||!!recording;
    replay.disabled=busy||!take?.buffer;demo.disabled=slow.disabled=busy;
    prev.disabled=busy||index===0;next.disabled=busy||index===count-1;
    mic.disabled=busy&&!recording;
