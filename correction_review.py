@@ -69,8 +69,8 @@ def checked(kind, answer, reasons):
 def start_sound(word):
     if word.startswith("h"):
         if fr.elides(word):
-            return "哑音 h", "a silent h", "un h muet"
-        return "嘘音 h", "an aspirated h", "un h aspiré"
+            return "哑音 h ", "a silent h", "un h muet"
+        return "嘘音 h ", "an aspirated h", "un h aspiré"
     if fr.elides(word):
         return "元音", "a vowel sound", "une voyelle"
     return "辅音", "a consonant sound", "une consonne"
@@ -103,25 +103,25 @@ def determiner(line, offset):
         form=pair[0] if masculine or fr.elides(first) else pair[1]
         kind="possessive"
         reasons=(
-            f"{word} 是{zh}单数名词。物主不变，物主限定词紧接着的 {first} 以{sound}开头，这里用 {form}。",
+            f"{word} 是{zh}单数名词。所属人不变。紧跟在物主限定词后面的 {first} 以{sound}开头，所以用 {form}。",
             f"{word} is {en} singular. Keep the same owner. The next word, {first}, starts with {phoneme}, so the possessive form here is {form}.",
-            f"Le nom {word} est {francais} singulier. On garde le même possesseur. Devant {first}, qui commence par {son}, le possessif est {form}.")
+            f"Le nom « {word} » est {francais} singulier. On garde le même possesseur. Devant « {first} », qui commence par {son}, le possessif est {form}.")
         if masculine:
             reasons=(f"{word} 是阳性单数名词，保持同一个所属人，这里用物主限定词 {form}。",
                      f"{word} is masculine singular. Keep the same owner and use the masculine singular possessive {form}.",
-                     f"Le nom {word} est masculin singulier. On garde le même possesseur et on emploie le possessif masculin singulier {form}.")
+                     f"Le nom « {word} » est masculin singulier. On garde le même possesseur et on emploie le possessif masculin singulier {form}.")
     elif det in ("le","la","l'","un","une"):
         definite=det not in ("un","une")
         form=("le" if masculine else "la") if definite else ("un" if masculine else "une")
         kind="article"
         reasons=(f"{word} 是{zh}单数名词，冠词要与它的性和数一致，这里用 {form}。",
                  f"{word} is {en} singular. The article agrees in gender and number, so use {form}.",
-                 f"Le nom {word} est {francais} singulier. L’article s’accorde en genre et en nombre, donc on emploie {form}.")
+                 f"Le nom « {word} » est {francais} singulier. L’article s’accorde en genre et en nombre, donc on emploie {form}.")
         if definite and fr.elides(first):
             kind="elision"
             reasons=(f"{word} 是{zh}单数名词。{first} 以{sound}开头，定冠词 {form} 省音为 l’。",
                      f"{word} is {en} singular. Before {phoneme} in {first}, the definite article {form} elides to l’.",
-                     f"Le nom {word} est {francais} singulier. Devant {son} dans {first}, l’article défini {form} s’élide en l’.")
+                     f"Le nom « {word} » est {francais} singulier. Le mot « {first} » commence par {son}. L’article défini « {form} » s’élide en « l’ ».")
             form="l'"
         elif definite and first.startswith("h"):
             reasons=tuple(a+" "+b for a,b in zip(reasons,(
@@ -150,7 +150,13 @@ def counted(line, offset):
     base,plural=options.pop()
     reasons=(f"{quantity} 表示不止一个，名词 {base} 要用复数 {plural}。",
              f"{quantity} indicates more than one, so the noun {base} takes its plural form {plural}.",
-             f"{quantity} indique plusieurs éléments. Le nom {base} se met donc au pluriel, {plural}.")
+             f"« {quantity} » indique plusieurs éléments. Le nom « {base} » se met donc au pluriel, « {plural} ».")
+    if plural==base+"x":
+        suffix=(("这个词属于少数以 -ou 结尾、复数加 -x 的名词。","This is one of the few nouns ending in -ou that add -x in the plural.",
+                 "Ce nom fait partie des rares noms en -ou qui prennent un x au pluriel.")
+                if base.endswith("ou") else
+                ("这个词的复数在词尾加 -x。","This noun takes a final -x in the plural.","Ce nom prend un x au pluriel."))
+        reasons=tuple(a+" "+b for a,b in zip(reasons,suffix))
     if plural==base:
         reasons=(f"{quantity} 后面是复数。名词 {base} 的单复数拼写相同。",
                  f"The noun after {quantity} is plural. {base} has the same spelling in the singular and plural.",
@@ -171,10 +177,10 @@ def age(line, subject, verb, tail):
     unit="an" if singular else "ans"
     reasons=(f"表示年龄用 avoir。{subject} 对应 {form}。{number} 后用{'单' if singular else '复'}数 {unit}。",
              f"Use avoir to express age. With {subject}, its form is {form}. After {number}, use the {'singular' if singular else 'plural'} {unit}.",
-             f"Pour donner l’âge, on emploie avoir. Avec {subject}, sa forme est {form}. Après {number}, on écrit {unit} au {'singulier' if singular else 'pluriel'}.")
+             f"Pour donner l’âge, on emploie « avoir ». Avec « {subject} », sa forme est « {form} ». Après « {number} », on écrit « {unit} » au {'singulier' if singular else 'pluriel'}.")
     if subject=="je":
         reasons=tuple(a+" "+b for a,b in zip(reasons,("ai 以元音开头，je 省音为 j’。",
-            "Before the vowel in ai, je elides to j’.","Devant la voyelle de ai, je s’élide en j’.")))
+            "Before the vowel in ai, je elides to j’.","Devant « ai », qui commence par une voyelle, « je » s’élide en « j’ ».")))
     return checked("age",f"{head} {number} {unit}",reasons)
 
 
@@ -199,7 +205,7 @@ def person_reason(subject,root,form):
     number="pluriel" if person>=3 else "singulier"
     return (f"主语 {subject} 要求动词用{zh}形式。{root} 的直陈式现在时对应 {form}。",
             f"The subject {subject} takes the {en} verb form. In the present indicative of {root}, that form is {form}.",
-            f"Le sujet {subject} demande la {ordinal} personne du {number}. Au présent de l’indicatif de {root}, on écrit {form}.")
+            f"Avec le sujet « {subject} », le verbe se met à la {ordinal} personne du {number}. Pour le verbe « {root} », on écrit « {form} » au présent de l’indicatif.")
 
 
 def prove(line, *, confirm=False):
@@ -236,7 +242,7 @@ def prove(line, *, confirm=False):
         return checked("elision",new,(
             f"{form} 以{zh}开头，主语 je 省音为 j’。动词形式 {form} 保持不变。",
             f"{form} starts with {en}, so je elides to j’. The verb form {form} stays the same.",
-            f"{form} commence par {french}. Le pronom je s’élide en j’. La forme verbale {form} reste la même."))
+            f"« {form} » commence par {french}. Le pronom « je » s’élide en « j’ ». La forme verbale « {form} » reste la même."))
     if clean(new)==line:
         if confirm and all(root not in {"être","avoir"} for root in roots) and not re.search(
                 r"\b(?:ans?|ne|pas|ni|plus|jamais|aucun|aucune|sans|un|une|le|la|les|des|du)\b",tail):

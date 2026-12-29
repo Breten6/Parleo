@@ -1,0 +1,72 @@
+{"id": 1, "group": "verb", "status": 200, "answer": "Nous attendons le tram.\nThe subject nous takes the first person plural verb form. In the present indicative of attendre, that form is attendons.", "calls": 0, "ms": 132.818}
+{"id": 2, "group": "verb", "status": 200, "answer": "Tu écris bien.\n主语 tu 要求动词用第二人称单数形式。écrire 的直陈式现在时对应 écris。", "calls": 0, "ms": 5.483}
+{"id": 3, "group": "verb", "status": 200, "answer": "Elles dansent souvent.\nLe sujet elles demande la troisième personne du pluriel. Au présent de l’indicatif de danser, on écrit dansent.", "calls": 0, "ms": 3.792}
+{"id": 4, "group": "verb", "status": 200, "answer": "Vous faites du ski.\nThe subject vous takes the second person plural verb form. In the present indicative of faire, that form is faites.", "calls": 0, "ms": 4.023}
+{"id": 5, "group": "verb", "status": 200, "answer": "Ils prennent le métro.\n主语 ils 要求动词用第三人称复数形式。prendre 的直陈式现在时对应 prennent。", "calls": 0, "ms": 3.316}
+{"id": 6, "group": "verb", "status": 200, "answer": "Nous choisissons un film.\nLe sujet nous demande la première personne du pluriel. Au présent de l’indicatif de choisir, on écrit choisissons.", "calls": 0, "ms": 3.495}
+{"id": 7, "group": "verb", "status": 200, "answer": "Elle parle vite.\nThe subject elle takes the third person singular verb form. In the present indicative of parler, that form is parle.", "calls": 0, "ms": 3.15}
+{"id": 8, "group": "verb", "status": 200, "answer": "Vous mangez une pomme.\n主语 vous 要求动词用第二人称复数形式。manger 的直陈式现在时对应 mangez。", "calls": 0, "ms": 4.086}
+{"id": 9, "group": "verb", "status": 200, "answer": "Je vais à pied.\nLe sujet je demande la première personne du singulier. Au présent de l’indicatif de aller, on écrit vais.", "calls": 0, "ms": 3.266}
+{"id": 10, "group": "verb", "status": 200, "answer": "Ils regardent la lune.\nThe subject ils takes the third person plural verb form. In the present indicative of regarder, that form is regardent.", "calls": 0, "ms": 4.793}
+{"id": 11, "group": "number", "status": 200, "answer": "Il a quatre chats.\nquatre 表示不止一个，名词 chat 要用复数 chats。", "calls": 0, "ms": 4.983}
+{"id": 12, "group": "number", "status": 200, "answer": "Nous avons trois tableaux.\ntrois indicates more than one, so the noun tableau takes its plural form tableaux.", "calls": 0, "ms": 3.748}
+{"id": 13, "group": "number", "status": 200, "answer": "Elle achète cinq oranges.\ncinq indique plusieurs éléments. Le nom orange se met donc au pluriel, oranges.", "calls": 0, "ms": 2.941}
+{"id": 14, "group": "number", "status": 200, "answer": "Tu as deux chevaux.\ndeux indicates more than one, so the noun cheval takes its plural form chevaux.", "calls": 0, "ms": 3.021}
+{"id": 15, "group": "number", "status": 200, "answer": "Je vois six oiseaux.\nsix 表示不止一个，名词 oiseau 要用复数 oiseaux。", "calls": 0, "ms": 2.958}
+{"id": 16, "group": "number", "status": 200, "answer": "deux bateaux.\ndeux indique plusieurs éléments. Le nom bateau se met donc au pluriel, bateaux.", "calls": 0, "ms": 2.705}
+{"id": 17, "group": "number", "status": 200, "answer": "Il a trois nez.\nThe noun after trois is plural. nez has the same spelling in the singular and plural.", "calls": 0, "ms": 2.55}
+{"id": 18, "group": "number", "status": 200, "answer": "Nous avons plusieurs jardins.\nplusieurs 表示不止一个，名词 jardin 要用复数 jardins。", "calls": 0, "ms": 2.864}
+{"id": 19, "group": "number", "status": 200, "answer": "Elle porte deux bijoux.\ndeux indique plusieurs éléments. Le nom bijou se met donc au pluriel, bijoux.", "calls": 0, "ms": 2.51}
+{"id": 20, "group": "number", "status": 200, "answer": "Je cherche huit livres.\nhuit indicates more than one, so the noun livre takes its plural form livres.", "calls": 0, "ms": 2.819}
+{"id": 21, "group": "article", "status": 200, "answer": "la chaise.\nchaise 是阴性单数名词，冠词要与它的性和数一致，这里用 la。", "calls": 0, "ms": 2.614}
+{"id": 22, "group": "article", "status": 200, "answer": "Un stylo tombe.\nLe nom stylo est masculin singulier. L’article s’accorde en genre et en nombre, donc on emploie un.", "calls": 0, "ms": 2.456}
+{"id": 23, "group": "article", "status": 200, "answer": "Le garçon arrive.\ngarçon is masculine singular. The article agrees in gender and number, so use le.", "calls": 0, "ms": 2.61}
+{"id": 24, "group": "article", "status": 200, "answer": "Une fenêtre est ouverte.\nLe nom fenêtre est féminin singulier. L’article s’accorde en genre et en nombre, donc on emploie une.", "calls": 0, "ms": 2.952}
+{"id": 25, "group": "article", "status": 200, "answer": "La plage est belle.\nplage is feminine singular. The article agrees in gender and number, so use la.", "calls": 0, "ms": 2.162}
+{"id": 26, "group": "article", "status": 200, "answer": "Elle achète un journal.\njournal 是阳性单数名词，冠词要与它的性和数一致，这里用 un。", "calls": 0, "ms": 2.223}
+{"id": 27, "group": "article", "status": 200, "answer": "une voiture.\nvoiture is feminine singular. The article agrees in gender and number, so use une.", "calls": 0, "ms": 2.684}
+{"id": 28, "group": "article", "status": 200, "answer": "le pantalon.\nLe nom pantalon est masculin singulier. L’article s’accorde en genre et en nombre, donc on emploie le.", "calls": 0, "ms": 2.199}
+{"id": 29, "group": "article", "status": 200, "answer": "Une table est ici.\ntable 是阴性单数名词，冠词要与它的性和数一致，这里用 une。", "calls": 0, "ms": 2.59}
+{"id": 30, "group": "article", "status": 200, "answer": "Il cherche une robe.\nrobe is feminine singular. The article agrees in gender and number, so use une.", "calls": 0, "ms": 2.97}
+{"id": 31, "group": "possessive", "status": 200, "answer": "mon histoire.\nhistoire 是阴性单数名词。物主不变，物主限定词紧接着的 histoire 以哑音 h开头，这里用 mon。", "calls": 0, "ms": 2.928}
+{"id": 32, "group": "possessive", "status": 200, "answer": "Mon oncle arrive.\nLe nom oncle est masculin singulier. On garde le même possesseur et on emploie le possessif masculin singulier mon.", "calls": 0, "ms": 2.722}
+{"id": 33, "group": "possessive", "status": 200, "answer": "Son armoire est vide.\narmoire is feminine singular. Keep the same owner. The next word, armoire, starts with a vowel sound, so the possessive form here is son.", "calls": 0, "ms": 3.789}
+{"id": 34, "group": "possessive", "status": 200, "answer": "Ta sœur est gentille.\nsœur 是阴性单数名词。物主不变，物主限定词紧接着的 sœur 以辅音开头，这里用 ta。", "calls": 0, "ms": 3.043}
+{"id": 35, "group": "possessive", "status": 200, "answer": "ton université.\nLe nom université est féminin singulier. On garde le même possesseur. Devant université, qui commence par une voyelle, le possessif est ton.", "calls": 0, "ms": 2.144}
+{"id": 36, "group": "possessive", "status": 200, "answer": "ma grande amie.\namie is feminine singular. Keep the same owner. The next word, grande, starts with a consonant sound, so the possessive form here is ma.", "calls": 0, "ms": 2.138}
+{"id": 37, "group": "possessive", "status": 200, "answer": "Ma maison est loin.\nmaison 是阴性单数名词。物主不变，物主限定词紧接着的 maison 以辅音开头，这里用 ma。", "calls": 0, "ms": 2.373}
+{"id": 38, "group": "possessive", "status": 200, "answer": "Ton père travaille.\nLe nom père est masculin singulier. On garde le même possesseur et on emploie le possessif masculin singulier ton.", "calls": 0, "ms": 2.247}
+{"id": 39, "group": "possessive", "status": 200, "answer": "son amie.\namie is feminine singular. Keep the same owner. The next word, amie, starts with a vowel sound, so the possessive form here is son.", "calls": 0, "ms": 2.408}
+{"id": 40, "group": "possessive", "status": 200, "answer": "Son vélo est bleu.\nvélo 是阳性单数名词，保持同一个所属人，这里用物主限定词 son。", "calls": 0, "ms": 3.127}
+{"id": 41, "group": "elision", "status": 200, "answer": "J’écoute la radio.\nécoute starts with a vowel sound, so je elides to j’. The verb form écoute stays the same.", "calls": 0, "ms": 2.818}
+{"id": 42, "group": "elision", "status": 200, "answer": "J’habite à Lille.\nhabite 以哑音 h开头，主语 je 省音为 j’。动词形式 habite 保持不变。", "calls": 0, "ms": 2.27}
+{"id": 43, "group": "elision", "status": 200, "answer": "L’usine est grande.\nLe nom usine est féminin singulier. Devant une voyelle dans usine, l’article défini la s’élide en l’.", "calls": 0, "ms": 2.775}
+{"id": 44, "group": "elision", "status": 200, "answer": "J’utilise un ordinateur.\nutilise starts with a vowel sound, so je elides to j’. The verb form utilise stays the same.", "calls": 0, "ms": 2.215}
+{"id": 45, "group": "elision", "status": 200, "answer": "L’arbre est petit.\narbre 是阳性单数名词。arbre 以元音开头，定冠词 le 省音为 l’。", "calls": 0, "ms": 2.728}
+{"id": 46, "group": "elision", "status": 200, "answer": "J’ouvre la porte.\nouvre commence par une voyelle. Le pronom je s’élide en j’. La forme verbale ouvre reste la même.", "calls": 0, "ms": 2.422}
+{"id": 47, "group": "elision", "status": 200, "answer": "le héros.\nhéros is masculine singular. The article agrees in gender and number, so use le. The aspirated h in héros blocks elision.", "calls": 0, "ms": 2.213}
+{"id": 48, "group": "elision", "status": 200, "answer": "J’étudie le français.\nétudie 以元音开头，主语 je 省音为 j’。动词形式 étudie 保持不变。", "calls": 0, "ms": 2.27}
+{"id": 49, "group": "elision", "status": 200, "answer": "l’école.\nLe nom école est féminin singulier. Devant une voyelle dans école, l’article défini la s’élide en l’.", "calls": 0, "ms": 1.95}
+{"id": 50, "group": "elision", "status": 200, "answer": "L’hôtel est calme.\nhôtel is masculine singular. Before a silent h in hôtel, the definite article le elides to l’.", "calls": 0, "ms": 2.343}
+{"id": 51, "group": "age", "status": 200, "answer": "Elle a vingt ans.\nUse avoir to express age. With elle, its form is a. After vingt, use the plural ans.", "calls": 0, "ms": 2.945}
+{"id": 52, "group": "age", "status": 200, "answer": "Tu as treize ans.\nPour donner l’âge, on emploie avoir. Avec tu, sa forme est as. Après treize, on écrit ans au pluriel.", "calls": 0, "ms": 2.457}
+{"id": 53, "group": "age", "status": 200, "answer": "Il a douze ans.\n表示年龄用 avoir。il 对应 a。douze 后用复数 ans。", "calls": 0, "ms": 2.471}
+{"id": 54, "group": "age", "status": 200, "answer": "Nous avons trente ans.\nUse avoir to express age. With nous, its form is avons. After trente, use the plural ans.", "calls": 0, "ms": 2.694}
+{"id": 55, "group": "age", "status": 200, "answer": "Elle a un an.\n表示年龄用 avoir。elle 对应 a。un 后用单数 an。", "calls": 0, "ms": 2.368}
+{"id": 56, "group": "age", "status": 200, "answer": "J’ai seize ans.\nPour donner l’âge, on emploie avoir. Avec je, sa forme est ai. Après seize, on écrit ans au pluriel. Devant la voyelle de ai, je s’élide en j’.", "calls": 0, "ms": 2.238}
+{"id": 57, "group": "age", "status": 200, "answer": "Il a vingt et un ans.\nUse avoir to express age. With il, its form is a. After vingt et un, use the plural ans.", "calls": 0, "ms": 2.763}
+{"id": 58, "group": "age", "status": 200, "answer": "Ils ont dix ans.\n表示年龄用 avoir。ils 对应 ont。dix 后用复数 ans。", "calls": 0, "ms": 2.476}
+{"id": 59, "group": "age", "status": 200, "answer": "Vous avez cinquante ans.\nPour donner l’âge, on emploie avoir. Avec vous, sa forme est avez. Après cinquante, on écrit ans au pluriel.", "calls": 0, "ms": 2.31}
+{"id": 60, "group": "age", "status": 200, "answer": "Tu as onze ans.\nUse avoir to express age. With tu, its form is as. After onze, use the plural ans.", "calls": 0, "ms": 2.248}
+{"id": 61, "group": "context", "status": 200, "answer": "Nous lisons un roman.\nThe subject nous takes the first person plural verb form. In the present indicative of lire, that form is lisons.", "calls": 0, "ms": 2.624}
+{"id": 62, "group": "context", "status": 200, "answer": "J’arrive lundi.\narrive commence par une voyelle. Le pronom je s’élide en j’. La forme verbale arrive reste la même.", "calls": 0, "ms": 2.719}
+{"id": 63, "group": "context", "status": 200, "answer": "mon île.\nîle 是阴性单数名词。物主不变，物主限定词紧接着的 île 以元音开头，这里用 mon。", "calls": 0, "ms": 2.195}
+{"id": 64, "group": "context", "status": 200, "answer": "Il a deux chevaux.\ndeux indicates more than one, so the noun cheval takes its plural form chevaux.", "calls": 0, "ms": 2.216}
+{"id": 65, "group": "context", "status": 200, "answer": "Elle a quatorze ans.\nPour donner l’âge, on emploie avoir. Avec elle, sa forme est a. Après quatorze, on écrit ans au pluriel.", "calls": 0, "ms": 2.707}
+{"id": 66, "group": "context", "status": 200, "answer": "une fleur.\nfleur 是阴性单数名词，冠词要与它的性和数一致，这里用 une。", "calls": 0, "ms": 2.231}
+{"id": 67, "group": "control", "status": 200, "answer": "I am twenty years old.\n\nJ'ai vingt ans.", "calls": 2, "ms": 8518.187}
+{"id": 68, "group": "control", "status": 200, "answer": "不能。尼斯是法国城市，但住在法国的人不一定是法国人。\n\nIl habite à Nice, mais il n'est pas forcément français.", "calls": 1, "ms": 4490.871}
+{"id": 69, "group": "control", "status": 200, "answer": "gâteau → gâteaux\nGrammalecte", "calls": 0, "ms": 2.476}
+{"id": 70, "group": "control", "status": 200, "answer": "I like winter\n\nJ'aime l'hiver.", "calls": 1, "ms": 2882.787}
+{"id": 71, "group": "control", "status": 200, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "calls": 0, "ms": 2.415}
+{"id": 72, "group": "control", "status": 200, "answer": "Écouter est un choix (vous faites attention). Entendre est automatique (le son arrive dans vos oreilles).", "calls": 1, "ms": 4341.925}

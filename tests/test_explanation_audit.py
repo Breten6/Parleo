@@ -39,6 +39,15 @@ class ExplanationTests(unittest.TestCase):
                 for text in proof.reasons:
                     self.assertTrue(text.strip())
 
+    def test_linguistic_quality(self):
+        for prompt in ["Corrige : Nous écoute le guide.", "Corrige : Je suis vingt ans."]:
+            proof=review.direct(prompt)
+            self.assertNotRegex(proof.render(2),r"\\bde [aeioué]")
+        for word in ("genou","joujou","hibou"):
+            proof=review.direct("Fix: trois "+word)
+            self.assertIn("rare",proof.render(2))
+            self.assertIn("un x",proof.render(2))
+
     def test_boundaries(self):
         for prompt in ["Correct: Elle la porte.", "Fix: Il aime deux beaux chevaux.",
                        "Fix: Je regarde le livre.", "Correct: Les gens sont ici.",

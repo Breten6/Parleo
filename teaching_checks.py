@@ -206,7 +206,10 @@ def compact(item, body, generate, check_direct):
     q=item.prompt
     language=item.response_language()
     follow_example=bool(item.turns and re.search(r"另.{0,5}例|换.{0,5}例|another .*example|un autre exemple",q,re.I))
-    french=bool((OUTPUT.search(q) or follow_example) and not WHY.search(q))
+    explicit_example=re.search(
+        r"\b(?:give(?: me)?|write|make) (?:a |one )?(?:new |different |another |short |simple )*"
+        r"(?:french )?(?:example|sentence) (?:with|using|containing)\b",q,re.I)
+    french=bool((OUTPUT.search(q) or follow_example or explicit_example) and not WHY.search(q))
     translation=bool(item.turns and re.search(r"traduire en anglais|translate (?:it|that) (?:in|into) english|翻译成英语",q,re.I))
     if translation:
         if item.turns[-1].answer.strip() in {uncertain(lang)["text"] for lang in ("English","French","Simplified Chinese")}:
@@ -243,7 +246,10 @@ def compact(item, body, generate, check_direct):
                         required=keys,additionalProperties=False)
     body["options"].update(num_predict=430,temperature=0)
     draft=generate()
-    answer=check_direct(draft["answer"]).strip("«»“”\" ")
+    answer=check_direct(draft["answer"]).strip()
+    if len(answer)>1 and (answer[0],answer[-1]) in (("«","»"),("“","”"),('"','"')):
+        if answer.count(answer[0])==(2 if answer[0]=='"' else 1):
+            answer=answer[1:-1].strip()
     if french:
         if bakery and not re.search(r"\bpetits? pains?\b",answer,re.I):
             raise Rejected("Use the requested bakery item without substitutes.")

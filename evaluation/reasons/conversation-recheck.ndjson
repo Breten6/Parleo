@@ -1,0 +1,24 @@
+{"id": 1, "group": "casual", "status": 200, "answer": "Tu connais bien Paul.\n主语 tu 要求动词用第二人称单数形式。connaitre / connaître 的直陈式现在时对应 connais。", "calls": 0, "ms": 177.769}
+{"id": 2, "group": "casual", "status": 200, "answer": "Elles finissent à midi.\nThe subject elles takes the third person plural verb form. In the present indicative of finir, that form is finissent.", "calls": 0, "ms": 5.564}
+{"id": 3, "group": "casual", "status": 200, "answer": "Nous apprenons le russe.\nAvec le sujet « nous », le verbe se met à la première personne du pluriel. Pour le verbe « apprendre », on écrit « apprenons » au présent de l’indicatif.", "calls": 0, "ms": 5.348}
+{"id": 4, "group": "casual", "status": 200, "answer": "Il vend trois journaux.\ntrois 表示不止一个，名词 journal 要用复数 journaux。", "calls": 0, "ms": 4.846}
+{"id": 5, "group": "casual", "status": 200, "answer": "Je vois deux animaux.\ndeux indicates more than one, so the noun animal takes its plural form animaux.", "calls": 0, "ms": 8.017}
+{"id": 6, "group": "casual", "status": 200, "answer": "Elle porte deux chapeaux.\n« deux » indique plusieurs éléments. Le nom « chapeau » se met donc au pluriel, « chapeaux ». Ce nom prend un x au pluriel.", "calls": 0, "ms": 7.189}
+{"id": 7, "group": "casual", "status": 200, "answer": "Ils ont sept ans.\n表示年龄用 avoir。ils 对应 ont。sept 后用复数 ans。", "calls": 0, "ms": 6.033}
+{"id": 8, "group": "casual", "status": 200, "answer": "Nous avons vingt-deux ans.\nUse avoir to express age. With nous, its form is avons. After vingt-deux, use the plural ans.", "calls": 0, "ms": 4.502}
+{"id": 9, "group": "casual", "status": 200, "answer": "Un train arrive.\nLe nom « train » est masculin singulier. L’article s’accorde en genre et en nombre, donc on emploie un.", "calls": 0, "ms": 8.214}
+{"id": 10, "group": "casual", "status": 200, "answer": "Son histoire est courte.\nhistoire 是阴性单数名词。所属人不变。紧跟在物主限定词后面的 histoire 以哑音 h 开头，所以用 son。", "calls": 0, "ms": 6.935}
+{"id": 11, "group": "premise", "status": 200, "answer": "mon adresse.\nThe possessive form does not change the noun’s gender. adresse is feminine singular. Keep the same owner. The next word, adresse, starts with a vowel sound, so the possessive form here is mon.", "calls": 0, "ms": 3.654}
+{"id": 12, "group": "premise", "status": 200, "answer": "mon horloge.\nLa forme du possessif ne change pas le genre du nom. Le nom « horloge » est féminin singulier. On garde le même possesseur. Devant « horloge », qui commence par un h muet, le possessif est mon.", "calls": 0, "ms": 4.439}
+{"id": 13, "group": "premise", "status": 200, "answer": "j’admire.\nadmire 以元音开头，主语 je 省音为 j’。动词形式 admire 保持不变。", "calls": 0, "ms": 5.552}
+{"id": 14, "group": "premise", "status": 200, "answer": "j’habite.\nhabite starts with a silent h, so je elides to j’. The verb form habite stays the same.", "calls": 0, "ms": 5.231}
+{"id": 15, "group": "premise", "status": 200, "answer": "la haine · féminin\nLe h aspiré empêche l’élision.\nGrammalecte", "calls": 0, "ms": 13.977}
+{"id": 16, "group": "premise", "status": 200, "answer": "deux prix.\ndeux 后面是复数。名词 prix 的单复数拼写相同。", "calls": 0, "ms": 3.737}
+{"id": 17, "group": "follow", "status": 200, "answer": "Mon amie arrive.\namie is feminine singular. Keep the same owner. The next word, amie, starts with a vowel sound, so the possessive form here is mon.", "calls": 0, "ms": 4.527}
+{"id": 18, "group": "follow", "status": 200, "answer": "Nous connaissons la ville.\n这里仍然是现在时。 主语 nous 要求动词用第一人称复数形式。connaitre / connaître 的直陈式现在时对应 connaissons。", "calls": 0, "ms": 5.601}
+{"id": 19, "group": "follow", "status": 200, "answer": "Je cherche trois bijoux.\n« trois » indique plusieurs éléments. Le nom « bijou » se met donc au pluriel, « bijoux ». Ce nom fait partie des rares noms en -ou qui prennent un x au pluriel.", "calls": 0, "ms": 10.077}
+{"id": 20, "group": "follow", "status": 200, "answer": "Elle a dix-neuf ans.\nThe tense stays in the present. Use avoir to express age. With elle, its form is a. After dix-neuf, use the plural ans.", "calls": 0, "ms": 6.34}
+{"id": 21, "group": "control", "status": 200, "answer": "我的地址", "calls": 1, "ms": 3993.632}
+{"id": 22, "group": "control", "status": 200, "answer": "Nous avons un chat.", "calls": 1, "ms": 1897.572}
+{"id": 23, "group": "control", "status": 200, "answer": "« Ta montre » signifie « your watch » en anglais.", "calls": 1, "ms": 4056.523}
+{"id": 24, "group": "control", "status": 200, "answer": "不能。说德语的人可能来自奥地利、瑞士或列支敦士登，不一定来自德国。", "calls": 1, "ms": 3501.757}

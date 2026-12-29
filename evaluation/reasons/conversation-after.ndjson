@@ -1,0 +1,24 @@
+{"id": 1, "group": "casual", "status": 200, "answer": "Tu connais bien Paul.\n主语 tu 要求动词用第二人称单数形式。connaitre / connaître 的直陈式现在时对应 connais。", "calls": 0, "ms": 140.555}
+{"id": 2, "group": "casual", "status": 200, "answer": "Elles finissent à midi.\nThe subject elles takes the third person plural verb form. In the present indicative of finir, that form is finissent.", "calls": 0, "ms": 3.936}
+{"id": 3, "group": "casual", "status": 200, "answer": "Nous apprenons le russe.\nLe sujet nous demande la première personne du pluriel. Au présent de l’indicatif de apprendre, on écrit apprenons.", "calls": 0, "ms": 4.157}
+{"id": 4, "group": "casual", "status": 200, "answer": "Il vend trois journaux.\ntrois 表示不止一个，名词 journal 要用复数 journaux。", "calls": 0, "ms": 3.085}
+{"id": 5, "group": "casual", "status": 200, "answer": "Je vois deux animaux.\ndeux indicates more than one, so the noun animal takes its plural form animaux.", "calls": 0, "ms": 2.617}
+{"id": 6, "group": "casual", "status": 200, "answer": "Elle porte deux chapeaux.\ndeux indique plusieurs éléments. Le nom chapeau se met donc au pluriel, chapeaux.", "calls": 0, "ms": 2.63}
+{"id": 7, "group": "casual", "status": 200, "answer": "Ils ont sept ans.\n表示年龄用 avoir。ils 对应 ont。sept 后用复数 ans。", "calls": 0, "ms": 2.876}
+{"id": 8, "group": "casual", "status": 200, "answer": "Nous avons vingt-deux ans.\nUse avoir to express age. With nous, its form is avons. After vingt-deux, use the plural ans.", "calls": 0, "ms": 2.611}
+{"id": 9, "group": "casual", "status": 200, "answer": "Un train arrive.\nLe nom train est masculin singulier. L’article s’accorde en genre et en nombre, donc on emploie un.", "calls": 0, "ms": 3.61}
+{"id": 10, "group": "casual", "status": 200, "answer": "Son histoire est courte.\nhistoire 是阴性单数名词。物主不变，物主限定词紧接着的 histoire 以哑音 h开头，这里用 son。", "calls": 0, "ms": 3.996}
+{"id": 11, "group": "premise", "status": 200, "answer": "mon adresse.\nThe possessive form does not change the noun’s gender. adresse is feminine singular. Keep the same owner. The next word, adresse, starts with a vowel sound, so the possessive form here is mon.", "calls": 0, "ms": 2.107}
+{"id": 12, "group": "premise", "status": 200, "answer": "mon horloge.\nLa forme du possessif ne change pas le genre du nom. Le nom horloge est féminin singulier. On garde le même possesseur. Devant horloge, qui commence par un h muet, le possessif est mon.", "calls": 0, "ms": 1.954}
+{"id": 13, "group": "premise", "status": 200, "answer": "j’admire.\nadmire 以元音开头，主语 je 省音为 j’。动词形式 admire 保持不变。", "calls": 0, "ms": 2.415}
+{"id": 14, "group": "premise", "status": 200, "answer": "j’habite.\nhabite starts with a silent h, so je elides to j’. The verb form habite stays the same.", "calls": 0, "ms": 2.355}
+{"id": 15, "group": "premise", "status": 200, "answer": "la haine · féminin\nLe h aspiré empêche l’élision.\nGrammalecte", "calls": 0, "ms": 10.586}
+{"id": 16, "group": "premise", "status": 200, "answer": "deux prix.\ndeux 后面是复数。名词 prix 的单复数拼写相同。", "calls": 0, "ms": 2.386}
+{"id": 17, "group": "follow", "status": 200, "answer": "Mon amie arrive.\namie is feminine singular. Keep the same owner. The next word, amie, starts with a vowel sound, so the possessive form here is mon.", "calls": 0, "ms": 3.888}
+{"id": 18, "group": "follow", "status": 200, "answer": "Nous connaissons la ville.\n这里仍然是现在时。 主语 nous 要求动词用第一人称复数形式。connaitre / connaître 的直陈式现在时对应 connaissons。", "calls": 0, "ms": 3.366}
+{"id": 19, "group": "follow", "status": 200, "answer": "Je cherche trois bijoux.\ntrois indique plusieurs éléments. Le nom bijou se met donc au pluriel, bijoux.", "calls": 0, "ms": 3.183}
+{"id": 20, "group": "follow", "status": 200, "answer": "Elle a dix-neuf ans.\nThe tense stays in the present. Use avoir to express age. With elle, its form is a. After dix-neuf, use the plural ans.", "calls": 0, "ms": 2.843}
+{"id": 21, "group": "control", "status": 200, "answer": "我的地址", "calls": 1, "ms": 3560.313}
+{"id": 22, "group": "control", "status": 200, "answer": "The word 'avons' is a form of the verb 'avoir' in the present tense, used with subjects like 'nous'. For example: 'Nous avons un chat.' However, no specific sentence containing 'avons' was provided in your request or prior conversation, so I cannot write a different sentence based on existing context. No examples can be created as per instructions.", "calls": 1, "ms": 5550.039}
+{"id": 23, "group": "control", "status": 200, "answer": "Ta montre » signifie « your watch » en anglais.", "calls": 1, "ms": 2532.922}
+{"id": 24, "group": "control", "status": 200, "answer": "不能。说德语的人可能来自奥地利、瑞士或卢森堡，不一定只来自德国。", "calls": 1, "ms": 3200.816}
