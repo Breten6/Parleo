@@ -11,8 +11,9 @@ import local_model
 from study import core
 import tutor
 
-rows = list(csv.reader(Path(__file__).with_name("holdout.tsv").open(), delimiter="\t"))
-assert len(rows) == len({row[2] for row in rows}) == 72
+suite=sys.argv[2] if len(sys.argv)>2 else "holdout"
+rows = list(csv.reader(Path(__file__).with_name(suite+".tsv").open(), delimiter="\t"))
+assert len(rows) == len({row[2] for row in rows}) == {"holdout":72,"conversation":24}[suite]
 assert local_model.MODEL == "qwen3.5:9b"
 with TestClient(core, headers={"X-Parleo":"tutor"}) as client, open(sys.argv[1],"x") as out:
     for i,(group,language,prompt,target,rationale,*prior) in enumerate(rows,1):

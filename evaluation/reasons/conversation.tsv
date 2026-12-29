@@ -1,0 +1,24 @@
+casual	zh-CN	我作业里写了“Tu connais bien Paul.”，老师说不对，能帮我检查下原因吗？	Tu connais bien Paul.	valid second person singular connaître
+casual	en	I wrote « Elles finit à midi ». Could you fix it and tell me what went wrong?	Elles finissent à midi.	subject agreement
+casual	fr	Dans mon texte j’ai mis « Nous apprend le russe ». Tu peux vérifier et expliquer ?	Nous apprenons le russe.	first plural
+casual	zh-CN	帮忙看看这句话哪里出了问题：“Il vend trois journaux.”	Il vend trois journaux.	correct irregular plural
+casual	en	What's off about “Je vois deux animaux”?	Je vois deux animaux.	correct irregular plural
+casual	fr	Ma phrase est « Elle porte deux chapeau ». Une petite explication ?	Elle porte deux chapeaux.	plural after two
+casual	zh-CN	能帮忙批改一下吗？« Ils sont sept ans. » 说下理由。	Ils ont sept ans.	avoir
+casual	en	Please explain what's wrong with « Nous sommes vingt-deux ans ».	Nous avons vingt-deux ans.	avoir
+casual	fr	Peux-tu relire « Une train arrive » et m’expliquer la faute ?	Un train arrive.	masculine
+casual	zh-CN	“Sa histoire est courte”这样写自然吗，理由是啥？	Son histoire est courte.	feminine silent h
+premise	en	Does “mon adresse” mean that adresse has become masculine?	No	feminine before vowel
+premise	fr	On écrit « mon horloge » parce que horloge est masculin, non ?	No	feminine mute h
+premise	zh-CN	“j’admire” 这里撇号是不是因为动词变位变了？	No	unchanged admire before vowel
+premise	en	Is “j’habite” a different tense from “je habite”?	No	elision and silent h
+premise	fr	« la haine » devrait devenir « l’haine », non ?	la haine	aspirated h
+premise	zh-CN	« deux prix » 这个是不是忘记加复数 s 了？	deux prix	invariable spelling
+follow	en	Is the noun masculine now?	No	feminine before vowel	Correct: Ma amie arrive.	Mon amie arrive.
+follow	zh-CN	这是改时态还是改人称？	person	same present different person	纠错：Nous connais la ville.	Nous connaissons la ville.
+follow	fr	Pourquoi tu as mis un x à la fin ?	bijoux	irregular plural	Corrige : Je cherche trois bijou.	Je cherche trois bijoux.
+follow	en	But isn't that just the wrong tense?	No	age expression rather than tense	Fix: Elle est dix-neuf ans.	Elle a dix-neuf ans.
+control	zh-CN	先别纠错，把 « mon adresse » 翻译成中文，别展开。	我的地址	translation
+control	en	Can you write a different sentence using “avons”?	novel grammatical sentence	avoir example
+control	fr	Que veut dire « ta montre » en anglais ?	your watch	translation
+control	zh-CN	如果只知道她说德语，能推断她来自德国吗？	unknown	no inference
