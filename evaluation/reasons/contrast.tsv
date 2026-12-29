@@ -1,0 +1,24 @@
+verb	Nous fait le lit.	Nous faisons le lit.	The subject nous takes a first person plural verb.	With nous use font.
+verb	Tu vas au cinéma.	Tu vas au cinéma.	With tu use vas.	The pronoun tu is third person singular.
+verb	Elle lis son courrier.	Elle lit son courrier.	Le verbe s’accorde avec le sujet elle.	Avec elle on écrit lis.
+verb	Vous bois de l’eau.	Vous buvez de l’eau.	动词根据主语 vous 变位。	vous 是第一人称复数。
+number	Il a quatre bateau.	Il a quatre bateaux.	The noun has a plural form after four.	The plural of bateau is bateaus.
+number	Je prends deux bus.	Je prends deux bus.	Deux appelle le pluriel du nom, ici sans changement.	Le pluriel de bus est buss.
+number	Tu vois trois château.	Tu vois trois châteaux.	这里的名词要用复数。	château 的复数是 châteaus。
+number	Je vois deux arbres.	Je vois deux arbres.	Two trees require a plural noun.	The plural of arbre is arbre.
+article	Un valise tombe.	Une valise tombe.	Valise is feminine singular so the article must agree.	Valise is masculine.
+article	Le cuisine est propre.	La cuisine est propre.	Cuisine est féminin singulier.	Cuisine est masculin.
+article	Une vélo passe.	Un vélo passe.	vélo 是阳性名词，所以用阳性冠词。	vélo 是阴性名词。
+article	Je vois une pont.	Je vois un pont.	Pont is masculine, which determines the article.	Pont is feminine.
+elision	Je explique le plan.	J’explique le plan.	Before a vowel je loses its final vowel.	This changes the conjugation.
+elision	Je invite Léa.	J’invite Léa.	Il faut une apostrophe pour marquer l’élision.	Il faut changer la conjugaison.
+elision	Je adore Paris.	J’adore Paris.	元音前 je 要省音。	这里要修改动词变位。
+elision	La île est petite.	L’île est petite.	The definite article elides before a vowel.	Île is masculine.
+possessive	Ta image est jolie.	Ton image est jolie.	The possessive changes before a vowel.	Image becomes masculine.
+possessive	Ma idée est bonne.	Mon idée est bonne.	Le possessif mon précède une voyelle.	Idée devient masculin.
+possessive	Sa amie est belle.	Son amie est belle.	物主限定词在元音前换形式。	amie 变成阳性。
+possessive	Mon voiture avance.	Ma voiture avance.	Use the feminine possessive before a consonant.	Voiture is masculine.
+age	Nous sommes dix ans.	Nous avons dix ans.	Express age with avoir.	Use être to express age.
+age	Elle est trente ans.	Elle a trente ans.	Pour donner l’âge, on utilise avoir.	On emploie être pour l’âge.
+age	Vous êtes quinze ans.	Vous avez quinze ans.	法语表达年龄用 avoir。	用 être 表达年龄。
+age	Ils sont huit ans.	Ils ont huit ans.	We use avoir when stating age.	With ils use avez.

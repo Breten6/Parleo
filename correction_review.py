@@ -84,7 +84,7 @@ def determiner(line, offset):
     word=first
     if rest and any(":A:" in tag for tag in fr.morphology(first)):
         second=rest.split()[0]
-        if fr.noun(second) and any(":A:" in t and (":s" in t or ":i" in t) for t in fr.morphology(first)):
+        if not any("/:V" in tag and ":3s" in tag for tag in fr.morphology(second)) and fr.noun(second) and any(":A:" in t and (":s" in t or ":i" in t) for t in fr.morphology(first)):
             word=second
     info=fr.noun(word)
     if not info or (word==first and rest and offset):
@@ -289,6 +289,40 @@ def proposal(item):
         return prove(clean(parts[1]).strip(" !?."))
 
 
+def explicit_facts(text):
+    """Compare positive lexical claims to attestations, independently of topic."""
+    low=re.sub(r"[«»“”]", "", text)
+    for word,label in re.findall(
+        rf"(?<![a-zà-ÿ])({WORD})\s*(?:是(?:一个)?|为|is (?:a |an )?|est (?:un |une )?)"
+        r"(?:名词|nom |noun )?(阴性|阳性|feminine|masculine|féminin|masculin)",low):
+        entry=fr.noun(word)
+        if entry and entry[0]!=("f" if label.startswith(("f","阴")) else "m"):
+            raise checks.Rejected("The stated gender contradicts the noun entry.")
+    for base,plural in re.findall(
+        rf"(?:plural (?:form )?of |pluriel de )({WORD}) (?:is|est) ({WORD})",low
+    )+re.findall(rf"({WORD})\s*的复数(?:形式)?是\s*({WORD})",low):
+        if (known:=fr.plural_form(base)) and known!=plural:
+            raise checks.Rejected("The stated plural contradicts the lexical entry.")
+    people="|".join(fr.PERSON)
+    person_pattern=r"(first|second|third|première|deuxième|troisième|第一|第二|第三)"
+    count_pattern=r"(singular|plural|singulier|pluriel|单数|复数)"
+    for subject,ordinal,number in re.findall(
+            rf"(?<![a-zà-ÿ])({people})\s*(?:is |est |是)(?:the |la )?{person_pattern}"
+            rf"(?:[ -]person | personne du |人称){count_pattern}",low):
+        index=("first","second","third","première","deuxième","troisième","第一","第二","第三").index(ordinal)%3
+        if (subject=="vous" and index==1) or subject=="on":
+            continue  # Semantic number may differ from grammatical agreement.
+        if number in ("plural","pluriel","复数"):
+            index+=3
+        if fr.PERSON[subject]!=index:
+            raise checks.Rejected("Check the stated person and number against the subject.")
+    for subject,word in re.findall(
+            rf"(?:with |avec |主语(?:是|为)?\s*)({people})\s*[,，]?\s*"
+            rf"(?:use |we use |on (?:écrit|emploie|utilise) |用|对应)\s*({WORD})",low):
+        if any(":Ip" in t and "/:V" in t for t in fr.morphology(word)) and not set(checks.analyses(subject,word)):
+            raise checks.Rejected("The claimed present form does not match this subject.")
+
+
 def audit(item, text):
     """Reject direct contradictions and high confidence unrelated rationales.
 
@@ -303,9 +337,7 @@ def audit(item, text):
         if re.search(r"(?:verb\w*|动词|词尾|terminaison).{0,30}(?<!不)(?<!不能)(?<!not )(?:加上?|ajout\w*|add(?:s|ing)?|takes?)\s*(?:an? |un )?['\"« -]*s(?![a-z])|"
                      r"(?<!not )(?:ajout\w*|add(?:s|ing)?)\s*(?:an? |un )?['\"« -]*s['\"» ]+.{0,16}(?:verb|terminaison)",low):
             raise checks.Rejected("Verify the actual third-person plural conjugation. Do not apply a noun suffix to a verb.")
-    for subject,word in re.findall(rf"(?:with |avec |主语(?:是|为)?\s*)\b({'|'.join(fr.PERSON)})\b\s*[,，]?\s*(?:use |we use |on (?:écrit|emploie|utilise) |用|对应)\s*({WORD})",low):
-        if any(":Ip" in t and "/:V" in t for t in fr.morphology(word)) and not set(checks.analyses(subject,word)):
-            raise checks.Rejected("The claimed present form does not match this subject.")
+    explicit_facts(low)
     proof=proposal(item)
     if not proof:
         return
@@ -315,7 +347,7 @@ def audit(item, text):
         return
     if re.search(r"\b(?:not|never|pas|aucun|without)\b|没有|并非|不是|不需要|不用",explanation):
         return
-    if proof.kind=="elision" and re.search(r"(?:change|correct|modifier|changer|改变|修改)(?: the | la |了|的是)?(?:conjugation|conjugaison|动词变位)",explanation):
+    if proof.kind=="elision" and re.search(r"(?:changes?|correct|modifier|changer|改变|修改)(?: the | la |了|的是)?(?:conjugation|conjugaison|动词变位)",explanation):
         raise checks.Rejected("Check apostrophe use. A pronoun or article elision alone does not change conjugation.")
     if proof.kind=="age" and re.search(r"(?:use|emploie|utilise|用)\s*['« ]*être.{0,24}(?:age|âge|年龄)",explanation):
         raise checks.Rejected("Use avoir to express age.")

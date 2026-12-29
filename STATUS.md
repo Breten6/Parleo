@@ -1,5 +1,11 @@
 # Parléo development status
 
+## In progress · Verified correction explanations
+
+- Isolated upgrade branch from bf1bbd2. No live changes yet. Qwen3.5 9B remains frozen. Local synthetic paraphrases train a separate topic reviewer. Resume only from the ignored checkpoint in private/reasons after confirming there is no active training process. The fixed stop time is 1798551212 UTC epoch seconds, or an earlier STOP file at the weekly allowance boundary.
+- Frozen independent questions, assessment rules and baseline in evaluation/reasons. Run PYTHONPATH=. python evaluation/reasons/report.py --baseline. The 72 targeted baseline replies scored 61 primary answers, 23 joint passes and 14 false claims including 7 beside correct answers. The contrast fixtures are development probes and are not part of the independent set.
+- Local dictionary checks, person/number audits, verified follow-ups, an isolated browser test and development probes are implemented. Preliminary checks retained 438/450 skill probes and 895/900 course tool probes. Next freeze the trained weights, check false rejections, run all regression suites and the paired candidate, then release only after all gates.
+
 ## Production · Guided lessons and course exams · v0.1.127
 
 - Fast-forwarded local main from 508a985 to 0283a03 after release checks. Four online SQLite backups under private/releases/before-course-20261228-231614 passed integrity checks. Restarted the existing Mobile and Online launchers. Public health reported v0.1.127. The public Chrome login and anonymous isolation smoke test passed, including POST forwarding. An unauthenticated course-map request returned 401. Preserved rows verified for accounts, languages, learning snapshots, history, recordings, images, usage and reminders. No database migration or permission changes. No GitHub push.
