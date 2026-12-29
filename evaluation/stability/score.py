@@ -33,3 +33,52 @@ def pairs():
 
 if __name__=='__main__':
     pairs()
+
+
+def dialogues(folder):
+    records=list(rows(folder))
+    flags=marks(here,records)
+    questions={}
+    for row in (here/'profiles.txt').read_text().splitlines():
+        kind,q,target=row.split('|')
+        if kind in ('A1','A2','B1'):
+            level=kind
+            n=0
+        else:
+            n+=1
+            questions[f'{level}-{n:02}']=(kind,target)
+    for name in sorted(folder.glob("*.json")):
+        stream=json.loads(name.read_text())
+        assert len(stream)==60 and set(questions)=={r['id'] for r in stream}
+        history=collections.defaultdict(list)
+        groups=collections.defaultdict(list)
+        for r in stream:
+            k=r['id']
+            kind,target=questions[k]
+            level,step=k.split('-')
+            score=flags[k,r['answer']]
+            values={key:int(key in score) for key in 'QGLX'}
+            explain=(kind in ('why','confusion','switch') or (kind=='correction' and target!='accept')
+                     or k in ('A2-17','A2-19','B1-10','B1-14'))
+            prev=history[level]
+            values.update(E=int('E' in score) if explain else None,
+                          S=int('S' in score) if kind=='confusion' else None,
+                          replay=values['Q'] if kind=='replay' else None,
+                          P=int(r['profile']['ok']),
+                          T=int(any(repeat(r['answer'],a) for a in prev[-3:])) if kind not in ('replay','review') else None)
+            prev.append(r['answer'])
+            for category in ('total',level,(int(step)-1)//5):
+                groups[category].append((r,values))
+        print(name.stem,stream[0]['commit'][:8])
+        for category,data in groups.items():
+            result=[]
+            for key in data[0][1]:
+                nums=[v[key] for _,v in data if v[key]!=None]
+                result.append(f'{key}{sum(nums)}/{len(nums)}')
+            print(category,*result,costs([r for r,_ in data]))
+        print("unmet",*[r['id'] for r,v in groups['total'] if not v['Q']])
+        print("requests with related signal",sum(bool(r["profile"].get("evidence")) for r in stream))
+
+
+if __name__=='__main__' and (here/'sessions').exists():
+    dialogues(here/'sessions')
