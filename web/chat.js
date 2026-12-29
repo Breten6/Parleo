@@ -388,6 +388,11 @@ function cancel(){
  if(job?.prompt&&!$('ask').value){$('ask').value=job.prompt;if(job.quote&&!quote)setQuote(job.quote)}
  job?.abort();job=null;draw();
 }
+// Remember causal predecessors when multiple edits race an in-flight history sync.
+function markScope(thread){
+ const edits=Array.isArray(thread.scopeEdits)?thread.scopeEdits:[];
+ thread.scopeEdits=[...edits.slice(-15),id()];
+}
 function submit(retry,chosen,version){
  if(job||!retry&&!$('ask').value.trim()&&!imagesUI.active)return;
  if(!retry&&imagesUI.active&&!imagesUI.prepare())return;
@@ -510,7 +515,7 @@ function submit(retry,chosen,version){
   d.active=threadId;
   if(retry)th.messages=th.messages.filter(x=>x.id!==m.id);
   th.messages.push(m);
-  if((m.scope||generation)&&!workbookPage&&!m.reference)th.scope=m.scope;
+  if((m.scope||generation)&&!workbookPage&&!m.reference){markScope(th);th.scope=m.scope;}
   if(requested&&!m.reference&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
  }))return;
  const ctrl=job=new AbortController();
@@ -1503,6 +1508,7 @@ function chooseLessons(){
   if(update(d=>{
    if(!current()){d.active=id();d.threads.unshift({id:d.active,started:Date.now(),messages:[]})}
    const th=d.threads.find(x=>x.id===d.active);
+   markScope(th);
    th.selection=rows.map(positionKey);th.scope=scopeOf(rows[0])||null;
    if(!current()?.selection||JSON.stringify(current().selection)!==JSON.stringify(th.selection))
     th.contextStart=th.messages.length;

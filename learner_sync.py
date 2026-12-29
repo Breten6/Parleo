@@ -62,6 +62,19 @@ class HistoryChanges(BaseModel):
     changes: dict[str, dict | None]
 
 
+def extends_scope(previous, incoming):
+    """Only advance selection when the server edit is a known ancestor."""
+    before = previous.get("scopeEdits")
+    after = incoming.get("scopeEdits")
+    if not (isinstance(before, list) and before and isinstance(after, list)
+            and 1 < len(after) <= 16 and before[-1] in after[:-1]
+            and all(isinstance(edit, str) for edit in after)
+            and len(set(after)) == len(after)):
+        return False
+    fields = {"scopeEdits", "scope", "selection", "contextStart"}
+    return all(previous.get(k) == incoming.get(k) for k in (previous.keys() | incoming.keys()) - fields)
+
+
 def extends_tutorial(previous, incoming):
     """Accept an in-flight update only when it preserves the entire saved attempt prefix."""
     if previous.get("type") != "tutorial" or incoming.get("type") != "tutorial":
@@ -118,7 +131,8 @@ def history(request: Request, data: HistoryChanges):
                 previous = json.loads(row[1])
                 # A queued answer can arrive after its pending message was uploaded.
                 completed = ("answer", "resultId")
-                progress = key.startswith("result:") and extends_tutorial(previous,item)
+                progress = ((key.startswith("result:") and extends_tutorial(previous, item))
+                            or (key.startswith("thread:") and extends_scope(previous, item)))
                 if not progress and not (key.startswith("message:") and previous.get("run") == item.get("run")
                         and not any(k in previous for k in completed)
                         and any(k in item for k in completed)):

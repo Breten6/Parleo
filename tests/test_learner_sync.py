@@ -52,6 +52,22 @@ class SyncTests(unittest.TestCase):
             pin.write_text("other")
             self.assertEqual(send({}).json()["changes"],{})
 
+    def test_scope_edit_after_reload_and_sibling_conflict(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
+            client = TestClient(mobile.study, headers={"X-Parleo": "sync"})
+            sign_in(client)
+
+            def send(**fields):
+                item = dict(id="a", **fields)
+                response = client.post("/learner/history", json={"revision": 0, "changes": {"thread:a": item}})
+                return response.json()["changes"]["thread:a"]
+
+            send(scopeEdits=["first"], selection=["1"])
+            cleared = send(scopeEdits=["first", "next"], selection=[])
+            self.assertEqual(cleared["selection"], [])
+            self.assertEqual(send(scopeEdits=["first", "other"], selection=["2"]), cleared)
+            self.assertEqual(send(scopeEdits=["next", "override"], side=True), cleared)
+
     def test_pending_tutorial_and_conflicting_device(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(learner_sync, "database", Path(folder)/"test.sqlite"):
             client = TestClient(mobile.study,headers={"X-Parleo":"sync"})
