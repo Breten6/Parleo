@@ -871,3 +871,20 @@ def match_workbook(item: workbook_match.Capture, request: Request):
                 pages.append(dict(**source, **layout))
     return (workbook_match.identify(item.text, pages)
             or workbook_match.locate(item.text, root, mapped))
+
+
+class CourseScope(BaseModel):
+    lessons: list[str] = Field(min_length=1,max_length=40)
+
+
+@router.post("/course-map")
+def course_map(item: CourseScope, request: Request):
+    """Resolve catalog IDs only. Never accept filenames, answer keys or page offsets."""
+    import course_map as curriculum
+    local(request)
+    keys = set(item.lessons)
+    rows = [x for x in catalog() if x["unit"]+":"+x["number"] in keys]
+    if len(keys)!=len(item.lessons) or len(rows)!=len(keys):
+        raise HTTPException(404)
+    return JSONResponse(curriculum.build(root,rows,student_pages,workbook_pages),
+                        headers={"Cache-Control":"private, no-store"})
