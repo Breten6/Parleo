@@ -1,12 +1,15 @@
 # Parléo development status
 
-## Local fix · English questions about French phrases
+## Production · v0.1.103 · English questions about French phrases
+
+- Fast-forwarded local main from 29e5f9f to 9927396. Restarted Mobile.command and Online.command without changing the gateway or login policy. Database backups in `private/releases/before-reader-query-20261228-212155/` passed integrity checks. Post-release verification found all prior account, history, snapshot, language, recording, usage and reminder rows intact.
+- Repeated 14 Node unit suites before the merge and all six isolated teacher browser suites on merged main. The first public health request timed out during restart. Retry and the public login page returned v0.1.103. `node tests/online.browser.cjs` passed mobile layout, invitation flow, anonymous isolation and POST forwarding. Authenticated tests used local disposable accounts only.
 
 - Reproduced both mixed-language cards on v0.1.102. The parser passed trailing English instructions to the French analysis and playback tools. An early return for classroom imperatives also bypassed intent extraction.
 - Main and Side Chat now resolve English lookups before treating bare classroom instructions as reading material. Pronunciation and meaning use the same French target as playback. A new follow-up can recover the target from a legacy card without rewriting stored history or recordings. Added offline reference cards for the isolated article and classroom phrase and a nasal vowel cue.
 - To reproduce, ask `un pronunciation in french`, then `trouvez la question meaning in french`. Play each card. Reload and ask `再读一遍`. The second French phrase should be used again. Check a different phrase with `What does ouvrez le livre mean in French?`.
 - All 14 Node unit suites passed. With PARLEO_EVAL_COURSE pointing to the authorized local course directory, `PYTHONPATH=. python tests/run_teacher.py` passed six isolated Chrome suites including the new query test at 390 and 1280 px. This test intercepts playback and checks its request body. The historical reading-list, language.test and side browser suites passed. The phrase browser suite initially timed out in a worktree without .venv/bin/slide-ocr and passed unchanged after linking the project environment, with simulated voice.
-- These are bounded request patterns. Free-form multilingual questions are not fully classified. Existing incorrect cards are unchanged. Resend the question for a new card. No deployment or cloud synthesis in this check.
+- These are bounded request patterns. Free-form multilingual questions are not fully classified. Existing incorrect cards are unchanged. Resend the question for a new card. No live cloud synthesis was requested.
 
 ## Production · v0.1.102 · Chat-first teacher
 
