@@ -30,6 +30,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.match(await p.innerText('#recallSession'),/1 \/ 1/);await p.click('#endPractice');
   await p.click('#fresh');assert.doesNotMatch(await send('继续上一轮练习'),/aller/);
   await send('模拟考试');await p.click('.tutorTool');assert.match(await p.innerText('#recallSession'),/1 \/ 10/);
+  assert.equal(await p.locator('#hintCard').count(),0);
+  await p.click('#submitExam');await p.waitForSelector('#examResults');
   await p.click('#endPractice');await p.setViewportSize({width:1280,height:810});await shot('toolsDesktop');
   await p.evaluate(()=>{bank.add(['âge'],'studied');bank.add(['pas'],'revise')});
   assert.match(await send('只使用我目前学过的词汇出题'),/1 题/);

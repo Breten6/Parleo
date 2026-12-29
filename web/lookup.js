@@ -85,6 +85,7 @@
   }
  }
  document.addEventListener('click',e=>{
+  if(window.assessment?.active())return;
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!e.detail||!getSelection().isCollapsed)return;
   const target=e.target;
   if(!target.closest('.bodyText,.bubble,.wordExample,.sentenceText,#excerpt,#bookNotes,#trackName,#lines .row,#draftView [lang=fr],#player h1,dialog p,dialog h3,.answer td'))return;

@@ -55,6 +55,7 @@ window.coach=(()=>{
   start(name+' · présent',items,source);
  }
  function draw(s){
+  if(s.source?.exam)return assessment.draw(s);
   const active=s.phase!=='done',q=s.items[s.index];
   shell(s.title,active);
   let sent=false;
@@ -306,10 +307,11 @@ window.coach=(()=>{
   const zh=lang==='zh-CN';
   const pick=(en,cn)=>zh?cn:en;
   if(name==='plan')return {tool:name,text:pick('Open your current plan and choose a duration.','打开今日计划，选择练习时长。')};
-  if(['grammar','exam'].includes(name)){
+  if(name==='exam')return {tool:name,text:pick('A1 grammar exam','A1 语法测验')+' · 10'};
+  if(name==='grammar'){
    const topics=history().filter(g=>g.errors).map(g=>g.key);
-   const items=grammarTopics.slice().sort((a,b)=>Number(topics.includes(b.key))-Number(topics.includes(a.key))).slice(0,name==='exam'?10:5);
-   return {tool:name,text:(name==='exam'?pick('A1 mini exam','A1 模拟测验'):pick('Grammar','语法专项'))+' · '+items.length,topics:items.map(q=>q.key)};
+   const items=grammarTopics.slice().sort((a,b)=>Number(topics.includes(b.key))-Number(topics.includes(a.key))).slice(0,5);
+   return {tool:name,text:pick('Grammar','语法专项')+' · '+items.length,topics:items.map(q=>q.key)};
   }
   const session=sessions().find(s=>s.source?.threadId===threadId&&(name!=='resume'||s.phase!=='done'));
   if(!session)return {text:pick('No matching practice in this chat. Check Today for other sessions.','此对话没有对应练习。其他任务可在今日查看。')};
@@ -327,6 +329,7 @@ window.coach=(()=>{
   if(r.tool==='plan'){location.hash='today';showPanel();return}
   const prior=sessions().find(s=>s.source?.messageId===source.messageId&&s.phase!=='done');
   if(prior){draw(prior);return}
+  if(r.tool==='exam'){assessment.start(r.text,source);return}
   if(r.topics){start(r.text,r.topics.map(k=>grammarTopics.find(q=>q.key===k)).filter(Boolean),source);return}
   const session=sessions().find(s=>s.id===r.session&&s.source?.threadId===source.threadId);
   if(!session){shell(t('Session unavailable','原练习不可用'));return}

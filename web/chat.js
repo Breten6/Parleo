@@ -1198,6 +1198,9 @@ function setQuote(text){
  quoteBox.replaceChildren(el('blockquote',text),remove);
 }
 window.studyChat={attach,side:openSide,close:closeSide};
+window.addEventListener('teacher-stop',()=>{
+ closeSide();cancel();selectionBar.hidden=true;
+});
 const parked=new Map();
 const sideInfo=el('div','','contextLabel');
 sideQuote.before(sideInfo);
@@ -1340,7 +1343,7 @@ selectionBar.onpointerdown=e=>e.preventDefault();
 document.addEventListener('selectionchange',()=>{
  const selection=getSelection();
  selectionBar.hidden=true;
- if(!selection.rangeCount||selection.isCollapsed)return;
+ if(window.assessment?.active()||!selection.rangeCount||selection.isCollapsed)return;
  const range=selection.getRangeAt(0);
  const parent=range.commonAncestorContainer;
  const host=(parent.nodeType===1?parent:parent.parentElement)?.closest('#thread,#lines,#readLines,#excerpt,#bookNotes,#chapterTerms,#bankRows,.wordExample,#sideLog,dialog,#draftView');
