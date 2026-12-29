@@ -1,0 +1,459 @@
+[reading]
+la valise|la valise pronunciation
+sous le pont|How do we pronounce sous le pont in French?
+les oiseaux|les oiseaux IPA please
+mon oncle|Give me pronunciation of mon oncle
+tout à fait|How to pronounce tout à fait?
+voilà|voilà meaning in English
+nous partons|nous partons pronunciation and meaning
+prenez le bus|prenez le bus meaning in french
+lisez ce texte|lisez ce texte meaning?
+cherchez le numéro|cherchez le numéro pronunciation in French
+écoutez le dialogue|écoutez le dialogue IPA
+je suis ici|What does je suis ici mean?
+il pleut|What does ‘il pleut’ mean in French?
+quatre|pronunciation for quatre
+un jour|pronounce un jour
+par ici|Please read aloud par ici
+chez Paul|what's the meaning of chez Paul?
+il est midi|translate il est midi
+la lune|play la lune
+un dessert|French pronunciation of un dessert
+l’heure|How do I say “l’heure” out loud in French?
+la cuisine|how is la cuisine pronounced?
+un livre|how is un livre pronounced in French?
+le lait|how do you read le lait in French?
+vous venez|can you pronounce vous venez for me?
+arrêt|tell me the pronunciation of arrêt
+bonjour madame|What is the IPA for bonjour madame?
+fleur|fleur phonetic transcription
+du pain|du pain in IPA
+ça marche|meaning and pronunciation of ça marche
+nous avons|please give me the meaning of nous avons
+j’écoute|what does j’écoute mean in English please?
+la pharmacie|Could you read la pharmacie aloud?
+le musée|le musée pronunciation please!
+trois heures|pronounce: trois heures
+un arbre|请读出 un arbre
+en ville|en ville 的音标是什么
+la chaussure|la chaussure 怎么发音？
+à demain|翻译 à demain
+on arrive|这句话什么意思 on arrive
+je rentre|帮我读一下 je rentre
+trente|trente 读音
+l’argent|l’argent 是什么意思
+vos amis|怎么念 vos amis
+les filles|les filles 的语音
+le matin|我想听一下 le matin
+beaucoup|给 beaucoup 标音
+à côté|请朗读「à côté」
+il fait froid|il fait froid 中文意思
+acheter|音标和翻译 acheter
+dans un an|dans un an 念一下
+la gare|la gare 怎么读
+le soir|请播放 le soir
+il est tard|读给我听 il est tard
+on danse|on danse 翻成中文
+un taxi|un taxi 的意思和用法
+chanson|chanson 给我法语发音
+je voyage|我想知道 je voyage 的发音
+il court|il court 的 IPA
+vos enfants|vos enfants 怎么连读
+le mur|Comment prononcer le mur ?
+sur le toit|Prononcez sur le toit
+mon frère|prononce mon frère
+la porte|Lis la porte
+cinq minutes|Comment se prononce cinq minutes ?
+le poisson|Que signifie le poisson ?
+tout de suite|Que veut dire tout de suite ?
+au revoir|Que signifie « au revoir » ?
+un bateau|Comment on prononce un bateau ?
+deux ans|La prononciation de deux ans
+autour|Prononciation de autour
+ça va mieux|Ça veut dire quoi « ça va mieux » ?
+une baguette|Traduis une baguette en anglais
+la voiture|Comment lire la voiture ?
+du café|Lis à voix haute du café
+Trouvez les réponses.|Trouvez les réponses.
+Cherchez la rue|Cherchez la rue
+Lisez ensemble|Lisez ensemble
+Ouvrez la fenêtre|Ouvrez la fenêtre
+Écoutez cette chanson|Écoutez cette chanson
+Regardez le tableau|Regardez le tableau
+un ami français|un ami français — pronunciation in French
+aujourd’hui|‘aujourd’hui’ pronunciation
+tous les jours|tous les jours: audio
+hôtel|hôtel IPA and meaning
+la main|la main, meaning in english?
+la mer|Give me the IPA of la mer.
+parler|parler meaning & pronunciation
+là-bas|What does là-bas mean in french?
+qu’est-ce que c’est|what does qu’est-ce que c’est mean?
+[boundary]
+Why do you pronounce the s here?
+What is IPA used for?
+Compare the pronunciation of ou and u
+Is my pronunciation good enough?
+Explain the meaning of liaison in linguistics
+Can I change the audio speed?
+Please don't read the next line
+Don't pronounce this
+Is the audio cache shared?
+Why is there no audio?
+How do I improve my pronunciation?
+Which word has a different meaning?
+His pronunciation is too fast
+Can you explain the pronunciation rules for h?
+What does IPA stand for?
+How much audio quota is left?
+The pronunciation of the speaker is wrong
+Is there a pronunciation guide?
+Audio stopped after two seconds
+Do not read this aloud
+Please translate this into French
+Can you translate into French?
+I cannot hear the audio
+Can you play it more slowly next time?
+Why are these words silent?
+朗读按钮在哪里？
+不要朗读 il vient
+别读出来
+发音不对怎么办
+能改语音的速度吗
+语音无法播放
+发音规则能总结一下吗
+怎么关闭语音
+这里语音是不是坏了
+我不想听发音
+为什么不能翻译
+教材发音练习在哪
+这不是我要的意思
+什么意思我没听懂
+音标显示错误
+Pourquoi prononcer le t ?
+Comment améliorer ma prononciation ?
+Ne lis pas cette phrase
+Le bouton audio est cassé
+Quelle est la différence de prononciation entre ces mots ?
+[commands]
+plan|今天该学什么
+plan|请给我今日计划
+plan|What should I study today?
+plan|today's plan
+plan|Start a quick practice
+plan|Give me a quick practice
+plan|来一次五分钟快练
+plan|我今天应该学什么？
+plan|今天学什么好
+resume|继续练习
+resume|请继续未完成的训练
+resume|继续刚才的测试
+resume|Resume my last practice
+resume|resume the previous quiz
+resume|Resume session
+resume|Continue my last quiz
+resume|接着上次练习
+again|再练一次吧
+again|请再考我
+again|test me again!
+again|please quiz me again
+again|再来一轮相同练习
+mistakes|复习错题
+mistakes|整理今天的错题
+mistakes|重练错题吧
+mistakes|Review last mistakes
+mistakes|Show my last mistakes
+mistakes|Practice my mistakes
+mistakes|复习一下我的错题
+exam|请开始模拟考试
+exam|start a mock exam
+exam|模拟测验
+exam|please start mock exam
+exam|来一次模拟测试
+grammar|语法专项练习
+grammar|请开始语法练习
+grammar|start grammar practice
+grammar|来一轮语法专项
+-|再考我 prendre 的变位
+-|模拟考试是什么意思
+-|继续练习这个短语的发音
+-|今天学什么用法语怎么说
+-|Please don't start a mock exam
+-|Show my mistakes in this sentence
+-|不需要复习错题
+[context]
+donnez votre adresse|donnez votre adresse|请再读一遍
+il neige|il neige|请给我法语音标
+je dors|je dors|pronunciation please
+elle étudie|elle étudie|How do we pronounce it?
+le chat|le chat|read this
+du thé|du thé|这个怎么读
+en retard|en retard|这句话什么意思？
+la plage|la plage|meaning?
+le jardin|le jardin|play that
+la liste|la liste|怎么念
+ça suffit|ça suffit|translate it
+la forêt|la forêt|What does it mean?
+un ami|un ami|How is it pronounced?
+cet homme|cet homme|What about its pronunciation?
+la table|la table|Read it aloud
+elles arrivent|elles arrivent|Please play it again
+un café|un café|再听一遍
+des livres|des livres|播放上一句
+bonne nuit|bonne nuit|再念一次
+l’eau|l’eau|音标呢
+le livre|frère|le livre pronunciation
+une orange|une pomme|une orange meaning
+Paris|Lyon|pronounce Paris
+tu viens|je pars|tu viens 怎么念
+vos noms|ton nom|read vos noms
+la chaise|le bus|la chaise 的发音
+j’aime le dessin|la radio|what does j’aime le dessin mean?
+trois|quatre|读一下 trois
+vingt|cent|vingt IPA
+papa|maman|papa 怎么读
+rue|route|pronunciation of rue
+la photo|le film|la photo 中文意思
+au marché|au stade|au marché 读音
+les voisins|les enfants|les voisins, pronunciation
+vous partez|nous arrivons|vous partez pronunciation in French
+-|demain|我今天不想听语音
+-|je vais bien|为什么这个发音不一样
+-|lunettes|How do I change the pronunciation settings?
+-|bonsoir|Explain the meaning of the subjunctive
+-|extérieur|Translate “good morning” into French
+-|porte|Je cherche un appartement
+-|soleil|我要练习动词变位
+-|cinéma|昨天我读了什么
+-|lettre|我想了解发音规则
+-|chat|Do you know my pronunciation level?
+[location]
+s12|教材第十二页
+w14|练习册第十四页
+s15|学生书第15页左栏
+w16|workbook page 16
+s17|p. 17
+s18|第十八页课文
+w19|练习册P19第1题
+s20|page 20 left column
+s21|看教材 P21
+w22|练习册第22页右边
+s23|学生书23页
+w24|workbook p.24
+s25|书中第25页
+s26|印刷第26页
+w27|workbook 27页
+s28|Textbook p28
+s29|课本第29页
+s30|学生书第三十页
+w32|Practice workbook page 32
+s33|教材印刷页 33
+p34|PDF第34页
+p35|Student PDF page 35
+q36|练习册 PDF 第36页
+q37|workbook PDF page 37
+p38|PDF 38
+p39|教材 PDF P39
+p40|PDF page 40
+q41|练习册PDF41页
+p42|PDF p.42
+q43|workbook pdf 43
+w44|cahier d’exercices page 44
+s45|manuel page 45
+w46|cahier p. 46
+s47|livre de l’élève p.47
+w48|page 48 du cahier
+w49|练习册第４９页
+s50|教材第５０页
+w51|练习册 p. 51
+s52|学生用书第五十二页
+w53|workbook printed page 53
+-|lesson 6 exercise 4
+-|课文第12行
+-|第一册第五课
+-|练习册第3题
+-|unit 9, lesson 35
+[memory]
+todayA|请打开今天的文章
+todayD|今天的对话
+priorA|昨天的文章
+priorD|帮我找到昨天的对话
+todayA|请找到今天生成的短文
+todayD|播放最近的对话
+todayA|调出上次的文章
+priorA|找一下昨天写的故事
+priorD|请重读昨天的那段对话
+todayD|找到今天你写的对话
+todayA|打开最近的短文
+todayD|上次的对话
+priorA|播放昨天的那篇文章
+priorD|打开昨天生成的那段对话
+todayA|今天的故事
+todayD|打开今天的那段对话
+todayA|最近的文章
+priorA|昨天的那篇短文
+priorD|找一下昨天的对话
+todayD|调出今天的对话
+todayA|Show my latest article
+priorA|Open yesterday’s story
+todayD|Replay today's dialogue
+priorD|Find yesterday's dialogue
+todayA|Show today's story
+todayD|open my last dialogue
+todayA|Open the latest story
+priorA|Find my article from yesterday
+priorD|show me yesterday’s conversation
+todayD|open today's dialogue
+todayA|Continue reading my last article
+priorA|read yesterday's article
+priorD|Open my dialogue from yesterday
+todayA|找出最近的那篇文章
+priorA|帮我看看昨天的故事
+-|不要打开上次的文章
+-|昨天的文章讲了什么？
+-|今天的文章有多少词？
+-|给我写一篇今天的故事
+-|帮我写一段新的对话
+-|How do I open my last article?
+-|Don't play yesterday's story
+-|Open my last exercise
+-|昨天的词库
+-|最近的对话靠谱吗
+[examples]
+yes|Nous préparons une soupe.
+yes|Tu vas chez ta tante.
+yes|Les fleurs sont rouges.
+yes|Je ne bois pas de lait.
+yes|Ils se lèvent tôt.
+yes|Elle est rentrée hier.
+yes|J’ai vingt-trois ans.
+yes|Vous finissez à midi.
+yes|On prend le bus.
+yes|L’hôtel est près du port.
+yes|Il a très faim.
+yes|Cette fille est heureuse.
+yes|Le garçon joue du piano.
+yes|Mes amis font du vélo.
+yes|Elle sait nager.
+yes|Tu es en avance.
+yes|Nous lisons un roman.
+yes|Elles ont soif.
+yes|Le chat dort ici.
+yes|J’écoute la radio.
+no|Tu mange une pizza.
+no|Je vais à le marché.
+no|Nous joue au tennis.
+no|Vous sont ici.
+no|Il es professeur.
+no|Ils habite à Nice.
+no|Elle a une petit maison.
+no|La table est vert.
+no|Je suis quinze ans.
+no|Nous sommes soif.
+no|Il est faim.
+no|C’est un chaise.
+no|Vous prend le train.
+no|Je lis ___ livre.
+no|Il aime [fruit].
+no|Je mange des 蘑菇.
+no|I love French bread.
+no|<b>Bonjour</b>
+no|Elle aime ...
+no|Les chats dort.
+no|Tu as une stylo.
+no|Nous va à Paris.
+no|Elles sont arrivé.
+no|Je veux une pomme bleux.
+no|Elle préfère http://example.org
+[nouns]
+la route|What is the gender of route?
+le lac|gender of lac
+la plage|plage的性别
+le pont|pont 是阴性还是阳性
+la fête|Quel est le genre de fête ?
+le bras|Definite article for bras
+la bouche|bouche 的定冠词
+le couteau|Which definite article goes before couteau?
+la lumière|Is lumière feminine or masculine?
+le bateau|bateau 是什么性？
+la nuit|le nuit or la nuit
+le soleil|le soleil ou la soleil
+la chaussure|chaussure 用什么定冠词
+le repas|repas的阴阳性
+la fenêtre|what's the gender of fenêtre?
+le plafond|Is plafond feminine?
+la voiture|Is voiture a feminine noun?
+le problème|problème 是阳性还是阴性？
+la question|question 是阴性吗？
+le bureau|bureau 是阳性吗
+la fourchette|Article défini de fourchette ?
+le fromage|fromage 性别
+la rivière|genre de rivière
+le cahier|genre du mot cahier
+la classe|la classe ou le classe
+le train|which article for train?
+la rue|rue 阴性还是阳性
+le jardin|What is the definite article for jardin?
+la pomme|gender of pomme
+le voyage|voyage 的性别是什么？
+la bibliothèque|bibliothèque 是什么词性和性别
+le poisson|poisson 是阴性还是阳性？
+la cuisine|Is cuisine masculine?
+le ballon|ballon 的阴阳性
+la ville|ville 前面的定冠词是什么
+le marché|Quel est le genre de « marché » ?
+la main|la main / le main
+le moteur|gender of “moteur”
+la saison|saison，阴性还是阳性？
+le téléphone|definite article of téléphone
+la clé|clé 的性别
+le stylo|stylo, masculine or feminine?
+la chanson|Quel est le genre de chanson ?
+le pays|pays 的定冠词
+la porte|Is porte a masculine noun?
+[verbs]
+je chante|conjugate chanter
+nous allons|aller现在时变位
+il dort|conjuguez dormir
+vous sortez|forms of sortir
+tu parles|parler forms
+elles rentrent|rentrer with elles in the present
+nous nageons|present tense of nager for nous
+vous voulez|conjugate vouloir for vous
+tu peux|pouvoir 的 tu 变位
+je vois|voir 的 je 现在时
+on dit|dire au présent avec on
+vous écrivez|écrire 现在时 vous 怎么变位
+ils sont|être 的六个人称变位表
+il faut|What is the present form of falloir with il?
+nous tenons|conjugate tenir in the present
+vous lisez|lire conjugation
+tu fais|faire 的现在时变位
+je bois|boire present tense
+il comprend|conjugaison de comprendre
+nous finissons|finir的各种变位
+tu attends|attendre au présent avec tu
+ils parlent|parler with ils
+nous ouvrons|conjugate ouvrir with nous
+je prends|prendre maintenant avec je au présent
+vous venez|venir 现在时变位表
+je serai|être 的简单将来时变位
+nous irons|conjugate aller in the simple future
+il verra|simple future of voir
+tu devras|devoir au futur simple avec tu
+vous aurez|avoir 简单将来时 vous
+je ferai|faire simple future conjugation
+nous pourrons|pouvoir au futur simple
+ils voudront|vouloir 的简单将来时变位
+il saura|conjuguez savoir au futur simple
+tu liras|conjugate lire in the simple future for tu
+nous étions|imperfect of être
+il allait|conjugate aller in the imperfect
+je voulais|vouloir 的未完成过去时变位
+vous aviez|avoir à l’imparfait avec vous
+ils finissaient|finir 未完成过去时变位
+nous pensions|penser imperfect conjugation
+tu vivais|conjugate vivre in the imperfect with tu
+je travaillais|travailler imparfait
+vous disiez|dire 的未完成过去时变位表
+il faisait|faire à l’imparfait

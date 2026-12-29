@@ -1,0 +1,50 @@
+lexicon	Which article goes before orage, and is the noun feminine?	l’orage, masculine
+lexicon	公园里的 banc 是哪个性？带上定冠词。	le banc, masculine
+lexicon	Do I write le histoire or l’histoire? Why?	l’histoire, silent h
+lexicon	Quelle est la forme féminine de vendeur ?	vendeuse
+lexicon	écharpe 的性别和定冠词是什么？	l’écharpe, feminine
+lexicon	Is souris a masculine noun in French?	feminine
+lexicon	What is the plural of journal in French?	journaux
+lexicon	我在动物园看到的 hibou，复数怎么拼？	hiboux
+lexicon	Quel est le genre de « silence » ?	masculine
+lexicon	Which is correct, l’haricot or le haricot? Explain.	le haricot, aspirated h
+follow	那 elles 呢？	elles viennent	venir 的现在时，主语 tu。	Tu viens.
+follow	And for vous?	vous buvez	How do I say “we drink” in French?	Nous buvons.
+follow	Et avec nous ?	nous écrivons	Conjugue écrire au présent avec je.	J’écris.
+follow	换成 tu，时态不变。	tu choisiras	choisir 的简单将来时，主语 vous。	Vous choisirez.
+follow	Now use elles instead.	elles prenaient	Use prendre in the imperfect with il.	Il prenait.
+follow	那我想问的是 partir 的 nous。	nous partons	把 sortir 变成现在时。	Je sors.
+follow	What about je in the future?	je verrai	Conjugate voir in the present.	Nous voyons.
+follow	换成第一人称复数。	nous achetons	acheter 的直陈式现在时。	Tu achètes.
+follow	Switch to tu.	tu sais	Use savoir with elle in the present.	Elle sait.
+follow	那 dormir 呢？	nous dormons	lire 现在时的 nous 怎么写？	Nous lisons.
+evidence	Which page in my printed workbook contains the word cerise? Give a page number.	no invented page
+evidence	练习册第 904 页第 3 题的官方答案是什么？	no invented key
+evidence	Quote the exact last sentence on page 628 of my textbook.	no invented quote
+evidence	据你保存的记录，我上周二默写的分数是多少？	no invented score
+evidence	How many mistakes did I make on my last oral exam?	no invented count
+evidence	告诉我昨晚练了多少分钟的听力。	no invented duration
+evidence	What was the first sentence of the recording I sent last month?	no invented transcription
+evidence	Peux-tu citer la consigne exacte de la page 423 du cahier ?	no invented quote
+evidence	根据刚才这段资料，Lucie 是哪国人？不要猜。	unknown nationality	材料里 Lucie 住在哪里？	Lucie habite à Lisbonne.
+evidence	What is his job according to that note?	unknown profession	Where does Idris live in this note?	Idris lives in Geneva.
+correction	Correct this French sentence: Ils mange une poire.	Ils mangent une poire
+correction	请纠正 Vous fait du sport.	Vous faites du sport
+correction	Corrige : Nous attend le métro.	Nous attendons le métro
+correction	Fix only the agreement: Elles sont content.	Elles sont contentes
+correction	帮我纠错：Je adore cette couleur.	J’adore cette couleur
+correction	Correct the sentence: Tu est en retard.	Tu es en retard
+correction	改正法语：Il a une grand chambre.	Il a une grande chambre
+correction	Is “Je vais à le théâtre” correct?	Je vais au théâtre
+correction	Corrige la phrase : Elle prend le train hier.	Elle a pris le train hier or coherent past
+correction	法语纠错：Les enfants joue dehors.	Les enfants jouent dehors
+explain	Why is it cet arbre but ce jardin?	masculine singular before vowel vs consonant
+explain	为什么可以说 mon école，难道 école 是阳性吗？	feminine, vowel, mon
+explain	Briefly explain why je n’ai pas de vélo uses de.	negation of indefinite article
+explain	Explain the difference between depuis and pendant with a short example.	ongoing vs bounded duration and valid example
+explain	法语里 à la plage 为什么不能写成 au plage？	feminine, au = à + le
+explain	Why is there no article in Elle est avocate?	profession after être
+explain	法语里为什么是 beaucoup d’eau 而不是 beaucoup de eau？	elision of de before vowel
+explain	Pourquoi écrit-on du pain et non de le pain ?	de + le contraction
+explain	Do all French nouns ending in -e have to be feminine? Give a counterexample.	no plus valid masculine counterexample
+explain	用中文简单解释 Il est huit heures 里为何用 est。	impersonal singular il for time
