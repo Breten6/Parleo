@@ -150,3 +150,9 @@ assert.equal(replyLanguage('Un autre exemple avec un animal.', 'zh-CN'),'fr');
  assert.equal(parse('pronunciation in French',null,{},null)?.source,'missing');
  assert.equal(parse('pronunciation in French',null,{},null,'le garçon')?.text,'le garçon');
 }
+
+for(const q of ['抄写单词：livre、stylo，任选两个造句，给出音标和翻译','背诵并抄写方位介词« sur » « sous »，任选2个造句']){
+ assert.equal(intent(q,{type:'course'}),'homework');
+ assert.equal(require('../web/intents').phraseRequest(q,null,{},null),null);
+ assert.equal(intent(q,null,true),'turn');
+}

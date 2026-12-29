@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Local branch · Playable vocabulary homework
+
+- Chat and Side Chat display ordered French vocabulary assignments with IPA, Chinese and English meanings, optional practice, explicit save, and playback for individual terms, the term loop or a single example. Existing saved answers are unchanged. Regenerate an old short reply to obtain the new format.
+- Reproduce in Chat with `Copy "sur", "sous", "devant", "derrière", "dans", "près de". Write two sentences.` Expect six terms in order, two translated sentences, and no synthesis until playback. The same flow handles Chinese prompts with French guillemets or comma-separated words. Limits are 20 distinct terms and one example per selected term.
+- Reviewed entries are local. Missing entries use one bounded local model call. The server owns term alignment and IPA. Unavailable or rejected content is flagged for retry. Model-generated translations still need human judgement. Playback uses the existing voice and recording cache. Forvo mode opens a human recording search.
+- Passed `python -m unittest discover -s tests -p 'test_*.py' -v` (173 tests), 16 non-browser Node test files, `node --check` for web JS and test CJS, and `git diff --check`. Ran `python tests/run_teacher.py` with an authorized local course and disposable accounts (10 suites), then reran the vocabulary browser test after strengthening model output checks. The separate local browser harness passed glossary, language.test, chat, phrase, context, side and writing. Tested 320, 375, 390, 430, 768, 1280 and 1440 px, English and Chinese, reload, explicit save as studied, recall and playback controls.
+- Tested local Qwen3.5 9B with two unseen groups (umbrella, bicycle, window and orange, apple, strawberry). Thomas returned nonempty WAV audio for all six prepositions and both sentences. Browser cache hits used simulated audio. No live Google synthesis, external Forvo lookup or physical device test. No deployment or account migration. Next verify provider playback on a device before release.
+
 ## Production · Checked correction explanations · v0.1.135
 
 - Local main fast-forwarded from bf1bbd2 to 9f6ca98. Verified the existing public health endpoint, Chrome login, invite entry point, mobile layout, anonymous isolation and POST forwarding. The four pre-release SQLite backups in private/releases/before-reasons-20261229-082514 passed integrity checks. Compared accounts, language choices, learning snapshots, history, usage, reminders, images and recordings against the backup after restarting Mobile and Online. No missing rows or permission changes. No GitHub push or signed-in production drill.

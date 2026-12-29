@@ -8,6 +8,7 @@ import grammar_match
 import teaching_checks as checks
 import teacher_policy
 import sentence_writing
+import vocabulary_homework
 import lesson_search
 import workbook_match
 import workbook_index
@@ -565,6 +566,23 @@ def teach(item, body, *, revision=False, reason="", policy=None):
 @router.post("/reply")
 def reply(item: Turn, request: Request):
     local(request)
+    if assignment := vocabulary_homework.parse(item):
+        request.state.teaching_policy = "homework.vocabulary"
+        generated = None
+        if (assignment.count <= len(assignment.words) <= 20
+                and (pending_cards := vocabulary_homework.missing(assignment))):
+            if not slot.acquire(blocking=False):
+                raise HTTPException(429)
+            try:
+                request.state.model_profile = local_model.MODEL
+                generated = vocabulary_homework.supplement(item, pending_cards, complete)
+            except (ValueError, httpx.HTTPError, TypeError, KeyError, AttributeError):
+                pass  # Keep the reference rows and mark the incomplete sheet.
+            finally:
+                slot.release()
+        else:
+            request.state.engine = "reference"
+        return vocabulary_homework.render(assignment, item.response_language(), generated)
     decision = teacher_policy.plan(item)
     request.state.teaching_policy = decision.route
     if decision.text:

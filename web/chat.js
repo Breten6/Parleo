@@ -152,7 +152,7 @@ function priorGlossary(q,thread,parent){
  }
 }
 async function annotateGlossary(r,signal){
- if(r.ipa)return {drill:r.drill,ipa:r.ipa,sources:r.sources,text:r.text};
+ if(r.ipa)return {sheet:r.sheet,drill:r.drill,ipa:r.ipa,sources:r.sources,text:r.text};
  const ipa=[],rows=[];
  for(const [word,usage,meaning] of r.drill){
   const variants=glossaryPlayer.variants(word);
@@ -942,9 +942,10 @@ function renderResult(r,inside){
   }
   const show=(i,reveal=false)=>{
    const [word,usage,meaning]=r.drill[i];
+   const hint=locale==='en'&&r.sheet?r.sheet.english[i]:box.querySelectorAll('.wordMeaning')[i]?.textContent||meaning;
    const last=i===r.drill.length-1;
-   popup((i+1)+' / '+r.drill.length,el('p',box.querySelectorAll('.wordMeaning')[i]?.textContent||meaning),
-    el('h3',reveal?word+' · '+usage+(r.ipa?' '+r.ipa[i]:''):t('请回忆法语','Recall the French')),
+   popup((i+1)+' / '+r.drill.length,el('p',hint),
+    el('h3',reveal?word+(usage?' · '+usage:'')+(r.ipa?' '+r.ipa[i]:''):t('请回忆法语','Recall the French')),
     button(!reveal?t('显示答案','Reveal'):last?t('完成','Finish'):t('下一词','Next'),
      ()=>!reveal?show(i,true):last?modal.close():show(i+1)));
   };
@@ -1276,7 +1277,7 @@ function paintSide(){
   sideLog.append(el('div',m.prompt,'bubble'));
   if(m.answer.sentenceList)sentencePlayer(sideLog,m.answer);
   else if(m.answer.word)phraseCard(sideLog,m.answer);
-  else if(m.answer.archiveId||m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
+  else if(m.answer.sheet||m.answer.archiveId||m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
   const source={origin:'Side Chat',threadId:sideThread.id,messageId:m.id};
   if(m.answer.tool)sideLog.append(button(t('打开','Open'),()=>{
@@ -1581,7 +1582,7 @@ function draw(){
  restorePosition();
  // Start a newly arrived, long solution at its heading, never at its final word.
  if(incoming){
-  const guide=thread.lastElementChild?.querySelector('.matchedPage');
+  const guide=thread.lastElementChild?.querySelector('.matchedPage,.studySheet');
   if(guide&&guide.getBoundingClientRect().top<thread.getBoundingClientRect().top){
    thread.scrollTop+=guide.getBoundingClientRect().top-thread.getBoundingClientRect().top-8;
    savePosition();

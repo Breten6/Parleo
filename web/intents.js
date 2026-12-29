@@ -1,8 +1,13 @@
 'use strict';
+function vocabularyAssignment(q){
+ return /背诵|抄写|熟记|记忆|记住|造句|例句|\b(?:memori[sz]e|copy|recopiez|mémorisez)\b/i.test(q)&&
+  !/教材|课本|练习册|本课|这课|第.{1,5}[课页]|不要|不想|如何|怎么|只要|只给|原文|官方答案|答案册|改错|纠错|解释例句|为什么|\b(?:textbook|workbook|lesson|how to)\b/i.test(q)&&
+  /[«“「"]\s*\p{Script=Latin}|[\p{Script=Latin}]\s*[,，、;；\n]\s*\p{Script=Latin}/u.test(q);
+}
 function intent(q,last,role,imported){
  if(imported)return 'homework';
  if(role)return 'turn';
- if(formQuestion(q)||sentenceWriting(q))return 'homework';
+ if(formQuestion(q)||sentenceWriting(q)||vocabularyAssignment(q))return 'homework';
  if(/怎么|怎样|what happens|how would|如何|功能|怎么生成|怎么写|怎么保存|how (?:can|do|should|would|to|does)|不要|别帮|不想|what is the/i.test(q))return 'chat';
  if(/^(?:请|帮我|请帮我)?(?:把\s*)?(?:保存|收藏|加入词库|(?:save|add)(?=\s|[:：]|$))\s*[:：]?\s*(?:这个词|它|到词库|this word|[\p{Script=Latin}’'-]+)?[。！!]?$/iu.test(q)||
  /^(?:请)?把\s*(?:这个词|它|[\p{Script=Latin}’'-]+)\s*(?:加入词库|存入词库|保存到词库)[。！!]?$/iu.test(q))return 'save';
@@ -214,7 +219,7 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
  }
  const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|播放|怎么连读|翻成中文|读给我听|再听一遍|再念一次|^que (?:signifie|veut dire)|^ça veut dire quoi|^comment lire|^tradui[st] |\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^what does .+ mean\b|^(?:play|read|translate)\s/i.test(s);
  const q=clean(prompt);
- if(!imported&&sentenceWriting(prompt))return null;
+ if(!imported&&(sentenceWriting(prompt)||vocabularyAssignment(prompt)))return null;
  const reject=s=>/不要|不想|别读|为什么|区别|规则|什么是音标|教材|练习册|单词表|词表|词汇表|选择题|怎么设置|设置|切换|语音额度|不能|不了|没有|出错|失败|doesn.t work|\b(?:why|rules?|settings|quota|error|don.t|what is ipa)\b/i.test(s);
  // Reject negative requests, diagnostics and metalinguistic questions before
  // trying a quote or an earlier French target.

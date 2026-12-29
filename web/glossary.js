@@ -71,7 +71,7 @@ const glossaryPlayer=(()=>{
   if(row.closest('#wordPopup'))load();else visible(row,load);
  }
  function render(box,r,bankRows){
-  if(!bankRows&&active&&active.id===r.id&&!active.root.isConnected){
+  if(!bankRows&&r.id&&active&&active.id===r.id&&!active.root.isConnected){
    box.append(active.root);
    return active.showIpa;
   }
@@ -93,7 +93,58 @@ const glossaryPlayer=(()=>{
   const items=[],ipaCells=[];
   const saved=new Set(bank.snapshot().map(([key])=>key));
   box.append(root);
-  for(const [i,[word,usage,meaning]] of r.drill.entries()){
+  function saveButton(word){
+   const key=normalize(word);
+   const saveTerm=button('＋',()=>{
+    try{bank.importTerms([key]);saveTerm.textContent='✓';saveTerm.disabled=true}
+    catch{saveTerm.textContent=msg('storageFail')}
+   });
+   if(saved.has(key)){saveTerm.textContent='✓';saveTerm.disabled=true}
+   saveTerm.setAttribute('aria-label',t('加入词库 ','Save ')+word);
+   return saveTerm;
+  }
+  const human=()=>r.sheet&&$('readerMode').value==='forvo';
+  if(r.sheet){
+   const {headers,english,heading,examples,note,generated}=r.sheet;
+   root.classList.add('studySheet');
+   if(human()){
+    voice.hidden=loop.hidden=true;
+    bar.append(t('Forvo · 点击搜索真人发音','Forvo · Search for recordings'));
+   }
+   const table=document.createElement('table'),head=table.createTHead().insertRow();
+   table.setAttribute('aria-label',label.textContent);
+   for(const name of [...headers,t('词库','Save')]){
+    const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);
+   }
+   function speaker(text,row,example=false){
+    const item={text,row};
+    if(!example)items.push(item);
+    const b=button('▶ '+text,()=>play([item],false));
+    b.lang='fr';b.setAttribute('aria-label',(human()?'Forvo · ':t('播放 ','Play '))+text);
+    return b;
+   }
+   const body=table.createTBody();
+   for(const [i,[word,,zh]] of r.drill.entries()){
+    const row=body.insertRow();
+    row.insertCell().append(speaker(word,row));
+    const ipa=row.insertCell();ipa.textContent=r.ipa[i];ipa.className='wordIpa';ipaCells.push(ipa);
+    const meaning=row.insertCell();meaning.textContent=zh;meaning.lang='zh-CN';meaning.className='wordMeaning';
+    const en=row.insertCell();en.lang='en';en.textContent=english[i];
+    row.insertCell().append(saveButton(word));
+    if(generated.includes(word))en.append(' · AI');
+   }
+   root.append(table);
+   if(examples.length){
+    const title=document.createElement('strong'),list=document.createElement('ol');
+    title.textContent=heading;root.append(title,list);
+    for(const example of examples){
+     const row=document.createElement('li'),translation=document.createElement('div');
+     translation.textContent=example.zh;translation.lang='zh-CN';
+     row.append(speaker(example.fr,row,true),translation);list.append(row);
+    }
+   }
+   if(note){const warning=document.createElement('p');warning.textContent=note;root.append(warning)}
+  }else for(const [i,[word,usage,meaning]] of r.drill.entries()){
    const row=document.createElement('div'),details=document.createElement('div'),ipa=document.createElement('span');
    row.className='wordRow';ipa.className='wordIpa';ipaCells.push(ipa);
    const names=variants(word),values=r.ipa?.[i]?.split(' / ');
@@ -112,23 +163,22 @@ const glossaryPlayer=(()=>{
    details.append(translation);row.append(ipa,details,example);
    if(bankRows)bankRows[i].append(row);else root.append(row);
    if(!bankRows&&box.id!=='wordPopup'){
-    const saveTerm=button('＋',()=>{
-     try{bank.importTerms([normalize(names[0])]);saveTerm.textContent='✓';saveTerm.disabled=true}
-     catch{saveTerm.textContent=msg('storageFail')}
-    });
-    if(saved.has(normalize(names[0]))){saveTerm.textContent='✓';saveTerm.disabled=true}
-    saveTerm.setAttribute('aria-label',t('加入词库 ','Save ')+names[0]);row.insertBefore(saveTerm,example);
+    row.insertBefore(saveButton(names[0]),example);
    }
    fill(row,word,meaning,ipa,translation,example);
   }
   function showIpa(values){ipaCells.forEach((cell,i)=>cell.textContent=values[i])}
   async function play(sequence,repeat){
    stop();
+   if(human()){
+    window.open('https://forvo.com/search/'+encodeURIComponent(sequence[0].text)+'/fr/','_blank','noopener,noreferrer');
+    return;
+   }
    const audio=new Audio(),controller=new AbortController(),signal=controller.signal;
    const urls=new Map(),chosen=voice.value,cloud=chosen!=='Thomas';
    const clear=()=>{
     cancel.hidden=true;loop.hidden=false;status.textContent='';
-    for(const {row} of items)row.classList.remove('playing');
+    for(const {row} of sequence)row.classList.remove('playing');
    };
    active={audio,controller,urls,clear,id:r.id,root,showIpa};loop.hidden=true;cancel.hidden=false;
    status.textContent=t('准备播放…','Preparing…');
@@ -150,7 +200,7 @@ const glossaryPlayer=(()=>{
       signal.throwIfAborted();
       if(!root.isConnected){stop();return}
       const {text,row}=sequence[index];
-      for(const item of items)item.row.classList.toggle('playing',item.row===row);
+      for(const item of sequence)item.row.classList.toggle('playing',item.row===row);
       status.textContent=(index+1)+' / '+sequence.length+' · '+text;
       if(!urls.has(text)){
        const res=saved.has(text)?await fetch('/reader/recordings/'+saved.get(text),{signal}):

@@ -266,3 +266,29 @@ dialog.voiceLab{width:min(32rem,calc(100vw - 20px));max-height:90dvh;padding:cla
 .workbookClip::before{content:'＋ ';font-weight:700}
 .workbookClip[aria-expanded=true]::before{content:'− '}
 .workbookImages img{display:block;max-width:100%;height:auto;margin:.4rem auto;border-radius:.35rem}
+
+/* Explicit vocabulary assignments share the glossary player and practice flow. */
+.glossary.studySheet{container-type:inline-size;line-height:1.5}
+.studySheet>strong{display:block;line-height:1.5}
+.studySheet table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 20px}
+.studySheet :is(td,th){text-align:left;padding:6px;border-bottom:1px solid var(--rule)}
+.studySheet th{font-size:13px;color:var(--muted);background:var(--paper)}
+.studySheet :is(td,th):last-child{width:50px;text-align:center}
+.studySheet .wordIpa{font:17px/1.4 Arial,sans-serif;margin:0}
+.studySheet button[lang=fr]{font-size:16px;text-align:left;white-space:normal;background:var(--glow);color:var(--ink);border:1px solid transparent;max-width:100%;overflow-wrap:anywhere}
+.studySheet button[lang=fr]:hover{border-color:var(--accent)}
+.studySheet td:last-child button{min-width:38px}
+.studySheet ol{padding-left:24px;margin:.4rem 0}
+.studySheet li{margin:6px 0 12px}
+.studySheet li div{margin:3px 0 0 10px;font-size:15px}
+.studySheet .playing button[lang=fr]{color:white!important;background:var(--accent)!important}
+@container (max-width:525px){
+ .studySheet table,.studySheet tbody{display:block}
+ .studySheet thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .studySheet tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;align-items:center;gap:3px 6px;padding:8px 0;border-bottom:1px solid var(--rule)}
+ .studySheet td{padding:0;border:none;font-size:14px}
+ .studySheet td:nth-child(4){grid-column:2/4}
+ .studySheet td:last-child{grid-area:1/3;width:auto}
+ .studySheet button[lang=fr]{padding:7px 6px;font-size:15px}
+ .studySheet td.wordIpa{font-size:16px}
+}
