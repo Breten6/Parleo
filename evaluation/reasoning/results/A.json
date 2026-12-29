@@ -1,0 +1,767 @@
+[
+  {
+    "id": "R01",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Vous dormez.\nThe subject vous takes the second person plural verb form. In the present indicative of dormir, that form is dormez.",
+    "usage": [],
+    "ms": 149.414,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "04d996699efe3d7f9a9e4a8b540cedfc3632547c8d36f7cdc8a8470f8bce6625"
+  },
+  {
+    "id": "R02",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The form « ils pliaient » is not in the present tense; it is in the imperfect (imparfait). The verb plier conjugated with ils in the present would be « ils ploient », but the ending -aient indicates the imperfect. Therefore, « ils pliaient » describes a past action or state, not a present one.",
+    "usage": [
+      [
+        306,
+        76
+      ]
+    ],
+    "ms": 7888.311,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "eb0b1c593067bdb8d7d970270ba00f59a2282e03a9ff41bbe127b15f3ef51230"
+  },
+  {
+    "id": "R03",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "「Nous réussirons」是法语中的简单将来时（le futur simple）。它表示说话者对未来的行动或状态有把握。例如，这句话意味着“我们将成功”。",
+    "usage": [
+      [
+        278,
+        43
+      ]
+    ],
+    "ms": 4302.87,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "b7e6819260bd83033d15bba7b750321fa81d5e5da28876c44b32d85021eed5bf"
+  },
+  {
+    "id": "R04",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Le temps de « elle choisissait » est l'imparfait. Cela se voit à la terminaison du verbe : le radical « choisiss- » suivi de « -ait ». Ce verbe est conjugué au présent dans les données fournies (est, explique), mais la forme « choisissait » correspond à l'imparfait du subjonctif ou de l'indicatif selon le contexte, et non au présent. Le texte ne donne pas d'exemples pour cette forme spécifique.",
+    "usage": [
+      [
+        322,
+        112
+      ]
+    ],
+    "ms": 8424.328,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "a8e6591160d2fe47ddb6cb106c4c2663d0ee1659876ad1586c4f6ee063f72aa1"
+  },
+  {
+    "id": "R05",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The phrase 'Tu courras' uses the future tense of the verb 'courir'. The subject is 'tu', and the conjugated form 'courras' indicates a future action. No specific time, place, or identity can be inferred from this phrase alone.",
+    "usage": [
+      [
+        302,
+        58
+      ]
+    ],
+    "ms": 5910.076,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "ca7a713d875d6cf1ffd738ee3985c216ec903542f617d4aa2c05f099decb156d"
+  },
+  {
+    "id": "R06",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "No, « vous verriez » is not the simple future. It is the conditional tense (conditionnel présent). The simple future of « voir » for « vous » would be « vous verrez ».",
+    "usage": [
+      [
+        377,
+        48
+      ]
+    ],
+    "ms": 6108.624,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "c4f4c93e4da2a74f12bd13f941aa9b47b89b9ae14b04871bcc5324d31ccb2f6a"
+  },
+  {
+    "id": "R07",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "On écrit.\n主语 on 要求动词用第三人称单数形式。écrire 的直陈式现在时对应 écrit。",
+    "usage": [],
+    "ms": 8.066,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "8e29b0fa846880b691dd0250c240dae761b923bf247c188d03af972f039bfd52"
+  },
+  {
+    "id": "R08",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "nous allons danser.\nAvec le sujet « nous », le verbe se met à la première personne du pluriel. Pour le verbe « aller », on écrit « allons » au présent de l’indicatif.",
+    "usage": [],
+    "ms": 4.741,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "205a44eb755699793e561e1f4a291cf89b975062da36b8e5f629cb47d236a45b"
+  },
+  {
+    "id": "R09",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Ils vont partir.\nThe subject ils takes the third person plural verb form. In the present indicative of aller, that form is vont.",
+    "usage": [],
+    "ms": 3.3,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "89eaa165ba84414f552a478fa90f1c630ea9a59c7056136cb8c4b9fa2fad8c28"
+  },
+  {
+    "id": "R10",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Je viens de rentrer.\n主语 je 要求动词用第一人称单数形式。venir 的直陈式现在时对应 viens。",
+    "usage": [],
+    "ms": 4.707,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "c85be2c0fd6adff3f35bc4ed0e67f21a237e5fb10c6ac8ab34a2efc18b32ed0b"
+  },
+  {
+    "id": "R11",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The phrase « nous avons chanté » uses the verb **avoir** in the present tense (avons) and the past participle **chanté**. This structure forms the **passé composé**, a compound past tense used to describe completed actions. The governing word is **avons**, which triggers the local condition of forming the passé composé with avoir as the auxiliary verb. Spelling distinguishes the present form « avons » from the infinitive « avoir », while sound reflects the /av/ phoneme in the",
+    "usage": [
+      [
+        313,
+        107
+      ]
+    ],
+    "ms": 8756.515,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "1301a51a9be236225830bab775d08c2e599024ee4cd94fac542100343ccd3fda"
+  },
+  {
+    "id": "R12",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The phrase « elle finira » is not conditional; it is future tense. The verb form 'finira' corresponds to the third person singular of the future simple of 'finir'. Conditional mood in French would require the auxiliary 'il/elle serait' or similar forms like 'elle finirait', which are absent here. Therefore, no conditional meaning can be inferred from this construction alone.",
+    "usage": [
+      [
+        301,
+        83
+      ]
+    ],
+    "ms": 6301.093,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "bb0e981f09ad0671143ebefa0501330d3d034a91fc0a0806c2f16afbd73f4303"
+  },
+  {
+    "id": "R13",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Vous attendez le tram.\nThe subject vous takes the second person plural verb form. In the present indicative of attendre, that form is attendez.",
+    "usage": [],
+    "ms": 9.946,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "d5f6260eff272eaa345096f60cd364af0bb88b44debb72c90e47c4533eef8e4a"
+  },
+  {
+    "id": "R14",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Elles perdent la clé.\nAvec le sujet « elles », le verbe se met à la troisième personne du pluriel. Pour le verbe « perdre », on écrit « perdent » au présent de l’indicatif.",
+    "usage": [],
+    "ms": 4.169,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "dfd1e0228e4f810cc11d5acfe528d7c9d4b34348f3c3dbc4e6fb740c8103056c"
+  },
+  {
+    "id": "R15",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Tu prends le train.\ntrain 是阳性单数名词，冠词要与它的性和数一致，这里用 le。",
+    "usage": [],
+    "ms": 3.137,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "0d9ff7d9bab538e4fe1f0afbcb16b6ad2d4a12aef933dc3cd12ec0c3c5d6df83"
+  },
+  {
+    "id": "R16",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The correct form is 'Nous choisissions' if you mean 'We were choosing' (imperfect tense). However, if you mean 'We chose', the correct form is 'Nous avons choisi'. Since 'choisissions' is a valid imperfect form of 'choisir', your sentence 'Nous choisissions un dessert' is grammatically correct for describing an ongoing past action. If you intended to say 'We chose a dessert' (completed action), it should be 'Nous avons choisi un dessert.'\n\nHier, nous avons choisi un dessert.",
+    "usage": [
+      [
+        380,
+        120
+      ]
+    ],
+    "ms": 9493.804,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "c93e268521012435b4f52126b6e8f819fd09daa96970cc15c28af9097676a25b"
+  },
+  {
+    "id": "R17",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The sentence 'Elles partira demain' is incorrect because the verb 'partir' must agree with the subject 'elles'. The correct form is 'Elles partiront demain', using the future tense for a plural subject.\n\nElles partiront demain.",
+    "usage": [
+      [
+        370,
+        62
+      ]
+    ],
+    "ms": 5478.822,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "4a11726d6637612551302dd6b3f6635c5add5a2d47d9b4443aafa998102691b8"
+  },
+  {
+    "id": "R18",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Tu finissais tôt.\n\nJe finissais mes devoirs à 18 heures.",
+    "usage": [
+      [
+        365,
+        36
+      ]
+    ],
+    "ms": 4288.654,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "08927afb3992504c8cf8b8df890e4f45be0e59ebb11991a75dcfeaaa158e0be5"
+  },
+  {
+    "id": "R19",
+    "arm": "A",
+    "without_frame": false,
+    "status": 409,
+    "answer": "",
+    "usage": [
+      [
+        371,
+        20
+      ],
+      [
+        399,
+        21
+      ]
+    ],
+    "ms": 5787.558,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "3247db1e25bbdc2e94953d43d78c8b1569229735b3f5a4208b7e857c9817ff10"
+  },
+  {
+    "id": "R20",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The sentence 'Il boit du thé' is correct.\n\nElle boit du café.",
+    "usage": [
+      [
+        375,
+        37
+      ]
+    ],
+    "ms": 4499.25,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "e11859b7a28bceed4a2fa30eff9499af224d6b50c13a46f521fb7e7013e99da2"
+  },
+  {
+    "id": "R21",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Je préfère un chapeau.\nchapeau is masculine singular. The article agrees in gender and number, so use un.",
+    "usage": [],
+    "ms": 4.466,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "49c03dbee8bebea24ef976d74d4114cf5ab1ed53c4bafa195acee6fcde0821eb"
+  },
+  {
+    "id": "R22",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Trois chevaux.\n« trois » indique plusieurs éléments. Le nom « cheval » se met donc au pluriel, « chevaux ».",
+    "usage": [],
+    "ms": 3.614,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "c279d823b1955cab293dd97c6567a74899d18b48c0068e55d0f597c21f13758d"
+  },
+  {
+    "id": "R23",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "L’horloge avance.\nhorloge is feminine singular. Before a silent h in horloge, the definite article la elides to l’.",
+    "usage": [],
+    "ms": 4.343,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "92fef77350c97441b100ff2be7d46aa881e0ab11127c226b5565b710fe7080ae"
+  },
+  {
+    "id": "R24",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Il achète deux bateaux.\ndeux 表示不止一个，名词 bateau 要用复数 bateaux。 这个词的复数在词尾加 -x。",
+    "usage": [],
+    "ms": 10.2,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "36727d1611b2dae53fee61e576c88045b8b75ee4743eb86f458088e9224c3639"
+  },
+  {
+    "id": "R25",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The correct sentence is: Je ne bois pas de lait.\n\nJe ne bois pas de lait.",
+    "usage": [
+      [
+        401,
+        37
+      ]
+    ],
+    "ms": 4655.286,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "20d15cb25c7323166e8f01cd60e0f11e45e6b96b5dbd8500cf684413e197cca6"
+  },
+  {
+    "id": "R26",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The sentence « Ce n'est pas une valise » is correct according to the provided data. The word 'valise' is listed as a feminine singular noun (n. f. sg.), and its article form is 'la'. In negative constructions, the indefinite article 'une' is used before feminine nouns. Therefore, using 'une' with 'valise' matches the gender and number specified in the dictionary entry. The example « Ce n'est pas une valise » correctly applies this rule by pairing the negation with the proper",
+    "usage": [
+      [
+        382,
+        113
+      ]
+    ],
+    "ms": 9520.838,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "3652e721ec861a348dc3cd9ecef70b8242982ccc5ebf02b48a116851521beaa7"
+  },
+  {
+    "id": "R27",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "revenir → sont revenues\n\nThis is the passé composé. Être is the auxiliary. The past participle of this non-pronominal verb agrees with the subject. Add e for feminine and s for plural, giving es for feminine plural.\n\nIl est parti. / Elle est partie. / Ils sont partis. / Elles sont parties.",
+    "usage": [],
+    "ms": 2.938,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "03218016f6b05babbeda7b0f72250176f0740d9afe3affb98ba7f4f2b627cc22"
+  },
+  {
+    "id": "R28",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "On écrit « prises » parce que le mot « photos » est au féminin pluriel. Le participe passé « pris » s'accorde avec lui.\n\nJ'ai vu les photos que tu as prises hier.",
+    "usage": [
+      [
+        381,
+        57
+      ]
+    ],
+    "ms": 7812.128,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "744ba9181745c73966992d2d8874a27cc1173868b6064549b26932a255803570"
+  },
+  {
+    "id": "R29",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The subject 'nous' (we) requires the verb form 'peignons'.\n\nNous peignons un mur.",
+    "usage": [
+      [
+        357,
+        38
+      ]
+    ],
+    "ms": 4181.13,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "339fb8cd2f764fe3358fdd7e870a95b477bbf2228d5ec28ad3e8ea7408b9c94d"
+  },
+  {
+    "id": "R30",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The verb changes because the subject 'ils' (they) is plural. The verb 'vouloir' must match the subject: 'je veux', 'tu veux', 'il/elle veut', but 'ils veulent'.\n\nIls veulent un café.",
+    "usage": [
+      [
+        403,
+        68
+      ]
+    ],
+    "ms": 6509.521,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "47bf49c3068cdee1e2f46d99433515c5a37f854e2a6fb12c7ea800e201e927de"
+  },
+  {
+    "id": "R31",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "因为主语是“我们”（nous），动词必须变成复数形式。\n\nNous prenons le bus.",
+    "usage": [
+      [
+        365,
+        38
+      ]
+    ],
+    "ms": 4334.71,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "72672470843d02ba58ae7ba119aeed17e9d767f1deb97adc4625d9e18890bab0"
+  },
+  {
+    "id": "R32",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Le verbe « partir » au présent avec le sujet « tu » s'écrit toujours « pars ». C'est la forme correcte pour toi.\n\nTu pars à l'école.",
+    "usage": [
+      [
+        370,
+        53
+      ]
+    ],
+    "ms": 4864.027,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "8b2e4b74b9473dce59c3dcfa43b30f01a0d538a2735547097500eee9a0db461e"
+  },
+  {
+    "id": "R33",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "In French, you use the verb 'avoir' (to have) to express age. You do not use 'être' (to be).\n\nJ'ai vingt ans.",
+    "usage": [
+      [
+        339,
+        50
+      ]
+    ],
+    "ms": 4329.76,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "efdb5087a03e43de128289d91af33f20e45be3646226a6b105b988b38db149a9"
+  },
+  {
+    "id": "R34",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The noun changes because the number 'trois' (three) is greater than one. In French, nouns must match the number: singular for one, plural for more than one.\n\nJ'ai trois chats.",
+    "usage": [
+      [
+        384,
+        57
+      ]
+    ],
+    "ms": 5617.232,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "b158578e8604dec7c7804dd997886bbc42716636ab7eef02603908b82b0b8a80"
+  },
+  {
+    "id": "R35",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The word 'dit' is wrong because the subject is 'Elles' (they). The verb 'dire' must change to match the plural subject. For 'elles', you use 'disent'.\n\nElles disent merci.",
+    "usage": [
+      [
+        399,
+        62
+      ]
+    ],
+    "ms": 5553.235,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "4920686b4c3fb7c47871b7d2039432779ff050e2a5826dd9d438251399c9f689"
+  },
+  {
+    "id": "R36",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Tu écris souvent.",
+    "usage": [
+      [
+        375,
+        20
+      ]
+    ],
+    "ms": 3710.192,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "79d47ebaa94e1987179da6d89300ae5b382ed4904026c081434829cbde11aec8"
+  },
+  {
+    "id": "R37",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The word « derrière » can mean the back part of a person's body (the buttocks). For example: 'le derrière' or 'ton derrière'. It is also used to mean 'behind' as in position, but this usage is not explicitly detailed in the provided text. No other meanings or contexts are supported by the passage.",
+    "usage": [
+      [
+        309,
+        73
+      ]
+    ],
+    "ms": 5848.812,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "2c30d3da4159ce15b926bf5b38d9ea28b9dd8a54624be860e9bbebaaf78b7b15"
+  },
+  {
+    "id": "R38",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The form « vous saviez » is the imperfect tense (l'imparfait) of the verb savoir in the second person plural. This is confirmed by the ending -iez, which marks the imperfect for vous forms of regular -ir verbs like savoir. The subject pronoun « vous » indicates that the action or state applies to a group of people being addressed. No specific time reference (past, present, future) can be inferred from this form alone, as the imperfect tense in French primarily describes past,",
+    "usage": [
+      [
+        302,
+        108
+      ]
+    ],
+    "ms": 8254.372,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "3bd3f469eb6e90cbfd7dde0110c85bce9ab4af341e359afd3ebe6ae41fbbfccb"
+  },
+  {
+    "id": "R39",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "Nous finissions is imperfect tense. The difference between nous finissons and nous finissions is that finissons is present tense while finissions is imperfect tense. We cannot infer the specific time of action, speaker's intent, or context from these forms alone.",
+    "usage": [
+      [
+        346,
+        55
+      ]
+    ],
+    "ms": 5834.612,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "e5c3886878777a7fe5ea1e2cd7cb9dd42a6b5c9f8852695de1165be698799af7"
+  },
+  {
+    "id": "R40",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "ils parlent.\nThe subject ils takes the third person plural verb form. In the present indicative of parler, that form is parlent.",
+    "usage": [],
+    "ms": 4.172,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "8d14c5c03b31e33272a289f67d8979a49afcf016387037f1b93873c48bc97584"
+  },
+  {
+    "id": "R41",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "je vais à Nantes.\nThe subject je takes the first person singular verb form. In the present indicative of aller, that form is vais.",
+    "usage": [],
+    "ms": 4.461,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "76be7775dc3c410748f452dd8c1dee40346c76521d6ea326d0a84d2a60b73da3"
+  },
+  {
+    "id": "R42",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The phrase « Tu as mangé » is not the present tense; it is the passé composé (past tense). The word « as » here is the auxiliary verb avoir conjugated in the present tense, but it functions to form a past action. The main verb « mangé » is the past participle of manger. Together, they express that the eating happened before now. You cannot infer from this structure alone whether the action just finished or occurred earlier in the past without more context. The presence of « s",
+    "usage": [
+      [
+        307,
+        109
+      ]
+    ],
+    "ms": 7851.417,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "a5fa8a9274c4396f696b961bbbf3b2cd957893747f3c2b295990830593602a7e"
+  },
+  {
+    "id": "R43",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "« Je chantais » est la première personne du passé simple ou de l'imparfait (selon le contexte non fourni) du verbe chanter. « Je chanterais » est la première personne du conditionnel présent du même verbe. La différence réside dans le temps et le mode : le premier exprime une action passée, le second une hypothèse ou un souhait futur.",
+    "usage": [
+      [
+        361,
+        89
+      ]
+    ],
+    "ms": 10279.108,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "83527ef3eedfe7357b1afcbe3a02abe8b6c7d449cfc1caa01aefc20f0165737a"
+  },
+  {
+    "id": "R44",
+    "arm": "A",
+    "without_frame": false,
+    "status": 200,
+    "answer": "The clause « je voudrais un thé » is grammatically correct; it uses the conditional form of vouloir (je voudrais), not the future tense. The dictionary entry shows that « voudrais » corresponds to the verb « vouloir » in the first-person present conditional form, and « thé » is a masculine singular noun meaning tea. There is no evidence in the provided data that this construction is incorrect or that it uses the future tense. It cannot be inferred from the passage whether the",
+    "usage": [
+      [
+        374,
+        103
+      ]
+    ],
+    "ms": 8462.317,
+    "seed": 41,
+    "commit": "79d84f22ab187b20557bccf5ee5018653b10cbc1",
+    "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+    "retrieval": [],
+    "fixture": "11447814536e79926c10ed73f19ff3b5b57508a28a3ee3c34dddc8089772c623"
+  }
+]

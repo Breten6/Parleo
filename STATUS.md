@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Explanation audit release candidate
+
+The candidate at af82b6a passed the [frozen study](evaluation/reasoning/REPORT.md) against both 79d84f2 and 90e39d2. The supported-answer count rose from 19 and 25 to 34 out of 42. The new grammar path checks tense, lemma and person claims. It handles direct tense queries and bounded nonpresent agreement locally. Follow-ups use new contrasts when independently supported. No database migration or training.
+
+- In the isolated worktree, python -m unittest discover -s tests -p 'test_*.py' passed 189 tests. Node ran 17 standalone suites and syntax checks. The disposable Chrome runner passed 11 existing teacher suites, plus the new teacher-inflection.browser.cjs test via run_teacher.check. The additional private browser harness passed language.test, coaching, practice, chat, phrase, context, side and writing.
+- Reproduce with python evaluation/reasoning/score.py and PYTHONPATH=. python tests/run_teacher.py using the local course. Remaining gaps include regularity claims, ambiguous mood and omitted explanations. Open generation latency still needs work. Reported measurements exclude browser and network time.
+- The original study reports below describe the state at their respective checkpoints.
+
 ## Local study · Adaptive teaching and sustained French tutoring
 
 Branch upgrade/teaching-adaptation, based on checkpoint/before-teaching-adaptation at 79d84f2. Production and main remain on v0.1.136. No database changes, training, external inference or deployment. The study used the existing Qwen3.5 9B installation. See the [behavior and retrieval trial](evaluation/adaptation/REPORT.md), [grammar report](evaluation/stability/GRAMMAR.md), [stability report](evaluation/stability/REPORT.md) and [measured intervals](evaluation/stability/MEASUREMENTS.md). Closed demonstrations remain disabled. Retained candidates use conservative rechecking of exercise continuations, bounded cues, learner-level guidance and explicit intent overrides.
