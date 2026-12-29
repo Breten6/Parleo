@@ -4,6 +4,7 @@ import re
 
 import french_tools as fr
 import teaching_checks as checks
+import verb_context
 
 
 @dataclass(frozen=True)
@@ -38,7 +39,7 @@ def missing_source(item):
             "Je ne peux pas vérifier la page ou le corrigé. Choisis la leçon et la page imprimée ou PDF, ou joins une capture."
         )[idx])
     personal = re.search(r"我|我的|上次|上周|昨天|昨晚|记录|\b(?:my|mine|I|last|yesterday|mon|mes|ma|hier)\b", q, re.I)
-    metric = re.search(r"几分|多少分|分数|成绩|得分|得了多少|时长|多少分钟|多久|错了几|(?:score|mark|grade|duration|mistakes?|minutes?|hours?|erreurs?|résultat)\b|how long", q, re.I)
+    metric = re.search(r"几分|多少分|分数|成绩|得分|得了多少|时长|多少分钟|多久|错了(?:多少|几)|(?:score|mark|grade|duration|mistakes?|minutes?|hours?|erreurs?|résultat)\b|how long", q, re.I)
     record = re.search(r"录音|音频|语音消息|\b(?:recording|voice note|audio file|enregistrement)\b", q, re.I)
     query = re.search(r"多少|多久|第几|几分|几次|什么|哪|记录|摘出|第一句|原话|转写|听写|发的|回放|[?？]|\b(?:what|how|which|show|tell|find|recall|give|quote|combien|quel|quelle)\b",q,re.I)
     if personal and query and (record or metric) and not re.search(r"建议|应该|计划|帮我改|should|recommend|correct my|how (?:can|do) I|give me a|plan|如何", q, re.I):
@@ -50,7 +51,7 @@ def missing_source(item):
     evidence = item.turns[-1].answer if item.turns else ""
     # A location is never by itself evidence of identity, age or work.
     if evidence and re.search(r"住|居住|habite|vit à|lives? (?:in|at)|réside",evidence,re.I):
-        field = re.search(r"国籍|哪国人|nationalit[yé]|profession|métier|职业|工作是什么|job\b|occupation|how old|\bage\b|年龄|几岁",q,re.I)
+        field = re.search(r"国籍|哪国人|citizen(?:ship)?|nationalit[yé]|profession|métier|职业|工作是什么|job\b|occupation|how old|\bage\b|年龄|几岁",q,re.I)
         if field and not re.search(r"怎么|how (?:do|to)|comment |meaning|explain",q,re.I):
             place_only = re.fullmatch(r"[\w’' -]{1,45} (?:habite|vit|réside|lives?) (?:à|en|au|aux|in|at) [\w’' -]{1,48}[.!]?",evidence.strip(),re.I)
             if place_only:
@@ -69,6 +70,8 @@ def plan(item):
     q = item.prompt
     if edit := transform(item):
         return Decision("grammar.transform",edit)
+    if form := verb_context.resolve(item):
+        return Decision("grammar.continuity",form)
     if rule := local_rule(item):
         return rule
     if correction := agreement_repair(item):
@@ -214,10 +217,10 @@ def transform(item):
     """Handle explicit single-step edits to one attested clause, with no stale fallback."""
     if not item.turns or item.context:
         return
-    clause = fr.simple_clause(item.turns[-1].answer)
-    if not clause:
+    frame = verb_context.anchor(item.turns[-1])
+    if not frame or not frame.subject:
         return
-    subject, root, tense, tail = clause
+    subject, root, tense, tail = frame.subject, frame.lemma, frame.tense, frame.complement
     word = fr.forms(root,tense)[fr.PERSON[subject]]
     q = item.prompt.strip(" .!?。？！").casefold()
     if re.fullmatch(r"(?:which|what)(?: is)? (?:the )?infinitive(?: is (?:this|that|it) from)?|(?:动词)?原形(?:呢|是什么)?|quel est l['’]infinitif",q):
@@ -225,7 +228,7 @@ def transform(item):
     if re.fullmatch(r"(?:now )?(?:ask it as a question|make (?:it|this) a question|turn it into a question)|改成疑问句|变成疑问句",q):
         prefix="Est-ce qu’" if subject in ("il","elle","on","ils","elles") else "Est-ce que "
         result=prefix+fr.phrase(subject,word)+tail+" ?"
-    elif re.fullmatch(r"(?:use the negative(?: instead)?|make it negative|(?:现在)?(?:把它)?(?:变成|改成|改为)否定句)",q):
+    elif re.fullmatch(r"(?:use the negative(?: instead)?|make (?:it|that|this) negative|(?:再|现在)?(?:把它)?(?:变为|变成|改成|改为)否定句)",q):
         if root in {"avoir","être"} or re.search(r"\b(?:un|une|des|du|déjà|toujours|encore|quelque|quelqu’un|de la|de l’)\b",tail):
             return
         negated=("n’" if fr.elides(word) else "ne ")+word+" pas"

@@ -25,6 +25,8 @@ def normalize(text):
 
 def standalone(prompt):
     q = prompt.strip()
+    if re.search(r"^(?:换个话题|新话题|另一个问题|不参考上文|重新开始|new topic|change topic|start over|unrelated question|autre sujet|nouveau sujet)(?:[，。:：,.! ]|$)",q,re.I):
+        return True
     if new_example(q) or FOLLOWUP.search(q) or REPEAT.search(q) or FRESH.search(q):
         return False
     if re.fullmatch(r"(?:why|how|explain|simplify|yes|no|pourquoi|oui|non|nous|vous|je|tu|ils?|elles?)[ ?!]*",q,re.I):
