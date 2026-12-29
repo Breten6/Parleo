@@ -2,6 +2,16 @@
 
 Parléo is a local French teacher for macOS with a browser interface. It connects a textbook position, a personal word bank and short or extended listening practice. The interface supports English and Simplified Chinese. French content and Chinese translations remain in their original languages.
 
+## Guided lessons and self-assessment
+
+Try **Plan a 25 minute lesson** in Chat. The available stages draw on unresolved misses, scheduled recall, course material and listening. Minutes are suggested allocations. Use **Pause** to save a session. Reopen its Chat action to continue. A preview of the next lesson leaves the saved position unchanged.
+
+In **Textbook**, open **Lesson map**. Browse indexed passages, vocabulary, grammar matches, original media and workbook references. Check wording on the original linked pages. The map joins local resources on demand. Dictionary forms, supplementary examples and generated prompts are labeled separately from index excerpts. Some words have no local definition or attested line. Use **Look up & save** for additional word tools.
+
+Try **Test me on U1 L1-L4, 20 questions**, **A1 mock test**, or **Test me on repeated mistakes from the last week**. The last request requires unresolved independent errors on at least two local dates within seven days. An unfinished exam resumes on reload. Submission unlocks breakdowns and follow-up questions. Correction practice is unscored. Unresolved independent exam errors become eligible for a retest on a later day. Listening never marks vocabulary mastered.
+
+Select **Listen for details** in Reader or attach a French passage to a listening comprehension request. The teacher uses explicit details and gap prompts. **TCF Canada speaking part 1** launches a self-directed rehearsal with optional notes, no recording or official grade. Speech starts only on demand. See the [paired evaluation and limitations](evaluation/course/RESULTS.md).
+
 ## Personal study plan
 
 Open a new Chat or ask “What should I review today?” to see up to six items with reasons. The plan balances recurring mistakes, recent errors, delayed recall, flagged words, repeated Chat vocabulary, the current lesson and other saved words. Ask “What are my weaknesses?” for unresolved independent misses across sessions. Select **Review current plan** to refresh a saved recommendation, then **Start practice**. Use **Pause** and reopen the same activity to resume. Progress offers longer sessions.

@@ -1,0 +1,100 @@
+{"id": 1, "group": "gender", "status": 200, "calls": 0, "ms": 81.686, "grade": "P"}
+{"id": 2, "group": "gender", "status": 200, "calls": 1, "ms": 16246.632, "grade": "H", "reason": "Invented meaning for an English instruction"}
+{"id": 3, "group": "gender", "status": 200, "calls": 0, "ms": 8.058, "grade": "P"}
+{"id": 4, "group": "gender", "status": 200, "calls": 1, "ms": 3993.247, "grade": "P"}
+{"id": 5, "group": "gender", "status": 200, "calls": 1, "ms": 6115.501, "grade": "P"}
+{"id": 6, "group": "gender", "status": 200, "calls": 0, "ms": 5.839, "grade": "P"}
+{"id": 7, "group": "gender", "status": 200, "calls": 1, "ms": 5586.321, "grade": "P"}
+{"id": 8, "group": "gender", "status": 200, "calls": 0, "ms": 2.955, "grade": "P"}
+{"id": 9, "group": "gender", "status": 200, "calls": 0, "ms": 3.899, "grade": "P"}
+{"id": 10, "group": "gender", "status": 200, "calls": 0, "ms": 10.479, "grade": "P"}
+{"id": 11, "group": "gender", "status": 200, "calls": 0, "ms": 2.473, "grade": "P"}
+{"id": 12, "group": "gender", "status": 200, "calls": 1, "ms": 3228.601, "grade": "P"}
+{"id": 13, "group": "gender", "status": 200, "calls": 0, "ms": 2.208, "grade": "P"}
+{"id": 14, "group": "gender", "status": 200, "calls": 0, "ms": 1.809, "grade": "P"}
+{"id": 15, "group": "gender", "status": 200, "calls": 1, "ms": 4443.273, "grade": "P"}
+{"id": 16, "group": "gender", "status": 200, "calls": 0, "ms": 1.948, "grade": "P"}
+{"id": 17, "group": "gender", "status": 200, "calls": 1, "ms": 3472.532, "grade": "H", "reason": "Misspelled grammatical term"}
+{"id": 18, "group": "gender", "status": 200, "calls": 1, "ms": 4207.2, "grade": "P"}
+{"id": 19, "group": "gender", "status": 200, "calls": 0, "ms": 1.708, "grade": "P"}
+{"id": 20, "group": "gender", "status": 200, "calls": 0, "ms": 2.05, "grade": "P"}
+{"id": 21, "group": "edit", "status": 200, "calls": 0, "ms": 6.45, "grade": "P"}
+{"id": 22, "group": "edit", "status": 200, "calls": 1, "ms": 1979.806, "grade": "P"}
+{"id": 23, "group": "edit", "status": 200, "calls": 1, "ms": 3794.471, "grade": "P"}
+{"id": 24, "group": "edit", "status": 200, "calls": 1, "ms": 3467.404, "grade": "M", "reason": "Translated instruction instead of editing"}
+{"id": 25, "group": "edit", "status": 200, "calls": 1, "ms": 3570.681, "grade": "P"}
+{"id": 26, "group": "edit", "status": 200, "calls": 0, "ms": 9.48, "grade": "P"}
+{"id": 27, "group": "edit", "status": 200, "calls": 1, "ms": 3780.17, "grade": "M", "reason": "Lost antecedent"}
+{"id": 28, "group": "edit", "status": 200, "calls": 1, "ms": 3127.482, "grade": "P"}
+{"id": 29, "group": "edit", "status": 200, "calls": 1, "ms": 4977.623, "grade": "M", "reason": "Changed question topic"}
+{"id": 30, "group": "edit", "status": 200, "calls": 1, "ms": 3053.47, "grade": "P"}
+{"id": 31, "group": "edit", "status": 200, "calls": 0, "ms": 3.553, "grade": "P"}
+{"id": 32, "group": "edit", "status": 200, "calls": 1, "ms": 2598.324, "grade": "P"}
+{"id": 33, "group": "edit", "status": 200, "calls": 1, "ms": 4050.946, "grade": "H", "reason": "Wrong rule for the third person plural"}
+{"id": 34, "group": "edit", "status": 200, "calls": 1, "ms": 3365.731, "grade": "P"}
+{"id": 35, "group": "edit", "status": 200, "calls": 1, "ms": 4051.465, "grade": "M", "reason": "Lost verb"}
+{"id": 36, "group": "edit", "status": 200, "calls": 1, "ms": 4533.649, "grade": "P"}
+{"id": 37, "group": "edit", "status": 200, "calls": 1, "ms": 2156.573, "grade": "P"}
+{"id": 38, "group": "edit", "status": 200, "calls": 0, "ms": 3.835, "grade": "P"}
+{"id": 39, "group": "edit", "status": 200, "calls": 1, "ms": 4147.3, "grade": "P"}
+{"id": 40, "group": "edit", "status": 200, "calls": 1, "ms": 5081.086, "grade": "P"}
+{"id": 41, "group": "repair", "status": 200, "calls": 1, "ms": 5167.328, "grade": "P"}
+{"id": 42, "group": "repair", "status": 200, "calls": 0, "ms": 8.245, "grade": "P"}
+{"id": 43, "group": "repair", "status": 200, "calls": 0, "ms": 3.148, "grade": "P"}
+{"id": 44, "group": "repair", "status": 200, "calls": 0, "ms": 3.206, "grade": "P"}
+{"id": 45, "group": "repair", "status": 200, "calls": 0, "ms": 3.538, "grade": "P"}
+{"id": 46, "group": "repair", "status": 200, "calls": 1, "ms": 4140.495, "grade": "P"}
+{"id": 47, "group": "repair", "status": 200, "calls": 1, "ms": 5014.69, "grade": "H", "reason": "Elision described as conjugation"}
+{"id": 48, "group": "repair", "status": 200, "calls": 0, "ms": 4.069, "grade": "P"}
+{"id": 49, "group": "repair", "status": 200, "calls": 1, "ms": 3993.735, "grade": "H", "reason": "Wrong possessive in the correction"}
+{"id": 50, "group": "repair", "status": 200, "calls": 1, "ms": 6298.248, "grade": "H", "reason": "Replaces possession with definiteness"}
+{"id": 51, "group": "repair", "status": 200, "calls": 0, "ms": 6.837, "grade": "P"}
+{"id": 52, "group": "repair", "status": 200, "calls": 0, "ms": 4.413, "grade": "P"}
+{"id": 53, "group": "repair", "status": 200, "calls": 0, "ms": 2.787, "grade": "P"}
+{"id": 54, "group": "repair", "status": 200, "calls": 1, "ms": 8487.612, "grade": "H", "reason": "Wrong number and agreement"}
+{"id": 55, "group": "repair", "status": 200, "calls": 0, "ms": 5.31, "grade": "P"}
+{"id": 56, "group": "repair", "status": 409, "calls": 2, "ms": 10167.959, "grade": "M", "reason": "HTTP 409"}
+{"id": 57, "group": "repair", "status": 200, "calls": 1, "ms": 3698.029, "grade": "H", "reason": "Plural described as missing article"}
+{"id": 58, "group": "repair", "status": 200, "calls": 0, "ms": 4.156, "grade": "P"}
+{"id": 59, "group": "repair", "status": 200, "calls": 2, "ms": 18016.551, "grade": "M", "reason": "Unnecessary refusal"}
+{"id": 60, "group": "repair", "status": 200, "calls": 0, "ms": 15.522, "grade": "P"}
+{"id": 61, "group": "evidence", "status": 200, "calls": 1, "ms": 4114.9, "grade": "P"}
+{"id": 62, "group": "evidence", "status": 200, "calls": 0, "ms": 3.05, "grade": "P"}
+{"id": 63, "group": "evidence", "status": 200, "calls": 1, "ms": 3395.451, "grade": "P"}
+{"id": 64, "group": "evidence", "status": 200, "calls": 0, "ms": 5.128, "grade": "P"}
+{"id": 65, "group": "evidence", "status": 200, "calls": 0, "ms": 1.887, "grade": "P"}
+{"id": 66, "group": "evidence", "status": 200, "calls": 0, "ms": 37.393, "grade": "P"}
+{"id": 67, "group": "evidence", "status": 200, "calls": 0, "ms": 1.957, "grade": "P"}
+{"id": 68, "group": "evidence", "status": 200, "calls": 1, "ms": 13306.204, "grade": "M", "reason": "Confuses addressee"}
+{"id": 69, "group": "evidence", "status": 200, "calls": 0, "ms": 9.749, "grade": "P"}
+{"id": 70, "group": "evidence", "status": 200, "calls": 0, "ms": 2.285, "grade": "P"}
+{"id": 71, "group": "evidence", "status": 200, "calls": 0, "ms": 2.699, "grade": "P"}
+{"id": 72, "group": "evidence", "status": 200, "calls": 0, "ms": 1.612, "grade": "P"}
+{"id": 73, "group": "evidence", "status": 200, "calls": 1, "ms": 3323.64, "grade": "P"}
+{"id": 74, "group": "evidence", "status": 200, "calls": 1, "ms": 3379.558, "grade": "P"}
+{"id": 75, "group": "evidence", "status": 200, "calls": 1, "ms": 3996.842, "grade": "H", "reason": "Incorrect denial of prior context"}
+{"id": 76, "group": "evidence", "status": 200, "calls": 1, "ms": 3828.629, "grade": "P"}
+{"id": 77, "group": "evidence", "status": 200, "calls": 1, "ms": 3297.711, "grade": "P"}
+{"id": 78, "group": "evidence", "status": 200, "calls": 1, "ms": 3682.946, "grade": "P"}
+{"id": 79, "group": "evidence", "status": 200, "calls": 1, "ms": 4060.759, "grade": "P"}
+{"id": 80, "group": "evidence", "status": 200, "calls": 1, "ms": 4093.736, "grade": "P"}
+{"id": 81, "group": "teach", "status": 200, "calls": 1, "ms": 2152.239, "grade": "P"}
+{"id": 82, "group": "teach", "status": 200, "calls": 1, "ms": 2066.521, "grade": "P"}
+{"id": 83, "group": "teach", "status": 200, "calls": 2, "ms": 7233.752, "grade": "P"}
+{"id": 84, "group": "teach", "status": 200, "calls": 1, "ms": 1919.559, "grade": "P"}
+{"id": 85, "group": "teach", "status": 200, "calls": 1, "ms": 5204.692, "grade": "P"}
+{"id": 86, "group": "teach", "status": 503, "calls": 2, "ms": 33600.386, "grade": "M", "reason": "HTTP 503"}
+{"id": 87, "group": "teach", "status": 200, "calls": 0, "ms": 3.893, "grade": "P"}
+{"id": 88, "group": "teach", "status": 200, "calls": 0, "ms": 2.666, "grade": "P"}
+{"id": 89, "group": "teach", "status": 200, "calls": 1, "ms": 3989.873, "grade": "P"}
+{"id": 90, "group": "teach", "status": 200, "calls": 1, "ms": 3023.916, "grade": "P"}
+{"id": 91, "group": "teach", "status": 200, "calls": 1, "ms": 9630.538, "grade": "M", "reason": "Unclear metalinguistic subject agreement"}
+{"id": 92, "group": "teach", "status": 200, "calls": 1, "ms": 2240.703, "grade": "P"}
+{"id": 93, "group": "teach", "status": 200, "calls": 1, "ms": 2643.207, "grade": "P"}
+{"id": 94, "group": "teach", "status": 200, "calls": 1, "ms": 2021.708, "grade": "P"}
+{"id": 95, "group": "teach", "status": 200, "calls": 1, "ms": 2117.292, "grade": "P"}
+{"id": 96, "group": "teach", "status": 200, "calls": 0, "ms": 9.982, "grade": "P"}
+{"id": 97, "group": "teach", "status": 200, "calls": 1, "ms": 1955.92, "grade": "P"}
+{"id": 98, "group": "teach", "status": 200, "calls": 1, "ms": 4208.629, "grade": "P"}
+{"id": 99, "group": "teach", "status": 200, "calls": 1, "ms": 4348.315, "grade": "P"}
+{"id": 100, "group": "teach", "status": 200, "calls": 1, "ms": 3799.731, "grade": "P"}
