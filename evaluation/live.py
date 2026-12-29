@@ -11,9 +11,10 @@ from study import core
 import tutor
 import local_model
 
-def run(output):
+def run(output, suite='live'):
     assert local_model.MODEL == "qwen3.5:9b"
-    path = Path(__file__).with_name('live.tsv')
+    assert suite in {'live','confirm'}
+    path = Path(__file__).with_name(suite+'.tsv')
     with path.open() as f:
         rows = list(csv.reader(f, delimiter='\t'))
     assert len(rows) == 50
@@ -34,4 +35,4 @@ def run(output):
                 print(i,code,model.call_count,ms,flush=True)
 
 if __name__=='__main__':
-    run(sys.argv[1])
+    run(*sys.argv[1:])
