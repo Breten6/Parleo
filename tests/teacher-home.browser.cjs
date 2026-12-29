@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.goto('http://127.0.0.1:18766/');
   await p.fill('[name=name]','owner');await p.fill('[name=password]','disposable-test');await p.click('form button');
   await p.waitForFunction(()=>document.querySelector('#scope')?.options.length>1&&textbook.current());
-  
+
   await p.waitForSelector('#teacherWelcome');
   await p.evaluate(()=>bank.importTerms(['pomme','chat']));
   await p.waitForSelector('.suggestion:has-text("Quick review")');
@@ -45,7 +45,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.route('**/tutor/catalog',r=>r.abort());await p.reload();
   await p.fill('#ask','faire 的变位');await p.press('#ask','Enter');await p.waitForSelector('#thread .answer');
   assert.match(await p.innerText('#thread'),/faites/);
- 
+
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

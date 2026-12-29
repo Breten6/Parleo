@@ -5,11 +5,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const p=await b.newPage({viewport:{width:1280,height:840}}),errors=[];
   p.setDefaultTimeout(8000);
   p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
-  
+
   await p.goto('http://127.0.0.1:18766/');
   await p.fill('[name=name]','owner');await p.fill('[name=password]','disposable-test');await p.click('form button');
   await p.waitForFunction(()=>document.querySelector('#scope')?.options.length>1&&textbook.current());
-  
+
   const calls=[],close='#sideChat>div:first-child button:last-child';
   await p.route('**/tutor/reply',r=>{calls.push(r.request().postDataJSON());return r.fulfill({json:{text:'Mock reply'}})});
   await p.fill('#ask','Main draft');
@@ -23,6 +23,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#askTeacher');assert.equal(await p.inputValue('#sideAsk'),'A draft');
   await p.click('#sideSend');await p.waitForSelector('#sideLog .bodyText');
   assert.equal(calls[0].context,'Reader · Selection\nPaul danse.');
+  await p.fill('#sideAsk','用这句话考我听写');await p.click('#sideSend');
+  await p.locator('#sideLog').getByText('Start practice').click();
+  assert.deepEqual(await p.evaluate(()=>coach.sessions()[0].items.map(q=>q.answer)),['Paul danse.']);
+  await p.click('#endPractice');await p.click('#askTeacher');
   await p.click('#detachContext');assert(!await p.isVisible('#sideChat blockquote'));
   await p.fill('#sideAsk','A different topic');await p.click('#sideSend');
   await p.waitForSelector('#sideLog .bodyText');
@@ -46,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click(close);assert(await group.evaluate(d=>d.open));
   await p.click('#endPractice');await p.waitForSelector('#ask');
   assert.equal(await p.inputValue('#ask'),'Main draft');
-  
+
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

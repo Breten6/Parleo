@@ -1269,10 +1269,16 @@ function paintSide(){
   else if(m.answer.sources?.length||m.answer.correction||m.answer.exposure)sideLog.append(renderResult(m.answer,false));
   else sideLog.append(formatted(m.answer.text));
   const source={origin:'Side Chat',threadId:sideThread.id,messageId:m.id};
-  if(m.answer.tool)sideLog.append(button(t('打开','Open'),()=>coach.launch(m.answer,source)));
+  if(m.answer.tool)sideLog.append(button(t('打开','Open'),()=>{
+   closeSide();coach.launch(m.answer,source);
+  }));
   if(m.practicePlan?.items.length)sideLog.append(button(t('开始练习','Start practice'),()=>{
    const plan=m.practicePlan;
-   if(plan.mode==='verb')coach.verb(plan.items[0],false,source);
+   closeSide();
+   const active=coach.sessions().find(s=>s.source?.messageId===m.id&&s.phase!=='done');
+   if(active)return coach.draw(active);
+   if(plan.mode==='rule')coach.start(m.answer.text,grammarTopics.filter(q=>plan.items.includes(q.key)),source);
+   else if(plan.mode==='verb')coach.verb(plan.items[0],false,source);
    else if(plan.mode==='listen')coach.dictate(plan.items,source);
    else practice.start(plan.items,plan.mode,plan.count);
   }));
@@ -1305,6 +1311,23 @@ function openSide(text='',existing,resource,reset=false){
  paintSide();if(same)sideLog.scrollTop=memo.top;
  sideAsk.focus({preventScroll:true});
 }
+function contextualPractice(q,th){
+ const target=th.resource,quote=th.quote;
+ if(!target||!quote||freeTopic(q)||/不要|如何|怎么|我的词库|don't|how to|my word bank/i.test(q))return;
+ if(!/练习|出题|考我|听写|默写|quiz me|test me|dictat|practi[cs]e/i.test(q))return;
+ if(/昨天|今天|最近|错词|today|recent|mistakes|\d+\s*(?:道|题|questions)/i.test(q))return;
+ const mode=/听写|dictat/i.test(q)?'listen':'write';
+ let items;
+ if(target.kind==='grammar'){
+  if(Object.hasOwn(practice.verbs,target.id))return {mode:'verb',items:[target.id]};
+  if(grammarTopics.some(x=>x.key===target.id))return {mode:'rule',items:[target.id]};
+ }
+ if(['read','listen'].includes(target.kind)&&quote.length<=500&&/^[\p{Script=Latin}\p{M}\p{P}\s0-9]+$/u.test(quote))
+  return {mode:'listen',items:[quote],count:1};
+ if(target.kind==='library')items=quote.split(', ');
+ if(target.kind==='textbook')items=catalog.find(x=>positionKey(x)===target.id)?.terms;
+ if(items?.length)return {mode,items:items.slice(0,10),count:10};
+}
 async function sendSide(){
  if(window.assessment?.active())return;
  if(sideJob){sideJob.abort();sideJob=null;sideStatus.textContent='';sideLabels();return}
@@ -1317,21 +1340,22 @@ async function sendSide(){
  try{
   const reading=phraseRequest(prompt,th,{},parent,th.quote);
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
-  const tool=teachingTool(prompt);
-  const plan=!tool&&practice.parse(prompt);
+  const scoped=contextualPractice(prompt,th);
+  const tool=!scoped&&teachingTool(prompt);
+  const plan=scoped||!tool&&practice.parse(prompt);
   const target=th.resource;
-  const context=[target?.label,th.quote].filter(Boolean).join('\n');
-  const page=target?.kind==='textbook'&&target.pdf&&/本页|这页|这一页|这课|本课|this page|this lesson/i.test(prompt);
+  const context=freeTopic(prompt)?'':[target?.label,th.quote].filter(Boolean).join('\n');
+  const page=!freeTopic(prompt)&&target?.kind==='textbook'&&target.pdf&&/本页|这页|这一页|这课|本课|this page|this lesson/i.test(prompt);
   const reference=page?{page:target.pdf,lessons:[target.lesson],quote:th.quote.slice(0,500),focus:'',required:true,strict:true}:
    bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false);
   const wordStyle=teacherCore.preference(prompt);
   const answer=wordStyle!==undefined?rememberWordStyle(wordStyle):tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
-   t('练习题数','Practice items')+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
+   (plan.mode==='listen'?t('听写','Dictation'):t('练习题数','Practice items'))+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
    teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await consult(reference,prompt,language,ctrl.signal)??
    (page?{text:t('没有可核对的原文。','No verified passage available.')}:
-    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:recentTurns(th,{},parent)},ctrl.signal)));
+    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:freeTopic(prompt)?[]:recentTurns(th,{},parent)},ctrl.signal)));
   if(ctrl.signal.aborted)return;
   const message={id:id(),created:Date.now(),threadId:th.id,parent,prompt,answer,practicePlan:plan||undefined,type:'chat',replyLanguage:language};
   if(answer.correction)answer.evidenceId=message.id+'-confirmed';
@@ -1387,7 +1411,9 @@ document.addEventListener('selectionchange',()=>{
  selectionBar.style.top=Math.max(4,rect.top>h+8?rect.top-h-6:Math.min(innerHeight-h-4,rect.bottom+6))+'px';
 });
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+ if(e.key!=='Escape')return;
+ if(dialogHost&&!side.hidden){e.preventDefault();closeSide();e.stopImmediatePropagation();return}
+ if(document.querySelector('dialog[open]'))return;
  if(!selectionBar.hidden){selectionBar.hidden=true;e.stopImmediatePropagation()}
  else if(!side.hidden){closeSide();e.stopImmediatePropagation()}
 },true);

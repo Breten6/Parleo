@@ -5,11 +5,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const p=await b.newPage({viewport:{width:1280,height:840}}),errors=[];
   p.setDefaultTimeout(8000);
   p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
-  
+
   await p.goto('http://127.0.0.1:18766/');
   await p.fill('[name=name]','owner');await p.fill('[name=password]','disposable-test');await p.click('form button');
   await p.waitForFunction(()=>document.querySelector('#scope')?.options.length>1&&textbook.current());
-  
+
   await p.click('.teacherNav summary');await p.click('[data-nav="exam"]');
   await p.waitForSelector('#examOptions');
   await p.getByRole('button',{name:'elles',exact:true}).click();
@@ -36,7 +36,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.match(await p.innerText('#sideChat blockquote'),/elles → ils/);
   await p.click('#sideChat>div:first-child button:last-child');await p.click('#endPractice');
   await p.reload();await p.waitForSelector('#ask');assert(!await p.isVisible('#recallSession'));
-  
+
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
