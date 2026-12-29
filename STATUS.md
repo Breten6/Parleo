@@ -1,6 +1,8 @@
 # Parléo development status
 
-## Teacher memory and continuity · v0.1.117
+## Production · Teacher memory and continuity · v0.1.117
+
+- Deployed aa97d93 from 77aa009 via a fast-forward on main after the paired and regression gates passed. Backed up all three current SQLite databases under private/releases/before-memory-20261228-222452 and verified their integrity. Restarted the existing Mobile and Online launchers. The public health endpoint reported v0.1.117. The backup comparison preserved accounts, snapshots, history, language choices, recordings, usage and reminders. The public Chrome smoke test passed login rendering, mobile layout, anonymous isolation and POST forwarding. Authenticated QA used disposable profiles locally. No GitHub push.
 
 - Added a reasoned Chat plan and a cross-session weakness view. Scheduling combines retained structured Chat terms, saved vocabulary, the active lesson, legacy cards and submitted practice. A repeated error day counts once. Mastery remains explicit. No schema changes or new external calls.
 - The discussion boundary now follows topic resets, fresh screenshots, quoted text and tool history. A test caught over-filtering of a quote sent from Side Chat. The corrected path retains the immediately matching source and passed the original regression. A verified form can carry its subject, tense, lemma and safe complement through another edit.
