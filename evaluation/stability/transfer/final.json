@@ -1,0 +1,124 @@
+[
+ {
+  "id": "T1",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Try a different subject. How do you say finir with il?",
+  "usage": [],
+  "ms": 154.258,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "18f3421176bb754828053fe870cfd226a9591981035baf89fb184c0d132fa007"
+ },
+ {
+  "id": "T2",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Ils écoutent souvent.",
+  "usage": [],
+  "ms": 4.663,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "ee6ff674fcfa91fbdf45d94eee33b7a75e85163e25cd08b5d5d39490f91bf059"
+ },
+ {
+  "id": "T3",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Try a different subject. How do you say lire with je?",
+  "usage": [],
+  "ms": 3.962,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3899cfa464c36a918b62c60df7e0136517cf261eea908db8c416f7f6704e3b6f"
+ },
+ {
+  "id": "T4",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "换一个主语试试。regarder 和 je 搭配时怎么说？",
+  "usage": [],
+  "ms": 3.072,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "a94ca396d54ee36dafbd6cfca549b762a8597af57bd74e16b6d727e2cfbbd0ba"
+ },
+ {
+  "id": "T5",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Tu écris vite.",
+  "usage": [],
+  "ms": 3.457,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3eea93a21e37bdb7e02ac38ef6fca5a79f58d050811b5e49846a6cf0794f2aee"
+ },
+ {
+  "id": "T6",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "The correct sentence is: Elle va bien.\n\nElle va bien.",
+  "usage": [
+   [
+    480,
+    32
+   ]
+  ],
+  "ms": 2165.152,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "06a4c08b376f123a644c8be10a492e9fc725b11ef8bf5f14dd7b28f97d8fbda9"
+ },
+ {
+  "id": "T7",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "Je parle vite.",
+  "usage": [],
+  "ms": 4.006,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "5e7bf1452264c7171a973e3a9668d903e1e4999641edb42d425393d9b8bda2f3"
+ },
+ {
+  "id": "T8",
+  "arm": "B",
+  "without_frame": false,
+  "status": 200,
+  "answer": "The phrase 'you are here' translates to 'tu es ici' in French (informal) or 'vous êtes ici' (formal). The word 'here' corresponds to 'ici', and the verb 'to be' is conjugated as 'es' for 'tu' or 'êtes' for 'vous'. No specific context about the speaker, listener, location, or time can be inferred from this translation alone.",
+  "usage": [
+   [
+    335,
+    91
+   ]
+  ],
+  "ms": 5538.729,
+  "seed": 41,
+  "commit": "8c0be9064bbed2d7ef62b65276ed31e179776eda",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "1d4b1eba5a251ab8d110eca4af6851e64252f801b6ccba04d8a6bd698ba0aa0b"
+ }
+]

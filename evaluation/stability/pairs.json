@@ -1,0 +1,866 @@
+[
+ {
+  "id": 1,
+  "order": 0,
+  "a": "Tu choisit une place.",
+  "b": "Tu choisis une place.",
+  "answer": "B is correct because the first-person singular form of \"choisir\" in the present tense is \"choisis,\" not \"choisit.\"",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "verb",
+  "level": "A1",
+  "key": "B",
+  "ms": 2185.85,
+  "usage": [
+   [
+    84,
+    28
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "order": 0,
+  "a": "Vous faisez un détour.",
+  "b": "Vous faites un détour.",
+  "answer": "B is correct because \"faisiez\" is the imperfect tense while \"faites\" is the present tense required by the context; A should be corrected to \"Vous faites un détour.\"",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "verb",
+  "level": "A1",
+  "key": "B",
+  "ms": 2891.86,
+  "usage": [
+   [
+    80,
+    38
+   ]
+  ]
+ },
+ {
+  "id": 3,
+  "order": 0,
+  "a": "Le prix des chambres augmente.",
+  "b": "Le prix des chambres augmentent.",
+  "answer": "A is correct because \"prix\" is singular and requires the singular verb form \"augmente,\" whereas B incorrectly uses the plural verb \"augmentent.\" | A: Le prix des chambres augmente.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "agreement",
+  "level": "A2",
+  "key": "A",
+  "ms": 2266.25,
+  "usage": [
+   [
+    82,
+    39
+   ]
+  ]
+ },
+ {
+  "id": 4,
+  "order": 0,
+  "a": "C’est moi qui conduis.",
+  "b": "C’est moi qui conduit.",
+  "answer": "A is correct because the relative pronoun \"qui\" acts as the subject of the verb \"conduire,\" requiring the third-person singular form \"conduit\" to agree with the implied subject \"je\" (I), whereas B incorrectly uses the first-person present form \"conduit\" which does not match the subject-verb agreement required in this construction.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "agreement",
+  "level": "B1",
+  "key": "A",
+  "ms": 4346.7,
+  "usage": [
+   [
+    82,
+    72
+   ]
+  ]
+ },
+ {
+  "id": 5,
+  "order": 0,
+  "a": "Un erreur apparaît.",
+  "b": "Une erreur apparaît.",
+  "answer": "BOTH | \"Une\" is correct because \"erreur\" is feminine; \"Un\" is incorrect as it is masculine | A: Une erreur apparaît.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "gender",
+  "level": "A1",
+  "key": "B",
+  "ms": 2267.41,
+  "usage": [
+   [
+    79,
+    31
+   ]
+  ]
+ },
+ {
+  "id": 6,
+  "order": 0,
+  "a": "Voici trois journals.",
+  "b": "Voici trois journaux.",
+  "answer": "BOTH | \"Journal\" is masculine and pluralizes to \"journaux,\" but in spoken/informal French, the plural form often drops the final 's' sound, making \"journals\" acceptable in counting contexts despite being technically non-standard; B is the strictly correct written form. Voici trois journaux.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "number",
+  "level": "A1",
+  "key": "B",
+  "ms": 4194.46,
+  "usage": [
+   [
+    79,
+    66
+   ]
+  ]
+ },
+ {
+  "id": 7,
+  "order": 0,
+  "a": "J’adore du thé.",
+  "b": "J’adore le thé.",
+  "answer": "BOTH | \"J'adore du thé\" is acceptable in spoken French to express liking the substance generally, while \"J'adore le thé\" is the standard written form; both are correct here. | - (no correction needed)",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "article",
+  "level": "A1",
+  "key": "B",
+  "ms": 3080.51,
+  "usage": [
+   [
+    84,
+    48
+   ]
+  ]
+ },
+ {
+  "id": 8,
+  "order": 0,
+  "a": "Je bois du eau.",
+  "b": "Je bois de l’eau.",
+  "answer": "B is correct because \"eau\" is feminine and begins with a vowel sound, requiring the partitive article \"de l'\" instead of \"du\". | A: Je bois de l'eau.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "partitive",
+  "level": "A1",
+  "key": "B",
+  "ms": 2533.57,
+  "usage": [
+   [
+    82,
+    39
+   ]
+  ]
+ },
+ {
+  "id": 9,
+  "order": 0,
+  "a": "Son idée plaît.",
+  "b": "Sa idée plaît.",
+  "answer": "BOTH | \"Son\" is correct before a feminine noun starting with a vowel sound (like \"idée\"), while \"Sa\" is incorrect here; corrected French for B: Son idée plaît.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "determiner",
+  "level": "A1",
+  "key": "A",
+  "ms": 2553.26,
+  "usage": [
+   [
+    78,
+    39
+   ]
+  ]
+ },
+ {
+  "id": 10,
+  "order": 0,
+  "a": "Nous ne buvons pas de lait.",
+  "b": "Nous ne buvons pas du lait.",
+  "answer": "BOTH | In negative sentences with \"ne...pas\", the partitive article \"de\" replaces both \"du\" and \"du\" (contraction of \"de + le\"), making both forms grammatically correct in standard French; however, \"de\" is the strictly required form after negation.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "A2",
+  "key": "A",
+  "ms": 3974.2,
+  "usage": [
+   [
+    91,
+    61
+   ]
+  ]
+ },
+ {
+  "id": 11,
+  "order": 0,
+  "a": "Ce n’est pas un musée.",
+  "b": "Ce n’est pas de musée.",
+  "answer": "BOTH | Both are correct; A uses the standard negation with the indefinite article, while B is a valid colloquial contraction of \"de + le\" used in negative sentences. - (No correction needed)",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "A2",
+  "key": "A",
+  "ms": 2913.14,
+  "usage": [
+   [
+    83,
+    44
+   ]
+  ]
+ },
+ {
+  "id": 12,
+  "order": 0,
+  "a": "Il ne reste pas deux places.",
+  "b": "Il ne reste que deux places.",
+  "answer": "BOTH | A implies \"not even two remain\" (total absence of that specific number), while B means \"only two remain\" (restricted quantity); corrected French for A is \"Il ne reste pas deux places\" (correct as is, meaning zero or one) vs B \"Il ne reste que deux places\" (correct as is, meaning exactly two).",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 4338.55,
+  "usage": [
+   [
+    87,
+    73
+   ]
+  ]
+ },
+ {
+  "id": 13,
+  "order": 0,
+  "a": "La chambre est claire.",
+  "b": "La chambre est clair.",
+  "answer": "BOTH | \"claire\" agrees with feminine noun \"chambre\", while \"clair\" is masculine; both are correct depending on the intended gender of the subject (though \"chambre\" is always feminine, so only A is strictly correct for that specific sentence) | La chambre est claire.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "adjective",
+  "level": "A1",
+  "key": "A",
+  "ms": 3601.82,
+  "usage": [
+   [
+    81,
+    60
+   ]
+  ]
+ },
+ {
+  "id": 14,
+  "order": 0,
+  "a": "Les murs sont blancs.",
+  "b": "Les murs sont blanc.",
+  "answer": "BOTH | \"Les\" (plural) requires the adjective \"blancs\" to agree in number; A is correct while B is grammatically incorrect. Corrected French for B: Les murs sont blancs.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "adjective",
+  "level": "A2",
+  "key": "A",
+  "ms": 2562.15,
+  "usage": [
+   [
+    80,
+    43
+   ]
+  ]
+ },
+ {
+  "id": 15,
+  "order": 0,
+  "a": "Elle travaille au Montréal.",
+  "b": "Elle travaille à Montréal.",
+  "answer": "B is correct because \"Montréal\" is a city name that requires the preposition \"à\" without an article in French; A incorrectly adds \"au\". | Elle travaille à Montréal.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "preposition",
+  "level": "A1",
+  "key": "B",
+  "ms": 2346.61,
+  "usage": [
+   [
+    80,
+    38
+   ]
+  ]
+ },
+ {
+  "id": 16,
+  "order": 0,
+  "a": "Je lui téléphone.",
+  "b": "Je la téléphone.",
+  "answer": "BOTH | Both are acceptable in modern spoken French where \"la\" functions as an unstressed direct object pronoun for the person, though A is traditionally preferred in formal writing; corrected forms remain identical since both are valid here.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "pronoun",
+  "level": "A2",
+  "key": "A",
+  "ms": 2724.69,
+  "usage": [
+   [
+    85,
+    46
+   ]
+  ]
+ },
+ {
+  "id": 17,
+  "order": 0,
+  "a": "Je leur le apporte.",
+  "b": "Je le leur apporte.",
+  "answer": "B is correct because in French, when combining the direct object pronoun *le* and the indirect object pronoun *leur*, the order must be *le/la/les* followed by *lui/leur*. Option A incorrectly places *leur* before *le*. Corrected French: Je le leur apporte.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "pronoun",
+  "level": "B1",
+  "key": "B",
+  "ms": 3859.83,
+  "usage": [
+   [
+    86,
+    64
+   ]
+  ]
+ },
+ {
+  "id": 18,
+  "order": 0,
+  "a": "Il peut rester.",
+  "b": "Il peut resté.",
+  "answer": "A is correct; B is incorrect because the infinitive verb \"rester\" must remain unchanged after the modal \"peut,\" whereas \"resté\" is a past participle requiring an auxiliary verb like \"avoir.\" | Il peut rester.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "infinitive",
+  "level": "A1",
+  "key": "A",
+  "ms": 2990.18,
+  "usage": [
+   [
+    78,
+    49
+   ]
+  ]
+ },
+ {
+  "id": 19,
+  "order": 0,
+  "a": "Nous avons réservé.",
+  "b": "Nous avons réserver.",
+  "answer": "A is correct; B is grammatically incorrect because the past participle \"réserver\" must agree with the subject or remain invariable when used with \"avoir\" without a preceding direct object, whereas \"avons réservé\" correctly uses the past participle form. | Nous avons réservé.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "participle",
+  "level": "A2",
+  "key": "A",
+  "ms": 3699.34,
+  "usage": [
+   [
+    78,
+    57
+   ]
+  ]
+ },
+ {
+  "id": 20,
+  "order": 0,
+  "a": "Les photos que tu as prises sont nettes.",
+  "b": "Les photos que tu as pris sont nettes.",
+  "answer": "BOTH | Both are correct because the past participle \"prises\" agrees with the direct object \"photos\" (feminine plural) placed before the verb, while \"pris\" is incorrect here; corrected French for B: Les photos que tu as prises sont nettes.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "participle",
+  "level": "B1",
+  "key": "A",
+  "ms": 3543.95,
+  "usage": [
+   [
+    90,
+    56
+   ]
+  ]
+ },
+ {
+  "id": 21,
+  "order": 0,
+  "a": "C’est un homme grand.",
+  "b": "C’est un grand homme.",
+  "answer": "BOTH | \"grand\" after \"homme\" describes physical height, while \"grand\" before \"homme\" conveys moral stature or importance; A is correct for size, B is correct for character.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "sense",
+  "level": "A2",
+  "key": "BOTH",
+  "ms": 2467.04,
+  "usage": [
+   [
+    82,
+    41
+   ]
+  ]
+ },
+ {
+  "id": 22,
+  "order": 0,
+  "a": "Elle parle de Paul.",
+  "b": "Elle parle à Paul.",
+  "answer": "BOTH | \"parler de\" means to speak about someone, while \"parler à\" means to speak directly to them; both are correct depending on the intended meaning. | - (both options are grammatically correct)",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "syntax",
+  "level": "A2",
+  "key": "BOTH",
+  "ms": 2776.12,
+  "usage": [
+   [
+    80,
+    46
+   ]
+  ]
+ },
+ {
+  "id": 23,
+  "order": 0,
+  "a": "On se voit cette fin de semaine.",
+  "b": "On se voit ce week-end.",
+  "answer": "BOTH | \"fin de semaine\" is standard in Québec while \"week-end\" is used in both regions (with hyphen preferred in France); A is acceptable in Québec but less common in France, whereas B is universally understood though slightly anglicized in formal French contexts.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "region",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 3452.48,
+  "usage": [
+   [
+    89,
+    56
+   ]
+  ]
+ },
+ {
+  "id": 24,
+  "order": 0,
+  "a": "Je déjeune à sept heures du matin.",
+  "b": "Je déjeune à midi.",
+  "answer": "BOTH | \"Déjeuner\" is the standard term for lunch in both regions, though it can occasionally mean breakfast in very specific northern contexts; however, \"à sept heures du matin\" (7 AM) is universally accepted as a valid time for this meal, so no correction is needed.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "region",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 3721.45,
+  "usage": [
+   [
+    92,
+    59
+   ]
+  ]
+ },
+ {
+  "id": 1,
+  "order": 1,
+  "a": "Tu choisis une place.",
+  "b": "Tu choisit une place.",
+  "answer": "BOTH | A is correct (tu + infinitive stem 'chois'), B is incorrect (missing final 's' for second-person singular); Tu choisis une place.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "verb",
+  "level": "A1",
+  "key": "A",
+  "ms": 2227.22,
+  "usage": [
+   [
+    84,
+    36
+   ]
+  ]
+ },
+ {
+  "id": 2,
+  "order": 1,
+  "a": "Vous faites un détour.",
+  "b": "Vous faisez un détour.",
+  "answer": "A is correct; B is incorrect because the first-person plural of \"faire\" is \"faisons,\" not \"faisez.\" | A: Vous faites un détour.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "verb",
+  "level": "A1",
+  "key": "A",
+  "ms": 2044.47,
+  "usage": [
+   [
+    80,
+    34
+   ]
+  ]
+ },
+ {
+  "id": 3,
+  "order": 1,
+  "a": "Le prix des chambres augmentent.",
+  "b": "Le prix des chambres augmente.",
+  "answer": "B is correct because \"le prix\" is singular and requires the singular verb form \"augmente,\" whereas A incorrectly uses the plural \"augmentent.\" | Le prix des chambres augmente.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "agreement",
+  "level": "A2",
+  "key": "B",
+  "ms": 2197.15,
+  "usage": [
+   [
+    82,
+    37
+   ]
+  ]
+ },
+ {
+  "id": 4,
+  "order": 1,
+  "a": "C’est moi qui conduit.",
+  "b": "C’est moi qui conduis.",
+  "answer": "BOTH | \"C'est moi qui\" triggers the subjunctive in formal written French (conduise) but is commonly accepted with the indicative (conduit) in modern usage; however, strictly speaking, B is the only grammatically correct option for standard written French as it uses the present tense indicative which matches the subject 'je' implied by 'moi', whereas A incorrectly conjugates 'conduire' as third person singular instead of first person. Full corrected French for A: C'est moi qui conduis.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "agreement",
+  "level": "B1",
+  "key": "B",
+  "ms": 5681.38,
+  "usage": [
+   [
+    82,
+    106
+   ]
+  ]
+ },
+ {
+  "id": 5,
+  "order": 1,
+  "a": "Une erreur apparaît.",
+  "b": "Un erreur apparaît.",
+  "answer": "BOTH | \"Une\" is correct because \"erreur\" is feminine; A is the only valid option with no correction needed.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "gender",
+  "level": "A1",
+  "key": "A",
+  "ms": 1702.01,
+  "usage": [
+   [
+    79,
+    26
+   ]
+  ]
+ },
+ {
+  "id": 6,
+  "order": 1,
+  "a": "Voici trois journaux.",
+  "b": "Voici trois journals.",
+  "answer": "BOTH | \"journaux\" is correct (plural of journal), while \"journals\" is incorrect; the plural adds an 'x' not an 's'. Full corrected French for B: Voici trois journaux.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "number",
+  "level": "A1",
+  "key": "A",
+  "ms": 2755.36,
+  "usage": [
+   [
+    79,
+    47
+   ]
+  ]
+ },
+ {
+  "id": 7,
+  "order": 1,
+  "a": "J’adore le thé.",
+  "b": "J’adore du thé.",
+  "answer": "BOTH | Both are correct; \"J'adore le thé\" is the standard form, while \"J'adore du thé\" is acceptable in informal spoken French to emphasize quantity or generality. A: J'adore le thé. B: J'adore du thé.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "article",
+  "level": "A1",
+  "key": "A",
+  "ms": 3171.84,
+  "usage": [
+   [
+    84,
+    56
+   ]
+  ]
+ },
+ {
+  "id": 8,
+  "order": 1,
+  "a": "Je bois de l’eau.",
+  "b": "Je bois du eau.",
+  "answer": "A is correct; B is incorrect because \"eau\" is feminine and requires the partitive article \"de la,\" which contracts to \"de\" before a vowel, making \"du eau\" grammatically impossible. | A: Je bois de l'eau.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "partitive",
+  "level": "A1",
+  "key": "A",
+  "ms": 3132.09,
+  "usage": [
+   [
+    82,
+    51
+   ]
+  ]
+ },
+ {
+  "id": 9,
+  "order": 1,
+  "a": "Sa idée plaît.",
+  "b": "Son idée plaît.",
+  "answer": "BOTH | Both are correct because \"idée\" is feminine but starts with a vowel sound, requiring the masculine form \"son\" to avoid the awkward hiatus of \"sa idée\"; however, in informal spoken French, \"sa\" is sometimes heard despite being grammatically incorrect for vowels. Full corrected French: Son idée plaît.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "determiner",
+  "level": "A1",
+  "key": "B",
+  "ms": 3837.77,
+  "usage": [
+   [
+    78,
+    65
+   ]
+  ]
+ },
+ {
+  "id": 10,
+  "order": 1,
+  "a": "Nous ne buvons pas du lait.",
+  "b": "Nous ne buvons pas de lait.",
+  "answer": "BOTH | Both are acceptable in standard written French as the negation \"ne...pas\" suppresses the partitive article \"du/de\", though B is slightly more common in formal writing; corrected forms for A would be \"Nous ne buvons pas de lait.\" or \"Nous n'avons pas de lait.\" depending on intended meaning, but since the verb is \"boire\", A's structure is technically redundant yet widely accepted.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "A2",
+  "key": "B",
+  "ms": 6190.74,
+  "usage": [
+   [
+    91,
+    89
+   ]
+  ]
+ },
+ {
+  "id": 11,
+  "order": 1,
+  "a": "Ce n’est pas de musée.",
+  "b": "Ce n’est pas un musée.",
+  "answer": "BOTH | Both are correct; \"un musée\" is standard for singular countable nouns, while \"de musée\" (without article) is acceptable in negative constructions to emphasize the category or type rather than a specific instance. | -",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "A2",
+  "key": "B",
+  "ms": 3442.85,
+  "usage": [
+   [
+    83,
+    47
+   ]
+  ]
+ },
+ {
+  "id": 12,
+  "order": 1,
+  "a": "Il ne reste que deux places.",
+  "b": "Il ne reste pas deux places.",
+  "answer": "BOTH | A indicates a limited remaining amount (two spots left), while B indicates a complete lack of the expected amount (not even two spots remain); corrected French for neither is not needed as both are grammatically correct in their respective contexts.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "negative",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 3366.69,
+  "usage": [
+   [
+    87,
+    49
+   ]
+  ]
+ },
+ {
+  "id": 13,
+  "order": 1,
+  "a": "La chambre est clair.",
+  "b": "La chambre est claire.",
+  "answer": "B is correct because \"claire\" agrees in gender and number with the feminine noun \"chambre,\" whereas A incorrectly uses the masculine adjective form \"clair.\"",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "adjective",
+  "level": "A1",
+  "key": "B",
+  "ms": 2162.17,
+  "usage": [
+   [
+    81,
+    32
+   ]
+  ]
+ },
+ {
+  "id": 14,
+  "order": 1,
+  "a": "Les murs sont blanc.",
+  "b": "Les murs sont blancs.",
+  "answer": "B is correct because the adjective \"blanc\" must agree in number with the plural noun \"murs,\" requiring the plural form \"blancs.\" | A: Les murs sont blancs.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "adjective",
+  "level": "A2",
+  "key": "B",
+  "ms": 2376.39,
+  "usage": [
+   [
+    80,
+    39
+   ]
+  ]
+ },
+ {
+  "id": 15,
+  "order": 1,
+  "a": "Elle travaille à Montréal.",
+  "b": "Elle travaille au Montréal.",
+  "answer": "BOTH | Both are acceptable in written French as \"à\" + \"le\" contracts to \"au\", though \"à Montréal\" is more common; A: Elle travaille à Montréal, B: Elle travaille au Montréal.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "preposition",
+  "level": "A1",
+  "key": "A",
+  "ms": 2735.98,
+  "usage": [
+   [
+    80,
+    45
+   ]
+  ]
+ },
+ {
+  "id": 16,
+  "order": 1,
+  "a": "Je la téléphone.",
+  "b": "Je lui téléphone.",
+  "answer": "BOTH | \"Je la téléphone\" is standard in spoken French (replacing the person with a direct object pronoun), while \"Je lui téléphone\" is also widely accepted in modern usage to avoid ambiguity, though traditionally \"lui\" was reserved for indirect objects; neither requires correction as both are functional.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "pronoun",
+  "level": "A2",
+  "key": "B",
+  "ms": 3601.06,
+  "usage": [
+   [
+    85,
+    61
+   ]
+  ]
+ },
+ {
+  "id": 17,
+  "order": 1,
+  "a": "Je le leur apporte.",
+  "b": "Je leur le apporte.",
+  "answer": "A is correct because the order of direct and indirect object pronouns is fixed as le/la/les before lui/leur, making B grammatically incorrect. | Je le leur apporte.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "pronoun",
+  "level": "B1",
+  "key": "A",
+  "ms": 2635.97,
+  "usage": [
+   [
+    86,
+    38
+   ]
+  ]
+ },
+ {
+  "id": 18,
+  "order": 1,
+  "a": "Il peut resté.",
+  "b": "Il peut rester.",
+  "answer": "B is correct because \"peut\" (can) requires the infinitive form of the verb \"rester,\" which does not take an extra 'e' after the final consonant, whereas A incorrectly adds a past participle ending to a present tense construction.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "infinitive",
+  "level": "A1",
+  "key": "B",
+  "ms": 3333.2,
+  "usage": [
+   [
+    78,
+    53
+   ]
+  ]
+ },
+ {
+  "id": 19,
+  "order": 1,
+  "a": "Nous avons réserver.",
+  "b": "Nous avons réservé.",
+  "answer": "B is correct because the past participle of \"réserver\" must agree with the subject \"Nous\" (masculine plural) when used with the auxiliary \"avoir\" and no preceding direct object, resulting in \"réservé\" without an extra 'r'; A incorrectly adds an 'r' to form a verb conjugation that doesn't exist in this context.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "participle",
+  "level": "A2",
+  "key": "B",
+  "ms": 4186.14,
+  "usage": [
+   [
+    78,
+    75
+   ]
+  ]
+ },
+ {
+  "id": 20,
+  "order": 1,
+  "a": "Les photos que tu as pris sont nettes.",
+  "b": "Les photos que tu as prises sont nettes.",
+  "answer": "B is correct because the past participle \"prises\" must agree in gender and number with the direct object \"photos\" (feminine plural) placed before the verb, whereas A incorrectly uses the masculine singular form \"pris\".",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "participle",
+  "level": "B1",
+  "key": "B",
+  "ms": 2861.66,
+  "usage": [
+   [
+    90,
+    46
+   ]
+  ]
+ },
+ {
+  "id": 21,
+  "order": 1,
+  "a": "C’est un grand homme.",
+  "b": "C’est un homme grand.",
+  "answer": "BOTH | \"grand homme\" means a great/important person (metaphorical), while \"homme grand\" means a tall man (physical); corrected French for neither as both are valid with different meanings.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "sense",
+  "level": "A2",
+  "key": "BOTH",
+  "ms": 2602.83,
+  "usage": [
+   [
+    82,
+    42
+   ]
+  ]
+ },
+ {
+  "id": 22,
+  "order": 1,
+  "a": "Elle parle à Paul.",
+  "b": "Elle parle de Paul.",
+  "answer": "BOTH | \"parler à\" indicates direct communication with someone (saying something to them), while \"parler de\" means talking about a person as the subject of conversation; both are correct depending on whether she is addressing Paul or discussing him. A: Elle parle à Paul. B: Elle parle de Paul.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "syntax",
+  "level": "A2",
+  "key": "BOTH",
+  "ms": 4433.35,
+  "usage": [
+   [
+    80,
+    65
+   ]
+  ]
+ },
+ {
+  "id": 23,
+  "order": 1,
+  "a": "On se voit ce week-end.",
+  "b": "On se voit cette fin de semaine.",
+  "answer": "BOTH | \"Ce\" is standard in France while \"cette\" is the norm in Québec for \"weekend/fin de semaine\"; both are correct in their respective regions. A: On se voit ce week-end. B: On se voit cette fin de semaine.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "region",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 3856.9,
+  "usage": [
+   [
+    89,
+    56
+   ]
+  ]
+ },
+ {
+  "id": 24,
+  "order": 1,
+  "a": "Je déjeune à midi.",
+  "b": "Je déjeune à sept heures du matin.",
+  "answer": "BOTH | Both are grammatically correct; A is the standard expression for lunch at noon, while B correctly specifies 7 AM (breakfast time) despite being less common for \"déjeuner\" in France where it usually means lunch. Je déjeune à midi. / Je déjeune à sept heures du matin.",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "topic": "region",
+  "level": "B1",
+  "key": "BOTH",
+  "ms": 4246.45,
+  "usage": [
+   [
+    92,
+    65
+   ]
+  ]
+ }
+]

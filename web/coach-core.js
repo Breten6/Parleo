@@ -109,6 +109,23 @@ const tutorEngine=(()=>{
   }
   return [...groups.values()].sort((a,b)=>a.due.localeCompare(b.due)||b.errors-a.errors);
  }
+ // Use a closed signal for the current skill. Do not transmit answers, record IDs or grades.
+ function learningSignal(results,prompt,turns=[],forms={}){
+  const follow=/^(?:why|how|pourquoi|为什么|没懂|我不懂|再讲|复习|review|repeat|révis|i (?:still |am )?(?:don't|confused)|je ne comprends)/iu.test(prompt.trim());
+  const words=new Set(norm(prompt+(follow?' '+(turns.at(-1)?.question||''):'')).match(/\p{L}+/gu)||[]);
+  const matches=[];
+  for(const g of history(results)){
+   if(!g.errors&&!g.correct)continue;
+   const [lemma,person]=norm(g.key).split(' · ');
+   if(!/^\p{L}{3,}$/u.test(lemma))continue;
+   const verb=g.skill==='conjugation', index=pronouns.indexOf(person);
+   if(verb&&index>=0&&!words.has(person)&&!words.has(lemma))continue;
+   const surface=verb&&index>=0&&(forms[lemma]?.[index]||g.last.item.answer);
+   if(!words.has(lemma)&&!(surface&&words.has(norm(surface))))continue;
+   matches.push(!g.streak?'review':g.streak>=2&&g.retained?'retained':'emerging');
+  }
+  return matches.length&&new Set(matches).size===1?matches[0]:undefined;
+ }
  function schedule(results,at=Date.now()){
   return history(results).filter(g=>g.due<=day(at)).map(g=>({...variant(g.last.item),retry:false,reason:g.days.size>=2?'pattern':g.errors?'error':'due',errorDays:g.days.size}));
  }
@@ -191,6 +208,6 @@ const tutorEngine=(()=>{
   }
   return {entries,total,next:future.sort()[0],groups,deferred};
  }
- return {studyPlan,missedWord,norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
+ return {learningSignal,studyPlan,missedWord,norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
 })();
 if(typeof module!=='undefined')module.exports=tutorEngine;

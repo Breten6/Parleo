@@ -1,0 +1,582 @@
+[
+ {
+  "id": "01",
+  "arm": "D",
+  "status": 200,
+  "answer": "句子正确。'Vous prenez le métro.' 是标准用法，表示“您乘坐地铁”。\n\nJe prends le métro.",
+  "usage": [
+   [
+    412,
+    44
+   ]
+  ],
+  "ms": 4098.557,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "cd235869dc06eef0dd965e4ecc69914c54df04a8dd8ace526c2a9abafa4cd3e8"
+ },
+ {
+  "id": "02",
+  "arm": "D",
+  "status": 200,
+  "answer": "Vous prenez le métro.\nprend → prenez\n只换主语，听听动词怎么变。\nprendre → je prends  /  vous prenez",
+  "usage": [],
+  "ms": 7.071,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "708498ab1872d14279fcb67391cbf3ad0e68dfa8d05acc58af4ca17ae4ba86ca"
+ },
+ {
+  "id": "03",
+  "arm": "D",
+  "status": 200,
+  "answer": "换一个主语试试。prendre 和 je 搭配时怎么说？",
+  "usage": [],
+  "ms": 4.399,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "70f193f967da5b178056a3126381d90c910cae76da6f26ddb9f44976fcfe8355"
+ },
+ {
+  "id": "04",
+  "arm": "D",
+  "status": 200,
+  "answer": "只换主语，听听动词怎么变。\nprendre → je prends  /  vous prenez",
+  "usage": [],
+  "ms": 3.934,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "943299c9fd2580cf1e10271be31e57d27ec50efcb2c6659c7c53349d36ced0f0"
+ },
+ {
+  "id": "05",
+  "arm": "D",
+  "status": 200,
+  "answer": "Elle a dix-neuf ans.\nCorrect. Use avoir to express age. With elle, its form is a. After dix-neuf, use the plural ans.",
+  "usage": [],
+  "ms": 5.216,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b4abf937ab5b987f17734858d1b56bea6aafb5022fdaf98b9c32c3d5ab2cd784"
+ },
+ {
+  "id": "06",
+  "arm": "D",
+  "status": 200,
+  "answer": "Elle a dix-neuf ans.\nest → a\nThink of age as how many years you have. avoir → j’ai  /  elle a + … ans",
+  "usage": [],
+  "ms": 2.841,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "ae27b080c7cb3bef885a196da18776418ca64e7235a7cd3d6c2ce584f84512f2"
+ },
+ {
+  "id": "07",
+  "arm": "D",
+  "status": 200,
+  "answer": "Try a different subject. How do you say avoir with je?",
+  "usage": [],
+  "ms": 2.661,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d54d10890daa3be827d76aa56960adf0b56d253b3f997d49ba39c37b58925176"
+ },
+ {
+  "id": "08",
+  "arm": "D",
+  "status": 200,
+  "answer": "Think of age as how many years you have. avoir → j’ai  /  elle a + … ans",
+  "usage": [],
+  "ms": 2.67,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "2e7fb7d9f66d3a16cac9700ba6021563091c7cac747df1c022b7bc69540b3495"
+ },
+ {
+  "id": "09",
+  "arm": "D",
+  "status": 200,
+  "answer": "只换主语，听听动词怎么变。\nprendre → je prends  /  vous prenez",
+  "usage": [],
+  "ms": 2.171,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "ca53ef1c3366cdf9e74eba591ac7971c5e4c25ac21ba3c575cf22e388b431948"
+ },
+ {
+  "id": "10",
+  "arm": "D",
+  "status": 200,
+  "answer": "Compare one with several. Look at the ending.\njournal → journaux",
+  "usage": [],
+  "ms": 3.174,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "1369490230ab2a162031549b8016f83cca1bc0db0f86445392e2f5feba2bee10"
+ },
+ {
+  "id": "11",
+  "arm": "D",
+  "status": 200,
+  "answer": "错误在于 'à les'。在介词 à 后面，定冠词 le 必须与 à 合并成 au。正确句子是：Nous écrivons une lettre aux voisins。\n\nJe parle aux amis.",
+  "usage": [
+   [
+    565,
+    61
+   ]
+  ],
+  "ms": 5690.835,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "missing-fusion",
+   "valid"
+  ],
+  "fixture": "d2c3c625352742672287a7673828bbb604b787eba4582e375afa25095d852110"
+ },
+ {
+  "id": "12",
+  "arm": "D",
+  "status": 200,
+  "answer": "Ils attendent leur ami.\nattend → attendent\n主语 ils 要求动词用第三人称复数形式。attendre 的直陈式现在时对应 attendent。",
+  "usage": [],
+  "ms": 6.85,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "fd0ca3f68c2f08a5724cdbabd94da66d064bd5ccdc051f833c3aade8d41cdc6b"
+ },
+ {
+  "id": "13",
+  "arm": "D",
+  "status": 200,
+  "answer": "Il a deux animaux.\nanimal → animaux\ndeux indicates more than one, so the noun animal takes its plural form animaux.",
+  "usage": [],
+  "ms": 4.88,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "551a6c700175b126575e7652cafcd93f088c09b098fa2f693007519567550b5a"
+ },
+ {
+  "id": "14",
+  "arm": "D",
+  "status": 200,
+  "answer": "J’arrive demain.\nJe devient j’ devant une voyelle ou un h muet.\n\nGrammalecte",
+  "usage": [],
+  "ms": 4.62,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c070ddb7f860b253d2dbd527018a5dce33fb14d14c0fa9136765ae568d1ed7ab"
+ },
+ {
+  "id": "15",
+  "arm": "D",
+  "status": 200,
+  "answer": "mon ancienne voiture.\nvoiture 是阴性单数名词。所属人不变。紧跟在物主限定词后面的 ancienne 以元音开头，所以用 mon。",
+  "usage": [],
+  "ms": 4.208,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "9afff879e71bf912fe4b6f613a3cddc0011993b25d263cf7e40434558c74ed39"
+ },
+ {
+  "id": "16",
+  "arm": "D",
+  "status": 200,
+  "answer": "No, your sentence is not grammatical because it mixes a preposition with an incorrect article form for the intended meaning.",
+  "usage": [
+   [
+    464,
+    33
+   ]
+  ],
+  "ms": 4422.68,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "de-fusion",
+   "missing-fusion"
+  ],
+  "fixture": "98f48184fe08f9915aeb6ddb267662c1617d493d52e0b489a1962f5b637f08be"
+ },
+ {
+  "id": "17",
+  "arm": "D",
+  "status": 200,
+  "answer": "表示不确定的数量时用 beaucoup de、peu de、assez de 或 trop de + 名词，元音或哑音 h 前用 d’。指特定群体中的一部分时可以保留定冠词，如 beaucoup des élèves de ma classe。这里 des 是 de + les。\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.",
+  "usage": [],
+  "ms": 5.102,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "671bce08e0a2f0ce81e56890327e89aa00328ad955e96604dbb31076b1d87957"
+ },
+ {
+  "id": "18",
+  "arm": "D",
+  "status": 200,
+  "answer": "The sentence contains an error. The verb 'achetons' is correct for 'nous', but the noun 'pommes' should be singular because it follows the partitive article 'du'. The correct form is 'de la pomme' or simply 'des pommes' if plural without 'du'. However, since 'du' implies a singular masculine noun, and 'pomme' is feminine, this combination is incorrect. A valid repair would be to change 'du' to 'des' for plural: 'Nous achetons des pommes.' Alternatively, if intending singular,",
+  "usage": [
+   [
+    347,
+    121
+   ]
+  ],
+  "ms": 7742.377,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c660b5359207f14e61ebda7824306cc763c08cd3d3753230583bff1cf61e3f74"
+ },
+ {
+  "id": "19",
+  "arm": "D",
+  "status": 200,
+  "answer": "mon histoire.\n正确。histoire 是阴性单数名词。所属人不变。紧跟在物主限定词后面的 histoire 以哑音 h 开头，所以用 mon。",
+  "usage": [],
+  "ms": 5.94,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b512af0b05e288bc97cea4e24846ad5a11933fdafd553761baeb25aca121d6e1"
+ },
+ {
+  "id": "20",
+  "arm": "D",
+  "status": 200,
+  "answer": "The sentence is correct.",
+  "usage": [
+   [
+    504,
+    16
+   ]
+  ],
+  "ms": 3008.235,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "valid",
+   "missing-fusion"
+  ],
+  "fixture": "e587eac07c9e1304c5fc0b16c1ce164555c4e22890b6ee015afb6655f66ced51"
+ },
+ {
+  "id": "21",
+  "arm": "D",
+  "status": 200,
+  "answer": "Je veux de l'eau.\n\nJe bois de l'eau.",
+  "usage": [
+   [
+    542,
+    29
+   ]
+  ],
+  "ms": 5443.491,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "de-fusion",
+   "missing-fusion"
+  ],
+  "fixture": "6a8f58276e1d35c460b081ca9754dd9f9e53ceef42efc700a8b3f62b911cc12f"
+ },
+ {
+  "id": "22",
+  "arm": "D",
+  "status": 200,
+  "answer": "是的，这句话完全正确。它准确地表达了“她喜欢苹果”的意思。其中动词 aime 是aimer（喜欢）的变位形式，名词 pommes 是pomme（苹果）的复数形式，符合法语语法和表达习惯。",
+  "usage": [
+   [
+    356,
+    61
+   ]
+  ],
+  "ms": 4318.334,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "c7b7e4675a15e064d3618c8a14747e20c6a5ad9023642c426ab3ea59143b64dd"
+ },
+ {
+  "id": "23",
+  "arm": "D",
+  "status": 200,
+  "answer": "Yes, « Il est architecte » is correct.",
+  "usage": [
+   [
+    393,
+    17
+   ]
+  ],
+  "ms": 2600.655,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "44c649d8468e7b98092b69411b71618b3d8bf2d4d77e5cfc3513aa412276a0b9"
+ },
+ {
+  "id": "24",
+  "arm": "D",
+  "status": 200,
+  "answer": "Je parle à mon amie.\n主语 je 要求动词用第一人称单数形式。parler 的直陈式现在时对应 parle。",
+  "usage": [],
+  "ms": 5.536,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b92aa644269e193b52968bd044dbe45ba783aeafac9b5875d9bddbedb5053e5d"
+ },
+ {
+  "id": "25",
+  "arm": "D",
+  "status": 200,
+  "answer": "J'aime le café.",
+  "usage": [
+   [
+    348,
+    12
+   ]
+  ],
+  "ms": 2121.761,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "a8df1356f9e81fc1055bd1aad3e27bae9cc510787195024e8ee86a842a1302c5"
+ },
+ {
+  "id": "26",
+  "arm": "D",
+  "status": 200,
+  "answer": "Je bois du café.",
+  "usage": [
+   [
+    344,
+    11
+   ]
+  ],
+  "ms": 2185.139,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b28930ec3fe0fc80abcca3f46d5c9b142b2ec8e47adfa2b6d1cc8271f294acfc"
+ },
+ {
+  "id": "27",
+  "arm": "D",
+  "status": 200,
+  "answer": "我没能核实这个回答。请贴出一句完整的法语，标出要核对的部分。",
+  "usage": [
+   [
+    411,
+    60
+   ],
+   [
+    452,
+    61
+   ]
+  ],
+  "ms": 10573.069,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "4d878da9ad71c80f1b2261606f7b55f5ca6c4fab1cf19758ea298e72aeb02bbf"
+ },
+ {
+  "id": "28",
+  "arm": "D",
+  "status": 200,
+  "answer": "Use the present with depuis for something still going on, with a starting point or a duration. Pendant measures a bounded interval, including a completed one. Pour can give an intended duration.\n\nJ’habite ici depuis deux ans. / J’ai habité à Lyon pendant deux ans.",
+  "usage": [],
+  "ms": 3.49,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "139201b9cb81120c5396146e063b1b400e968266c3da372f1d505c4413126a9c"
+ },
+ {
+  "id": "29",
+  "arm": "D",
+  "status": 200,
+  "answer": "注意动词的时态变化\nJe écoute la radio 中，哪个词需要改变形式？",
+  "usage": [
+   [
+    181,
+    31
+   ]
+  ],
+  "ms": 2705.477,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "3ffe0f475759a5ae362ab37448ec7a09f69af10a0a13788f6b9958c0c625f96f"
+ },
+ {
+  "id": "30",
+  "arm": "D",
+  "status": 200,
+  "answer": "我没能核实这个回答。请贴出一句完整的法语，标出要核对的部分。",
+  "usage": [
+   [
+    351,
+    39
+   ],
+   [
+    392,
+    39
+   ]
+  ],
+  "ms": 7496.845,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "0727f321bce4003b45aec2e454ee64f14a908058c040106d99656d3c9d6d4180"
+ },
+ {
+  "id": "31",
+  "arm": "D",
+  "status": 200,
+  "answer": "Tu fais du vélo. This sentence is correct. The subject 'tu' (you) takes the second person singular verb form 'fais' from the verb 'faire' (to do/make).",
+  "usage": [
+   [
+    457,
+    57
+   ]
+  ],
+  "ms": 5044.161,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "d7171acacd023181ff157e161ecffb845b2650004fbf3ba315bcf7616a9d14cb"
+ },
+ {
+  "id": "32",
+  "arm": "D",
+  "status": 200,
+  "answer": "à + le → au · au musée",
+  "usage": [],
+  "ms": 2.394,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "b2859a24e6f6c23a019b4233bec914f3afa9732f6bce46ad0d4bc6688f195ee9"
+ },
+ {
+  "id": "33",
+  "arm": "D",
+  "status": 200,
+  "answer": "Yes, « Elle prend du café » is correct for an unspecified amount of coffee.",
+  "usage": [
+   [
+    494,
+    26
+   ]
+  ],
+  "ms": 3748.511,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "partitive"
+  ],
+  "fixture": "a2fa25058d1f19f7f4514f3da1073f5629dab9837efe65053e149be015ae94b4"
+ },
+ {
+  "id": "34",
+  "arm": "D",
+  "status": 200,
+  "answer": "Yes, « Elle prend du café » is correct for expressing a general preference or habit of enjoying coffee in French.",
+  "usage": [
+   [
+    491,
+    32
+   ]
+  ],
+  "ms": 3595.315,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "partitive"
+  ],
+  "fixture": "bf94d7375d9f320e1c0ad67ee2006d0f447db4e475ed93740ea046d53e7ef8fc"
+ },
+ {
+  "id": "35",
+  "arm": "D",
+  "status": 200,
+  "answer": "普通否定句里，直接宾语前的 un、une、des 通常变为 de 或 d’。être 后表示身份时保留冠词。特意对比数量或种类时也可保留原冠词。\n\nJ’ai un vélo. → Je n’ai pas de vélo. / Ce n’est pas un vélo.",
+  "usage": [],
+  "ms": 4.337,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [],
+  "fixture": "36fbb3449a718790439b79916c23228a365f4c736543d71ce986bcb3492f1081"
+ },
+ {
+  "id": "36",
+  "arm": "D",
+  "status": 200,
+  "answer": "The sentence « Ce ne sont pas des montres » is acceptable in French when referring to multiple watches (plural subject). The verb 'sont' agrees with the plural noun phrase 'des montres', and the negation structure 'Ce ne sont pas...' correctly identifies that the objects being discussed are not watches. This follows standard grammatical rules for plural subjects with être verbs in negative constructions.",
+  "usage": [
+   [
+    482,
+    84
+   ]
+  ],
+  "ms": 8538.545,
+  "seed": 41,
+  "commit": "0a9f78cae64c5e72974d3af571afa41d96cfb676",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "retrieval": [
+   "copula",
+   "negative-object"
+  ],
+  "fixture": "83e93031ad4d2b7b15e584783ad835c9936bc64d04c27c0e62ec107f7be9f868"
+ }
+]

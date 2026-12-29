@@ -1,0 +1,5 @@
+# Continuity extension, fixed after the first two runs
+
+The original frame condition improved Q but lost G on an empty 409 response, failing the frozen gate. Treat these 60 questions as regression cases for this extension. Add a single verified exercise continuation mechanism to the winning behavior-only baseline, then add the frame back in a separate trial. Apply the same gate relative to the accepted predecessor. Also inspect explanation counts. Freeze before implementing continuation. A deployment requires independent confirmation. No score on any intervention depends on navigation.
+
+A continuation must be grounded in a rechecked learner clause. Replay must reproduce the verified form without adding facts. Understanding should trigger a new transfer task. An unrelated request must not receive stale feedback. Run these extra held-out API checks on all four variants, with the same decoding. Score all eight manually. Require no loss on these eight before retaining a component. Record if any control already passes.

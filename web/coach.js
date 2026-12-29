@@ -54,6 +54,10 @@ window.coach=(()=>{
   if(shuffle)for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[j],items[i]]=[items[i],items[j]]}
   start(name+' · présent',items,source);
  }
+ function feedbackForm(a){
+  if(a.grade==='correct')return a.input;
+  return (a.input?a.input+' → ':'')+a.answer;
+ }
  function draw(s){
   if(s.source?.exam)return assessment.draw(s);
   const active=s.phase!=='done',q=s.items[s.index];
@@ -82,7 +86,7 @@ window.coach=(()=>{
    else D.append(node('h2',t('Independent','独立答对')+' · '+stats.independent+' / '+stats.total),
     node('p',t('With hints','提示后答对')+' '+stats.helped+' · '+t('Missed','答错')+' '+stats.missed+' · '+t('Ungraded','未评分')+' '+stats.ungraded));
    const missed=s.attempts.filter(a=>!a.retry&&(E.wrong(a)||a.hint||a.grade==='reveal'));
-   for(const a of missed)D.append(node('p',a.key+' · '+a.input+' → '+a.answer));
+   for(const a of missed)D.append(node('p',a.key+' · '+feedbackForm(a)));
    if(missed.length&&!s.source.correction){
     D.append(node('small',t('Review your plan for follow-up practice.','可在学习计划中查看后续复习。')));
     b(D,t('Retry difficult items','重练难题'),()=>start(s.title,missed.map(a=>({...E.variant(s.items[a.index]),retry:false})),s.source),'retryMissed');
@@ -116,7 +120,7 @@ window.coach=(()=>{
   if(s.phase==='feedback'){
    const a=s.attempts.at(-1);
    const tag={correct:a.hint?t('Correct with help','提示后答对'):t('Correct','正确'),meaning:t('Meaning','词义'),accent:t('Accent','重音'),spelling:t('Spelling','拼写'),grammar:t('Grammar','语法'),skip:t('Skipped','跳过'),reveal:t('Revealed','查看答案'),unverified:t('Other wording · not graded','其他表达，暂不评分')};
-   info.append(node('strong',tag[a.grade]),node('p',(a.input?a.input+' → ':'')+a.answer));
+   info.append(node('strong',tag[a.grade]),node('p',feedbackForm(a)));
    if(text(q,'why'))info.append(node('p',text(q,'why')));
    if(q.skill==='conjugation'&&E.wrong(a)){
     const forms=practice.verbs[q.key.split(' · ')[0]];
@@ -145,7 +149,17 @@ window.coach=(()=>{
      });
     }
    }else form.append(input);
-   if(s.hinted)D.append(node('p',q.hint||t('Starts with ','首字母 ')+q.answer[0]+'…'));
+   if(s.hinted){
+    const cue=node('p',q.hint||t('Starts with ','首字母 ')+q.answer[0]+'…');
+    cue.setAttribute('aria-live','polite');D.append(cue);
+    // The first hint is already recorded. Additional cues cannot grant independent credit.
+    if(!q.options&&!q.open&&!q.multiple&&q.answer.length>=4&&q.answer.length<=60){
+     const help=b(actions,t('Another hint','再提示一步'),()=>{
+      cue.textContent+=' · '+q.answer.replace(/\p{L}+/gu,word=>word.length<3?'_'.repeat(word.length):word.slice(0,2)+'_'.repeat(word.length-2));
+      help.remove();input.focus();
+     },'moreHint');
+    }
+   }
    if(!q.options||q.multiple){
     const check=node('button',t('Check','检查'),'primary');check.id='checkCard';
     form.append(check);form.onsubmit=e=>{e.preventDefault();act('check',q.multiple?[...selected].join('|'):input.value)};

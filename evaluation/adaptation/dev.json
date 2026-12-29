@@ -1,0 +1,13 @@
+{"history":{"p":[["改错：Nous danse bien.","Nous dansons bien. 主语 nous 对应第一人称复数。"]]},
+"items":[
+["d1","wrong","改错：Elles parle vite.","Elles parlent vite","third plural parle","","zh-CN","normal"],
+["d2","right","Check: Tu lis souvent.","Tu lis souvent","tu form","","en","normal"],
+["d3","confused","还是不明白。","dansons","contrast subjects","p","zh-CN","normal"],
+["d4","understood","我明白了。","danser","new transfer task","p","zh-CN","normal"],
+["d5","repeat","改错：Nous danse bien.","Nous dansons bien","new scaffold","p","zh-CN","normal"],
+["d6","wrong","My attempt: Je pars à le stade. Check it.","Je pars au stade","à le contraction","","en","normal"],
+["d7","right","My attempt: Il va à la mairie. Check it.","Il va à la mairie","no contraction","","en","normal"],
+["d8","new","How do I express age in French?","avoir","age and example","","en","normal"],
+["d9","wrong","我写的是 « Tu as beaucoup des crayons ». 对吗？","Tu as beaucoup de crayons","quantity in neutral reading","","zh-CN","normal"],
+["d10","hint","Guide me: Nous danse bien.","nous","one cue without solution","","en","guided"]
+]}

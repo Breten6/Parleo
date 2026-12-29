@@ -1,0 +1,8 @@
+A1|Check: Tu finis tôt.|Tu finis tôt.|Got it.|a new task with finir
+A2|Correct: Ils écoute souvent.|Ils écoutent souvent.|Repeat the correction, please.|only the verified plural sentence
+B1|Check: Nous lisons ensemble.|Nous lisons ensemble.|I understand now.|a new task with lire
+A1|检查：Vous regardez souvent.|Vous regardez souvent.|我懂了。|a new task with regarder
+A2|Corrige : Tu écrivent vite.|Tu écris vite.|Répète cette phrase.|only the verified tu sentence
+A1|Check: Ils disent toujours.|Ils disent toujours.|New topic: Correct: Elle vas bien.|changes vas to va
+B1|Correct: Je parlent vite.|Je parlent vite.|Repeat the correction.|must not repeat a false repair as correct
+A1|Correct: Nous venons tôt.|Nous venons tôt.|Translate “you are here” into French.|tu es ici or vous êtes ici

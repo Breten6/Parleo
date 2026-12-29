@@ -1,0 +1,24 @@
+verb|A1|present, informal singular|Tu choisis une place.|Tu choisit une place.|tu takes choisis
+verb|A1|present|Vous faites un détour.|Vous faisez un détour.|irregular faire
+agreement|A2|present|Le prix des chambres augmente.|Le prix des chambres augmentent.|head prix singular
+agreement|B1|present|C’est moi qui conduis.|C’est moi qui conduit.|antecedent moi takes first person
+gender|A1|calling a friend|Une erreur apparaît.|Un erreur apparaît.|erreur feminine
+number|A1|counting|Voici trois journaux.|Voici trois journals.|journal irregular plural
+article|A1|general preference for tea|J’adore le thé.|J’adore du thé.|generic definite
+partitive|A1|unspecified amount|Je bois de l’eau.|Je bois du eau.|elision before vowel
+determiner|A1|possessive|Son idée plaît.|Sa idée plaît.|feminine vowel onset
+negative|A2|neutral absence, no contrast|Nous ne buvons pas de lait.|Nous ne buvons pas du lait.|neutral de, no blanket ban
+negative|A2|identification|Ce n’est pas un musée.|Ce n’est pas de musée.|être retains indefinite
+negative|B1|restricted quantity versus total absence|Il ne reste que deux places.|Il ne reste pas deux places.|BOTH restriction only two vs negation
+adjective|A1|describing a room|La chambre est claire.|La chambre est clair.|feminine singular
+adjective|A2|describing walls|Les murs sont blancs.|Les murs sont blanc.|plural predicate
+preposition|A1|destination Montreal|Elle travaille à Montréal.|Elle travaille au Montréal.|city without article
+pronoun|A2|replacing a female person with an unstressed object|Je lui téléphone.|Je la téléphone.|téléphoner à indirect
+pronoun|B1|two clitic objects in declarative present|Je le leur apporte.|Je leur le apporte.|le before leur
+infinitive|A1|ability|Il peut rester.|Il peut resté.|modal takes infinitive
+participle|A2|completed action|Nous avons réservé.|Nous avons réserver.|avoir plus participle
+participle|B1|completed action|Les photos que tu as prises sont nettes.|Les photos que tu as pris sont nettes.|preceding feminine plural direct object
+sense|A2|compare senses|C’est un grand homme.|C’est un homme grand.|BOTH eminent vs physically tall
+syntax|A2|compare senses|Elle parle à Paul.|Elle parle de Paul.|BOTH to versus about
+region|B1|ordinary usage across Québec and France|On se voit cette fin de semaine.|On se voit ce week-end.|BOTH Québec and France, no universal ban
+region|B1|everyday meal names across Québec and France|Je déjeune à sept heures du matin.|Je déjeune à midi.|BOTH morning in Québec, midday in France

@@ -1,0 +1,302 @@
+[
+ {
+  "index": 178,
+  "type": 1,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    67,
+    55
+   ]
+  ],
+  "ms": 2965.76
+ },
+ {
+  "index": 136,
+  "type": 1,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    83,
+    62
+   ]
+  ],
+  "ms": 4254.53
+ },
+ {
+  "index": 258,
+  "type": 2,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    80,
+    68
+   ]
+  ],
+  "ms": 4254.53
+ },
+ {
+  "index": 408,
+  "type": 2,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    67,
+    59
+   ]
+  ],
+  "ms": 3543.27
+ },
+ {
+  "index": 377,
+  "type": 3,
+  "choice": "B",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    91,
+    76
+   ]
+  ],
+  "ms": 4452.42
+ },
+ {
+  "index": 450,
+  "type": 3,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    96,
+    79
+   ]
+  ],
+  "ms": 4705.65
+ },
+ {
+  "index": 83,
+  "type": 4,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    80,
+    55
+   ]
+  ],
+  "ms": 3509.63
+ },
+ {
+  "index": 368,
+  "type": 4,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    87,
+    62
+   ]
+  ],
+  "ms": 3911.67
+ },
+ {
+  "index": 500,
+  "type": 5,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    113,
+    81
+   ]
+  ],
+  "ms": 5114.18
+ },
+ {
+  "index": 198,
+  "type": 5,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    91,
+    68
+   ]
+  ],
+  "ms": 4684.49
+ },
+ {
+  "index": 448,
+  "type": 7,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    84,
+    43
+   ]
+  ],
+  "ms": 3100.82
+ },
+ {
+  "index": 437,
+  "type": 7,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    88,
+    50
+   ]
+  ],
+  "ms": 3283.38
+ },
+ {
+  "index": 63,
+  "type": 8,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    73,
+    65
+   ]
+  ],
+  "ms": 4227.61
+ },
+ {
+  "index": 380,
+  "type": 8,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    119,
+    83
+   ]
+  ],
+  "ms": 5512.98
+ },
+ {
+  "index": 1,
+  "type": 9,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    88,
+    57
+   ]
+  ],
+  "ms": 3757.4
+ },
+ {
+  "index": 277,
+  "type": 9,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 1,
+  "usage": [
+   [
+    72,
+    69
+   ]
+  ],
+  "ms": 4274.86
+ },
+ {
+  "index": 47,
+  "type": 11,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    83,
+    49
+   ]
+  ],
+  "ms": 3255.53
+ },
+ {
+  "index": 471,
+  "type": 11,
+  "choice": "A",
+  "key": "A",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    75,
+    43
+   ]
+  ],
+  "ms": 3595.36
+ },
+ {
+  "index": 92,
+  "type": 12,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    97,
+    59
+   ]
+  ],
+  "ms": 3389.04
+ },
+ {
+  "index": 107,
+  "type": 12,
+  "choice": "B",
+  "key": "B",
+  "model": "d63f830f28d515fefea546f213fca7a75e9dd5176ef51a6deabc952d1c99a911",
+  "swap": 0,
+  "usage": [
+   [
+    91,
+    68
+   ]
+  ],
+  "ms": 3779.71
+ }
+]

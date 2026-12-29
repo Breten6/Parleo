@@ -1,0 +1,8 @@
+T1 Q -
+T2 - Q -
+T3 Q - -
+T4 - - Q
+T5 Q -
+T6 Q
+T7 Q -
+T8 Q Q Q
