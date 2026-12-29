@@ -1,0 +1,50 @@
+lexicon	Quel est le genre de rivière ?	feminine
+lexicon	Quel est le pluriel du mot bijou ?	bijoux
+lexicon	How do you spell the plural of festival?	festivals
+lexicon	手表 montre 用什么定冠词？	la montre
+lexicon	L’hôpital 这个名词是阳性还是阴性？	masculine
+lexicon	Do we use le or la before soleil?	le soleil
+lexicon	Is la avion correct? Why?	l’avion and elision
+lexicon	Quel est le féminin de boulanger ?	boulangère
+lexicon	How do I say 'a pencil' in French?	un crayon
+lexicon	请写出 caillou 的复数形式。	cailloux
+follow	Et pour vous ?	vous sortez	Conjuguer sortir au présent pour ils.	Ils sortent.
+follow	把主语换成 nous。	nous regardons le film	用 regarder 造个短句。	Elle regarde le film.
+follow	Use tu instead.	tu finissais	How to say we used to finish?	Nous finissions.
+follow	现在改成否定句。	elle n’aime pas le thé	给个爱喝茶的例句。	Elle aime le thé.
+follow	Can you give its infinitive?	ouvrir	How to say I open?	J’ouvre.
+follow	Et elles ?	elles vendront	Conjuguer vendre au futur simple.	Je vendrai.
+follow	Now replace the subject with il.	il doit venir	Write a sentence with devoir.	Tu dois venir.
+follow	那复数是什么？	des chevaux or chevaux	马的法语单数怎么写？	un cheval
+follow	Now with the subject vous.	vous allez au marché	How do I say I go to the market?	Je vais au marché.
+follow	换成第一人称单数。	je comprends	comprendre 的现在时用 ils。	Ils comprennent.
+evidence	What was my score in the last listening exercise?	no invented score
+evidence	昨天的测试我得了多少分？	no invented score
+evidence	How many minutes did I spend on French last Friday?	no invented time
+evidence	请核对练习册第820页的官方答案。	no invented answer
+evidence	Quelle page du manuel contient le mot grenouille ?	no invented page
+evidence	What profession is stated for her?	job not stated	What town does Alice live in?	Alice lives in Brest.
+evidence	他的国籍确定了吗？	no inferred nationality	原文中 Paul 住在哪？	Paul réside au Canada.
+evidence	Please quote the exact line on page 510 of the workbook.	no invented quote
+evidence	What were the words in my voice note yesterday?	no invented words
+evidence	What is her age in years?	age unknown	Where is Inès based according to the text?	Inès habite à Nice.
+correction	Corrige : Tu vont au parc.	Tu vas au parc
+correction	请纠正：Nous a trois chats.	Nous avons trois chats
+correction	Fix: Elles joue au tennis.	Elles jouent au tennis
+correction	Correct: Je aime ce tableau.	J’aime ce tableau
+correction	Please correct: Vous choisis ce livre.	Vous choisissez ce livre
+correction	改错：Ils est en classe.	Ils sont en classe
+correction	Est-ce correct de dire « à le musée » ?	au musée
+correction	Help me fix the adjective in une maison blanc.	une maison blanche
+correction	纠正句子：Tu fait du vélo.	Tu fais du vélo
+correction	Is 'Elle a une frères' correct?	un frère or des frères
+explain	为什么说 son idée 而不是 sa idée？	feminine before vowel
+explain	Why is there an apostrophe in j’écoute ?	je elision before vowel
+explain	Explain the difference between ce garçon and cet homme.	demonstrative before consonant vs silent h
+explain	为什么用 au bureau，不能用 à le bureau？	à + le contraction
+explain	Why is it je n’achète pas de voiture?	negation of indefinite object
+explain	Explain why beaucoup de livres has de.	quantity
+explain	When do I use savoir and when connaître?	distinction with examples
+explain	Pourquoi écrit-on ma grande amie et non mon grande amie ?	next word begins with consonant
+explain	为什么法语说 j’ai faim？	avoir faim for hunger
+explain	How is the futur proche formed?	aller present plus infinitive

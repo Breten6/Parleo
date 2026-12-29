@@ -13,7 +13,7 @@ import local_model
 
 def run(output, suite='live'):
     assert local_model.MODEL == "qwen3.5:9b"
-    assert suite in {'live','confirm'}
+    assert suite in {'live','confirm','transfer'}
     path = Path(__file__).with_name(suite+'.tsv')
     with path.open() as f:
         rows = list(csv.reader(f, delimiter='\t'))

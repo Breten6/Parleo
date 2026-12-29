@@ -11,3 +11,7 @@ Release only if live accuracy increases, hallucinations decrease, median improve
 ## Confirmation after the first latency miss
 
 Keep the first run in the report. Treat its live questions as development data from now on. Freeze 50 additional, distinct questions with the same group sizes and gate. Run them on the original production checkout and the final candidate. Report both the original 500 and the new 50 separately. Require the full gate for both comparisons. Do not pick the faster of repeated runs. Use nearest rank for p95.
+
+## Transfer after the confirmation latency miss
+
+Retain both previous candidates. Both earlier suites are now development data. Freeze another balanced 50 before any more tutor changes. A third candidate must pass the same gates on all three suites against the original build. No retiming of a candidate and no changes to grading or thresholds. Report all results including failures. Stop after this transfer check.
