@@ -18,8 +18,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await answers.nth(count).waitFor();
    assert.match(await answers.nth(count).innerText(),expected);
   };
+  // A slow language save must not make the next reply use the old language.
+  let resume;
+  const hold=new Promise(resolve=>{resume=resolve});
+  await page.route('**/learner/language',async route=>{
+   if(route.request().method()==='PUT')await hold;
+   await route.continue();
+  });
   await page.selectOption('#language','zh-CN');
+  assert.equal(await page.getAttribute('html','lang'),'zh-CN');
   await ask('请改错并解释：Nous lit le journal.',/Nous lisons le journal\.[\s\S]*第一人称复数/);
+  resume();
+  await page.waitForFunction(()=>!document.querySelector('#language').disabled);
+  await page.unroute('**/learner/language');
   await ask('为什么？',/lire[\s\S]*lisons/);
   await ask('纠错：Je écoute une chanson.',/J’écoute une chanson\.[\s\S]*省音/);
   await page.reload();await ready();
@@ -34,6 +45,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     [...document.querySelectorAll('#thread .answer')].every(el=>el.scrollWidth<=el.clientWidth+2)));
    if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/reasons-'+width+'.png'});
   }
+  await page.waitForFunction(()=>!document.querySelector('#language').disabled);
+  await page.route('**/learner/language',r=>r.fulfill({status:503,body:'offline'}));
+  const alert=page.waitForEvent('dialog');
+  await page.selectOption('#language','zh-CN');
+  const dialog=await alert;
+  assert.match(dialog.message(),/not saved/);
+  await dialog.dismiss();
+  await page.waitForFunction(()=>!document.querySelector('#language').disabled);
+  assert.equal(await page.getAttribute('html','lang'),'en');
+  assert.equal(await page.inputValue('#language'),'en');
   assert.deepEqual(errors,[]);
   assert.deepEqual(await page.evaluate(()=>bank.mastered()),[]);
  }finally{await browser.close();}

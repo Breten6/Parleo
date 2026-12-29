@@ -272,8 +272,11 @@ async function syncLanguage(value){
   const owner=document.documentElement.dataset.profile;
   if(!owner){if(value)changeLanguage(value);return}
   if(languagePicker.disabled)return;
-  const ticket=++languageVersion;
-  if(value)languagePicker.disabled=true;
+  const ticket=++languageVersion,previous=locale;
+  if(value){
+    languagePicker.disabled=true;
+    if(value!==previous)changeLanguage(value);
+  }
   try{
     const response=await fetch('/learner/language',{method:value?'PUT':'GET',
       headers:{'X-Parleo':'sync','X-Profile':owner,'Content-Type':'application/json'},
@@ -282,7 +285,11 @@ async function syncLanguage(value){
     const result=await response.json();
     if(ticket===languageVersion&&locale!==result.language)changeLanguage(result.language);
   }catch{
-    if(value){languagePicker.value=locale;alert(locale==='en'?'Language not saved. Please retry.':'语言未保存，请重试。')}
+    if(value&&ticket===languageVersion){
+      if(locale!==previous)changeLanguage(previous);
+      languagePicker.value=previous;
+      alert(previous==='en'?'Language not saved. Please retry.':'语言未保存，请重试。');
+    }
   }finally{if(value)languagePicker.disabled=false}
 }
 languagePicker.onchange=()=>syncLanguage(languagePicker.value);
