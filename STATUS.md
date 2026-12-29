@@ -1,6 +1,9 @@
 # Parléo development status
 
-## Full A1 workbook · release candidate
+## Production · v0.1.93 · Full A1 workbook
+
+- Fast-forwarded main from f3370eb to d54f22c. Copied and compared the private guide locally. No course data was added to Git. The Mac responded on v0.1.92 before release while public health timed out. After restarting the existing launchers the Mac and public endpoint returned v0.1.93. The public health request returned 200 in 0.78 s and tests/online.browser.cjs passed, including anonymous denial for an exercise clip. The site still requires the Mac and tunnel to remain online.
+- Backed up the three existing SQLite databases in private/releases/before-workbook-20261228-193936. Integrity and post-release comparisons passed for accounts, snapshots, languages, history, recordings, reminders and usage. Replayed tests/full-workbook.browser.cjs on the main checkout with a disposable local account. The eight page cases, request mismatch and hidden answer checks passed. No production learner session was used.
 
 - Mapped all 274 numbered exercises on 91 printed exercise pages to 290 original answer regions. Sixteen exercises need two regions. The private edition includes 274 original question crops, compact answers, Chinese study notes and vocabulary. Retained the original six detailed annotations. Corrected a lesson 21/22 collision in question 2 and tested both lessons separately.
 - A single image can be sent without a caption. Explicit exercise numbers restrict the answer. A conflicting page or invisible question asks for clarification. Book-only mode also works with images. Unrecognized images in ordinary mode are marked unchecked. Original pages and images require the existing authenticated session.
