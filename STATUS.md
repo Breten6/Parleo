@@ -1,5 +1,11 @@
 # Parléo development status
 
+## Public source history · v0.1.103
+
+- The publication review covered all 79 outgoing commits and 499 file versions. Replaced a machine-specific path in the original upgrade report with a relative path before publication. All 69 affected snapshots were compared at the tree level. No application files changed. The existing release still resolves to v0.1.103.
+- Earlier logs may cite pre-publication local commits. The published query fix is 718cffa and the deployment record is 9d8a104. Keep the old history local. Base new branches on the current main and cherry-pick individual reviewed fixes from older worktrees instead of merging the old history.
+- Check publication with `git rev-parse main` and `git ls-remote origin refs/heads/main`. Push only the reviewed main ref without automatic tags.
+
 ## Production · v0.1.103 · English questions about French phrases
 
 - Fast-forwarded local main from 29e5f9f to 9927396. Restarted Mobile.command and Online.command without changing the gateway or login policy. Database backups in `private/releases/before-reader-query-20261228-212155/` passed integrity checks. Post-release verification found all prior account, history, snapshot, language, recording, usage and reminder rows intact.
