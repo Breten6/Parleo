@@ -53,6 +53,39 @@ const teacherCore=(()=>{
   const type=m[2]==='对话'?'dialogue':'article';
   return Object.values(records).filter(r=>r.type===type&&r.lines?.length&&(!['昨天','今天'].includes(m[1])||new Date(r.created).toDateString()===day.toDateString())).sort((a,b)=>b.created-a.created)[0]||null;
  }
- return {direct,recent};
+ // Derive exposure from retained messages. Removing a thread removes its contribution.
+ function vocabulary(db,bank,now=Date.now()){
+  const words=new Map(),seen=new Set(),saved=new Set(bank.map(([w])=>w));
+  function add(value,at,source){
+   if(typeof value!=='string'||!Number.isFinite(at))return;
+   const key=value.trim().normalize().toLowerCase().replaceAll('’',"'");
+   if(!key||key.length>65||!/^[-a-zà-ÿœ' ]+$/i.test(key))return;
+   const entry=words.get(key)||{term:key,encounters:0,at:0,source,saved:saved.has(key)};
+   if(source==='chat')entry.encounters++;
+   if(at>=entry.at)Object.assign(entry,{source,at});
+   words.set(key,entry);
+  }
+  for(const r of Object.values(db.results||{})){
+   if(r.type==='intake')for(const term of r.terms||[]){if(saved.has(term))add(term,r.created,'intake')}
+   if(r.type==='tutorial')for(const a of r.attempts||[]){
+    if(['meaning','spelling'].includes(a.skill)&&saved.has(a.key)&&a.grade!=='skip')add(a.key,a.at,'practice');
+   }
+  }
+  for(const th of db.threads||[])for(const m of th.messages||[]){
+   if(seen.has(m.id))continue;
+   seen.add(m.id);
+   const r=m.answer||db.results?.[m.resultId];
+   const terms=Array.isArray(r?.exposure)?r.exposure:r?.word&&!/\s/.test(r.word)?[r.word]:[];
+   for(const term of new Set(terms))add(term,m.created||r.created||th.started,'chat');
+  }
+  return [...words.values()].filter(x=>x.at<=now).sort((a,b)=>b.at-a.at);
+ }
+ function preference(prompt){
+  const q=clean(prompt);
+  if(/^(?:请)?(?:取消|关闭|忘记)(?:单词|词汇)?(?:英文|英语)(?:意思|释义)?(?:和|及|与)?(?:音标|IPA)(?:偏好)?$/i.test(q))return false;
+  if(/^(?:请)?(?:以后|今后|从现在起).{0,12}(?:单词|词汇).{0,12}(?:英文|英语)(?:意思|释义)?(?:和|及|与|、)\s*(?:音标|IPA)$/i.test(q)&&!/不|别|如果|是否|能否/.test(q))return true;
+  if(/^always (?:include|show|give me) english (?:definitions|meanings) and ipa (?:for|when explaining) (?:french )?words$/i.test(q))return true;
+ }
+ return {direct,recent,vocabulary,preference};
 })();
 if(typeof module!=='undefined')module.exports=teacherCore;

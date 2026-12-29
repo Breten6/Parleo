@@ -211,10 +211,13 @@ window.coach=(()=>{
    const field=studio.choice(items,()=>{});field.name=key;field.value=profile[key]||items[0][0];
    const l=node('label',t(en,zh));l.append(field);form.append(l);
   }
+  const language=node('label',t('English word meanings + IPA','单词英文释义与音标'));
+  const english=node('input');english.type='checkbox';english.checked=!!profile.englishGloss;
+  language.prepend(english);form.append(language);
   const submit=node('button',t('Save','保存'),'primary');form.append(submit);D.append(form);
   form.onsubmit=e=>{
    e.preventDefault();
-   if(learning.tutorSave({...Object.fromEntries(new FormData(form)),type:'preferences',id:profile.id||crypto.randomUUID(),created:Date.now(),origin:'Learner'})){D.close();practice.refresh()}
+   if(learning.tutorSave({...Object.fromEntries(new FormData(form)),englishGloss:english.checked,type:'preferences',id:profile.id||crypto.randomUUID(),created:Date.now(),origin:'Learner'})){D.close();practice.refresh()}
    else D.append(node('p',msg('storageFail')));
   };
   const forget=r=>{
@@ -223,6 +226,19 @@ window.coach=(()=>{
   if(profile.id){
    D.append(node('small',t('Set by you · ','你设置于 ')+new Date(profile.created).toLocaleString()));
    b(D,t('Clear preferences','清除偏好'),()=>forget(profile));
+  }
+  const terms=teacherCore.vocabulary(read('learning')||{},bank.snapshot()).filter(x=>x.encounters);
+  if(terms.length){
+   const seen=node('details');seen.append(node('summary',t('Encountered in Chat','对话中见过')+' · '+terms.length));
+   for(const row of terms.slice(0,50)){
+    const line=grid();line.append(node('span',row.term+' × '+row.encounters));
+    if(!row.saved)b(line,t('Save','保存'),e=>{
+     try{bank.importTerms([row.term]);e.target.disabled=true;e.target.textContent=t('Saved','已保存')}
+     catch{e.target.textContent=msg('storageFail')}
+    });
+    seen.append(line);
+   }
+   D.append(seen);
   }
   D.append(node('h3',t('Practice evidence','练习记录')));
   for(const g of history()){
