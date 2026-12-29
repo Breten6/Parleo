@@ -1,5 +1,13 @@
 # Parléo development status
 
+## Local fix · English questions about French phrases
+
+- Reproduced both mixed-language cards on v0.1.102. The parser passed trailing English instructions to the French analysis and playback tools. An early return for classroom imperatives also bypassed intent extraction.
+- Main and Side Chat now resolve English lookups before treating bare classroom instructions as reading material. Pronunciation and meaning use the same French target as playback. A new follow-up can recover the target from a legacy card without rewriting stored history or recordings. Added offline reference cards for the isolated article and classroom phrase and a nasal vowel cue.
+- To reproduce, ask `un pronunciation in french`, then `trouvez la question meaning in french`. Play each card. Reload and ask `再读一遍`. The second French phrase should be used again. Check a different phrase with `What does ouvrez le livre mean in French?`.
+- All 14 Node unit suites passed. With PARLEO_EVAL_COURSE pointing to the authorized local course directory, `PYTHONPATH=. python tests/run_teacher.py` passed six isolated Chrome suites including the new query test at 390 and 1280 px. This test intercepts playback and checks its request body. The historical reading-list, language.test and side browser suites passed. The phrase browser suite initially timed out in a worktree without .venv/bin/slide-ocr and passed unchanged after linking the project environment, with simulated voice.
+- These are bounded request patterns. Free-form multilingual questions are not fully classified. Existing incorrect cards are unchanged. Resend the question for a new card. No deployment or cloud synthesis in this check.
+
 ## Production · v0.1.102 · Chat-first teacher
 
 The production checkout on the Mac fast-forwarded local `main` from 09ed545 to 1cd0adc (ten commits from `upgrade/teacher-home`). Restarted Mobile.command followed by Online.command under the existing gateway and learner access policy. No new providers or schema migrations. The GitHub remote was unchanged.

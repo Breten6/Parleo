@@ -117,3 +117,36 @@ assert.equal(replyLanguage('How do I say bon?','zh-CN'),'en');
 }
 assert.equal(replyLanguage('Switch to nous, please.', 'zh-CN'),'en');
 assert.equal(replyLanguage('Un autre exemple avec un animal.', 'zh-CN'),'fr');
+
+{
+ const {phraseRequest:parse}=require('../web/intents');
+ const past={messages:[{id:1,prompt:'je suis Bowen',answer:{text:'Bonjour Bowen !'}}]};
+ for(const [query,target] of [
+  ['un pronunciation in french','un'],
+  ["What does 'l’école' mean in French?",'l’école'],
+  ['Read Bonjour Léa !','Bonjour Léa !'],
+  ['trouvez la question meaning in french','trouvez la question'],
+  ['Écoutez bien — meaning in English?','Écoutez bien'],
+  ['je m’appelle Léa, pronunciation and meaning in French please','je m’appelle Léa'],
+  ['pronunciation of un ami in French','un ami'],
+  ['How do you pronounce aujourd’hui in French?','aujourd’hui'],
+  ['What does ça va bien mean in French?','ça va bien'],
+  ['“chez eux” meaning in English','chez eux'],
+  ['French pronunciation of l’école','l’école'],
+  ['bonjour IPA in French','bonjour'],
+  ['regardez la photo meaning','regardez la photo'],
+  ['Trouvez la question.','Trouvez la question.'],
+  ['Je parle français. 的意思','Je parle français.'],
+  ['Prononcez bonjour','bonjour']
+ ]) assert.equal(parse(query,past,{},1)?.text,target,query);
+ for(const query of ['un pronunciation in french','trouvez la question meaning in french']){
+  assert.equal(replyLanguage(query,'zh-CN'),'en');
+  const old={messages:[{id:1,prompt:query,answer:{word:query}}]};
+  assert.equal(parse('再读一遍',old,{},1)?.text,query.split(/ (?:pronunciation|meaning)/)[0]);
+ }
+ for(const query of ['What is the difference between un and une?', 'Why is un pronounced this way?', 'Translate I love you into French','un pronunciation in French is wrong','What does this mean in French?']){
+  assert.equal(parse(query,null,{},null)?.text,undefined,query);
+ }
+ assert.equal(parse('pronunciation in French',null,{},null)?.source,'missing');
+ assert.equal(parse('pronunciation in French',null,{},null,'le garçon')?.text,'le garçon');
+}

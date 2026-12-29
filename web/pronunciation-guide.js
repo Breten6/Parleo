@@ -3,6 +3,8 @@
 const pronunciationGuide=(()=>{
  const key=s=>s.normalize().toLowerCase().replaceAll('’',"'").replace(/[,!?….\s]+/gu,' ').trim();
  const cards=new Map([
+  ["un","œ̃","一、一个，也用作阳性单数不定冠词。","One, or the masculine singular article “a” or “an”."],
+  ["Trouvez la question","tʁu.ve la kɛs.tjɔ̃","请找出对应的问题。","Find the question."],
   ["mes","me","我的（用于复数名词，如 mes livres）。","my (before a plural noun, as in mes livres)."],
   ["Moi, je m'appelle Marie","mwa ʒə ma.pɛl ma.ʁi","我呢，我叫 Marie。","As for me, my name is Marie."],
   ["Toi, tu t'appelles Hélène","twa ty ta.pɛl e.lɛn","你呢，你叫 Hélène。","As for you, your name is Hélène."],
@@ -40,6 +42,7 @@ const pronunciationGuide=(()=>{
   if((hit=pair('(?:moi|toi|chinois)')))
    return [hit,t('半元音','Glide'),t('oi 读 /wa/，从圆唇快速滑向 /a/，只占一个音节。','For oi, glide from rounded lips to /a/ in a single syllable, /wa/.')];
   for(const [sound,zh,en] of [
+   ['œ̃','嘴唇略圆，让气流同时经过鼻腔。单独读 un 时，末尾不加 /n/。','Round your lips slightly and let air flow through your nose. When saying un alone, leave off the final /n/.'],
    ['ɔ̃','保持圆唇，气流同时经过鼻腔，末尾不要补 n。','Round the lips and let air through the nose. Do not add an n.'],
    ['ɑ̃','下巴放松，气流同时经过鼻腔，末尾不补 n。','Relax your jaw and let air through the nose without a final n.'],
    ['ɛ̃','嘴唇放松，让气流通过鼻腔，别在末尾加 n。','Keep the lips relaxed. Let air through the nose without adding n.'],

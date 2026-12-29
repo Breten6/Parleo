@@ -139,7 +139,7 @@ function replyLanguage(prompt, fallback){
  if(/^(?:un autre exemple|peux-tu|une autre phrase)\b/.test(q))return 'fr';
  if(/^(?:in |for |now |given ).{0,120}\b(?:do|does|did|can|should|how|why|what|ask me)\b.*[?.!]$/.test(q))return 'en';
  if(/^(?:dans |avec |pour |en ).{0,120}\b(?:pourquoi|comment|quelle?|est-ce|faut-il)\b.*\?/.test(q))return 'fr';
- if(/^(?:in (?:one|two|a single) sentences?|briefly|please |hi,? )?\s*(?:quiz me|test me|what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:gender of|meaning|means|difference between|in english|please|word list)\b/i.test(q))return 'en';
+ if(/^(?:in (?:one|two|a single) sentences?|briefly|please |hi,? )?\s*(?:quiz me|test me|what|where|why|which|when|who|how|can|could|would|do|does|is|are|explain|give|tell|show|help|list|write|conjugate|translate|look up|summari[sz]e|i |my |the )\b|\b(?:gender of|meaning|means|pronunciation|pronounce|difference between|in english|please|word list)\b/i.test(q))return 'en';
  if(/^(?:bonjour[, !]+)?(?:qu[’']|quel(?:le)?s?\b|que |qui |pourquoi\b|où\b|quand\b|comment(?=\s)|combien\b|est-ce|peux|pouvez|explique|donne|conjugue|traduis|je |j[’']|c[’']est|ça va|tu |vous |est |fais )/i.test(q)||/\b(?:veux|suis|signifie|veut dire|sont|voudrais)\b.*[?？]/.test(q))return 'fr';
  return fallback;
 }
@@ -175,22 +175,32 @@ if(typeof module!=='undefined')Object.assign(module.exports,{teachingTool,teachi
 // Resolve a reading from learner text only. Never mine generated answers or a unit glossary.
 function phraseRequest(prompt,history,results,parent,quote='',imported=false){
  const clean=s=>(s||'').normalize().replace(/\s+/g,' ').trim().replace(/^[“"«「]\s*|\s*[”"»」]$/g,'');
- const valid=s=>s.length<=500&&/[a-zà-ÿœ]/i.test(s)&&/^[a-zA-ZÀ-ÖØ-öø-ÿŒœŸ0-9 '’‘".,;:?!…«»()/–—%€&-]+$/.test(s)
+ const valid=s=>s.length<=500&&!/\b(?:pronunciation|meaning|pronounce|in french|in english|in chinese|phonetics?)\b/i.test(s)&&/[a-zà-ÿœ]/i.test(s)&&/^[a-zA-ZÀ-ÖØ-öø-ÿŒœŸ0-9 '’‘".,;:?!…«»()/–—%€&-]+$/.test(s)
   &&! /^(?:ipa|hello|what|how|why|please|can you|give me|explain|help|translate|read|show|tell|this|the|pronounce|it|that|and|meaning|audio|play|lesson|unit|workbook|page|vocabulary|quiz|conjugate|write|generate|find|repeat|i want|u\d+|p\d+)\b/i.test(s);
  function explicit(s){
   const zh=s.replace(/\bipa\b/ig,'').match(/[a-zÀ-ÿœŒ][a-zÀ-ÿœŒ0-9 ’'.,;:?!…–—-]*/gi);
   if(/\p{Script=Han}/u.test(s))return zh?.length===1?clean(zh[0]).replace(/[,:;]$/,''):'';
   const quoted=s.match(/[“"«「](.*?)[”"»」]/);
   if(quoted)return clean(quoted[1]);
-  const match=s.match(/^(?:(?:please |can you |could you |how (?:do i|to) |give me |show me |what(?:'s| is) (?:the )?)*(?:pronounce|play|read(?: aloud)?|translate|(?:pronunciation|audio|ipa|meaning)(?: and (?:audio|ipa|meaning|pronunciation))*(?: of| for)?|comment prononcer|prononce[rz]?|lis|lire)\s*[:：]?\s+)(.+)$/i);
-  if(match)return clean(match[1]).replace(/\?$/,'').trim();
-  return clean(s.replace(/\s+(?:pronunciation|ipa|meaning|audio)\s*[?!.]*$/i,''));
+  // Strip the language qualifier only inside a recognized request. Keep French
+  // words such as "français" and interior punctuation in the actual target.
+  const target=text=>clean(text).replace(/^['‘](.+)['’]$/,'$1');
+  const body=s.replace(/\?+$/,'').trim().replace(/[, ]+please[.!]?$/i,'')
+   .replace(/\s+in (?:french|english|chinese)[.!]?$/i,'').trim();
+  const meaning=body.match(/^what does (.+) mean[.!]?$/i);
+  if(meaning)return target(meaning[1]);
+  const prefix=body.match(/^(?:(?:please|can you|could you|how (?:do (?:i|you|we)|to)|give me|show me|what(?:['’]s| is)(?: the)?)\s+)*(?:pronounce|play|read(?: aloud)?|translate|(?:french )?(?:pronunciation|audio|ipa|meaning)(?: and (?:audio|ipa|meaning|pronunciation))*(?: of| for)?|comment prononcer|prononce[rz]?|lis|lire)(?:\s*[:：]\s*|\s+|$)(.*)$/i);
+  if(prefix)return target(prefix[1]);
+  const suffix=body.replace(/[.!]+$/,'').match(/^(.+?)(?:\s*[,;:–—-]\s*|\s+)(?:french )?(?:pronunciation|ipa|meaning|audio|phonetics?)(?:\s+(?:and|&)\s+(?:pronunciation|ipa|meaning|audio|phonetics?))*$/i);
+  return suffix?target(suffix[1]):s;
  }
- const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^(?:play|read|translate)\s/i.test(s);
+ const ask=s=>/音标|标音|发音|语音|朗读|怎么读|念一下|读一下|读出来|怎么念|意思|翻译|读音|听一下|读一遍|\b(?:ipa|phonetics?|pronounc\w*|pronunciation|audio|read aloud|meaning|prononcer|prononciation)\b|^what does .+ mean\b|^(?:play|read|translate)\s/i.test(s);
  const q=clean(prompt);
  if(!imported&&sentenceWriting(prompt))return null;
  const reject=s=>/不要|不想|别读|为什么|区别|规则|什么是音标|教材|练习册|单词表|词表|词汇表|选择题|怎么设置|设置|切换|语音额度|不能|不了|没有|出错|失败|doesn.t work|\b(?:why|rules?|settings|quota|error|don.t|what is ipa)\b/i.test(s);
- if(imported||/^(?:trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(q)&&valid(q)){
+ const readingCue=ask(q);
+ const instruction=/^(?:trouvez|cherchez|regardez|écoutez|ouvrez|lisez)\s/i.test(q);
+ if(imported||(instruction&&!readingCue&&valid(q))){
   // A single OCR instruction is a phrase. Keep multi-question assignments in Homework.
   return valid(q)&&q.length<=180&&!/[.!?]\s+\S|\d|^(?:conjugu|complét|répond|écri|transform|associez|choisi|mettez)/i.test(q)
     ?{text:q,source:imported?'ocr':'explicit'}:null;
@@ -218,7 +228,7 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   }
  }
  const correction=/的(?:啊|呀|呢|啦)[！。？!?.]*$/.test(q);
- const requested=ask(q)||aloud;
+ const requested=readingCue||aloud;
  if(!requested&&!correction)return null;
  const text=explicit(q);
  if(valid(text)&&(!correction||requested||history?.messages.some(m=>m.id===parent&&ask(m.prompt))))return {text,source:'explicit'};
@@ -243,7 +253,11 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
    }
    return aloud?list(sentences):null;
   }
-  if(r?.word&&valid(r.word))return {text:r.word,source:'reading'};
+  // Re-resolve legacy cards whose saved word still includes the English request.
+  if(r?.word){
+   const text=valid(r.word)?r.word:ask(r.word)?explicit(r.word):'';
+   if(valid(text))return {text,source:'reading'};
+  }
   const prior=clean(m.images?.length===1?m.images[0].text:m.prompt);
   const target=ask(prior)||/的[啊呀呢啦]$/.test(prior)?explicit(prior):prior;
   if(valid(target)&&!reject(prior))return {text:target,source:m.imported?'ocr':'previous'};
