@@ -2,7 +2,7 @@
 
 function showPanel(){
   const links=[...$('sections').children];
-  const active=links.find(a=>a.hash===location.hash)||links[0];
+  const active=links.find(a=>a.hash===location.hash)||links.find(a=>a.hash==='#chat')||links[0];
   for(const a of links){
     $(a.hash.slice(1)).hidden=a!==active;
     if(a===active)a.setAttribute('aria-current','page');

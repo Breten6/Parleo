@@ -391,7 +391,9 @@ function cancel(){
 function submit(retry,chosen,version){
  if(job||!retry&&!$('ask').value.trim()&&!imagesUI.active)return;
  if(!retry&&imagesUI.active&&!imagesUI.prepare())return;
- if(!catalog.length&&!editingReady){ready.then(()=>submit(retry,chosen,version));return}
+ if(!editingReady&&($('only').checked||/教材|课本|练习册|单元|第.+课|lesson|workbook|textbook|\bu\d/i.test(retry?.prompt||$('ask').value))){
+  warn(t('正在加载课次，请稍后重试。','Lessons are loading. Try again shortly.'));return;
+ }
  const c=current(),threadId=c?.id||id();
  const picked=selectedLessons(c);
  const independent=!!quote||c?.selection?.length===0||freeTopic($('ask').value);
@@ -1149,6 +1151,7 @@ for(const [key,zh,en] of [['listen','文章 / 对话历史','Articles & dialogue
 }
 function openThread(key){
  cancel();setQuote('');if(!update(d=>{d.active=key}))return;
+ window.teacherHome?.reset();
  if(matchMedia('(max-width:660px)').matches)$('rail').classList.remove('shown');legacyOCR=false;imagesUI.clear();$('ask').value='';warn('');draw();
 }
 const list=el('div');$('rail').prepend(list);
@@ -1292,6 +1295,17 @@ document.addEventListener('keydown',e=>{
  else if(!side.hidden){closeSide();e.stopImmediatePropagation()}
 },true);
 
+function pronunciation(){
+ const input=el('textarea'),box=el('div');
+ input.value='Bonjour !';input.lang='fr';input.maxLength=500;
+ input.setAttribute('aria-label','Français');
+ const show=()=>{
+  stopInside(box);box.replaceChildren();
+  if(input.value.trim())sentencePlayer(box,{text:input.value.trim()});
+ };
+ popup(t('发音与跟读','Pronunciation'),input,button(t('分句练习','Practise sentences'),show),box);
+ show();modal.addEventListener('close',()=>stopInside(box),{once:true});
+}
 function drawRail(){
  const c=current();
  list.replaceChildren(button('×',()=>$('rail').classList.toggle('shown')),button('＋ '+$('fresh').title,()=>openThread(null)),...db.threads.map(x=>{
@@ -1300,6 +1314,7 @@ function drawRail(){
   if(x.messages.some(m=>m.draft))b.append(el('small',t('草稿','Draft')));
   if(x===c)b.className='active';return b;
  }));
+ window.teacherHome?.navigation(list,pronunciation,()=>openThread(null));
  if(c){const del=button(t('删除对话','Delete conversation'),removeThread);del.id='deleteThread';list.append(del)}
 }
 function expandChat(expanded){
@@ -1365,7 +1380,9 @@ function draw(){
  renderedTail=tail?.id;
  jump.textContent=t('↓ 最新消息','↓ Latest reply');
  stopInside(thread);thread.replaceChildren();
- if(!c?.messages.length)thread.append(el('small','PARLÉO   /   A1'),el('h1','Bonjour !'),el('p',t('从今天的课开始，或聊聊你感兴趣的话题。','Start with your lesson or choose a topic.')));
+ if(!c?.messages.length){
+  const home=el('div');home.id='teacherWelcome';thread.append(home);window.teacherHome?.refresh();
+ }
  if(c?.messages.length>visibleTurns)thread.append(button(t('加载之前的消息','Load earlier messages'),()=>{
   const top=thread.scrollHeight;visibleTurns+=50;draw();thread.scrollTop=thread.scrollHeight-top;
  }));
@@ -1501,5 +1518,7 @@ $('stopChat').onclick=cancel;
 window.addEventListener('parleo-language',draw);
 $('readerMode').addEventListener('change',()=>{stopSpeech();draw();if(!side.hidden)paintSide()});
 window.addEventListener('parleo-terms',draw);
-showPanel();try{restore()}catch{warn(msg('storageFail'))}ready.then(()=>{editingReady=true;draw()});
+showPanel();try{restore()}catch{warn(msg('storageFail'))}if(!current()?.messages.length)draw();
+ready.then(()=>{editingReady=true;draw()});
+window.addEventListener('teacher-ready',drawRail);
 })();

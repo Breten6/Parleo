@@ -1,0 +1,20 @@
+#teacherWelcome{max-width:490px;margin:clamp(16px,8vh,82px) auto 12px;overflow-wrap:anywhere}
+#teacherWelcome>small,.recentTitle{font-size:12px;letter-spacing:.1em;color:var(--muted);font-weight:600}
+#teacherWelcome h1{font:normal clamp(29px,4vw,40px)/1.24 Georgia,serif;color:var(--ink);margin:6px 0 22px}
+.suggestion{display:flex;align-items:center;gap:4px;border-top:1px solid var(--rule)}
+.suggestion button,#rail .teacherNav button,#rail>div>button:not(:first-child,:nth-child(2),.active,#deleteThread){border:0;background:transparent;box-shadow:none;color:var(--ink)}
+.suggestion button{min-width:42px;min-height:42px}
+.suggestion button:first-child{flex:1;min-width:0;text-align:left;padding:12px 6px;overflow-wrap:anywhere}
+.suggestion small{display:block;font-weight:400;margin-top:3px;color:var(--muted)}
+#rail .teacherNav button,#rail>div>button:not(:first-child,:nth-child(2)){padding:7px 10px;min-height:36px;font-size:14px;margin:1px 0}
+#rail .teacherNav summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 10px}
+#rail .teacherNav details button{padding-left:20px}
+#rail .recentTitle{margin:20px 10px 7px;letter-spacing:.04em}
+#rail>div>button:not(.active,#deleteThread):hover,#rail .teacherNav button:hover,.suggestion button:hover{background:var(--glow)}
+@media(max-width:660px){
+ #teacherWelcome{margin:12px auto}
+ #teacherWelcome h1{margin-bottom:10px}
+ #rail .teacherNav button,#rail>div>button:not(:first-child,:nth-child(2)){min-height:42px}
+}
+.chatInput:has(#teacherMic){grid-template-columns:42px minmax(0,1fr) 42px}
+#teacherMic{display:grid;place-items:center;padding:0;height:42px}

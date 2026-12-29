@@ -68,13 +68,14 @@ const studio=(()=>{
  network();
  const home=node('section','','panel');home.id='today';nav.after(home);
  const link=node('a');link.href='#today';nav.prepend(link);
- const titles=[['Today','今天'],['Reader','阅读'],['Lessons','教材'],['Words','词库'],['Listen','听力'],['Chat','对话']];
+ const titles=[['Progress','进度'],['Reader','阅读'],['Lessons','教材'],['Words','词库'],['Listen','听力'],['Chat','对话']];
  const paths=['M3 11L12 3L21 11V21H15V14H9V21H3Z','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M4 4H18V20H4ZM8 4V20M11 9H15','M5 3H19V21L12 16L5 21Z','M3 16V11A9 9 0 0 1 21 11V16M3 13H7V20H3ZM21 13H17V20H21Z','M3 4H21V17H10L5 21V17H3ZM8 9H16M8 12H13'];
  [...nav.children].forEach((a,i)=>{
   delete a.dataset.msg;
   a.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>';
   a.append(label(node('span'),...titles[i]));
  });
+ nav.prepend(nav.querySelector('[href="#chat"]'));nav.append(link);
  function language(){
   labels.forEach(([n,en,zh])=>n.textContent=t(en,zh));
   [t('System','系统'),t('Light','浅色'),t('Dark','深色')].forEach((v,i)=>theme.options[i].text=v);

@@ -201,7 +201,7 @@ else (()=>{
   act(bulk,'Mark for review · '+pick.length,'标为待复习 · '+pick.length,()=>bank.flag());
   if(bank.filtered()){
    const global=act(settings,'All due ↗ '+due.length,'全部到期 ↗ '+due.length,()=>location.hash='today','globalDue');
-   global.title=t('Global review on Today','前往今天查看全局复习');
+   global.title=t('Global review in Progress','前往进度查看全局复习');
   }
   if(missed.length)act(settings,'Listen · '+Math.min(12,missed.length),'错词听力 · '+Math.min(12,missed.length),()=>{
    $('storyFocus').value=missed.slice(0,12).join(' ');
@@ -218,7 +218,7 @@ else (()=>{
   home.replaceChildren();
   const lead=node('article','','daily'),line=node('div','','tools');
   lead.append(node('small',new Intl.DateTimeFormat(locale,{weekday:'long',month:'long',day:'numeric'}).format(new Date())),
-   node('h1',t('Today','今天')),node('p',t(due.length+(due.length===1?' word':' words')+' to review',due.length+' 个待复习单词')),line);
+   node('h1',t('Study progress','学习进度')),node('p',t(due.length+(due.length===1?' word':' words')+' to review',due.length+' 个待复习单词')),line);
   const quick=act(line,'Quick review','快速复习',()=>start(due,'cards',5),'quickStart');
   if(!due.length){
    const available=window.currentLessonTerms?.length;
