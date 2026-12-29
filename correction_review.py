@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 import french_tools as fr
+import inflection_audit
 import teaching_checks as checks
 
 WORD = checks.WORD
@@ -412,8 +413,11 @@ def audit(item, text):
     """
     import reason_model
     low=clean(text).casefold().replace("*","").replace("\x60","")
-    if item.strict or not re.search(r"改错|纠错|纠正|改正|变位|解释|为什么|动词|语法|人称|\b(?:correct\w*|fix|why|explain|verb\w*|conjug\w*|corrige\w*|pourquoi|grammar|wrong|accord)\b",item.prompt,re.I):
+    if item.strict or not re.search(
+            r"解释|为什么|动词|语法|时态|人称|改错|纠错|纠正|改正|变位|\b(?:tense|temps|grammar|correct\w*|fix|why|explain|"
+            r"verb\w*|conjug\w*|corrige\w*|explique\w*|pourquoi|wrong|accord)\b", item.prompt, re.I):
         return
+    inflection_audit.validate(text)
     if re.search(r"(?:\b(?:ils|elles)\b|第三人称复数|third person plural|troisième personne du pluriel)",low):
         if re.search(r"(?:verb\w*|动词|词尾|terminaison).{0,30}(?<!不)(?<!不能)(?<!not )(?:加上?|ajout\w*|add(?:s|ing)?|takes?)\s*(?:an? |un )?['\"« -]*s(?![a-z])|"
                      r"(?<!not )(?:ajout\w*|add(?:s|ing)?)\s*(?:an? |un )?['\"« -]*s['\"» ]+.{0,16}(?:verb|terminaison)",low):
