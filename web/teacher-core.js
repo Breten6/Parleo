@@ -106,20 +106,25 @@ const teacherCore=(()=>{
    const key=value.trim().normalize().toLowerCase().replaceAll('’',"'");
    if(!key||key.length>65||!/^[-a-zà-ÿœ' ]+$/i.test(key))return;
    const entry=words.get(key)||{term:key,encounters:0,at:0,source,saved:saved.has(key)};
-   if(source==='chat')entry.encounters++;
+   if(at>now)return;
+   if(source==='chat'){
+    entry.encounters++;
+    if(at>=now-30*86400000)entry.recent=(entry.recent||0)+1;
+   }
    if(at>=entry.at)Object.assign(entry,{source,at});
    words.set(key,entry);
   }
   for(const r of Object.values(db.results||{})){
    if(r.type==='intake')for(const term of r.terms||[]){if(saved.has(term))add(term,r.created,'intake')}
-   if(r.type==='tutorial')for(const a of r.attempts||[]){
+   if(r.type==='tutorial'&&(!r.source?.exam||r.phase==='done'))for(const a of r.attempts||[]){
     if(['meaning','spelling'].includes(a.skill)&&saved.has(a.key)&&a.grade!=='skip')add(a.key,a.at,'practice');
    }
   }
   for(const th of db.threads||[])for(const m of th.messages||[]){
-   if(seen.has(m.id))continue;
+   if(m.studyTool||m.practicePlan||seen.has(m.id))continue;
    seen.add(m.id);
    const r=m.answer||db.results?.[m.resultId];
+   if(r?.tool||r?.source?.exam)continue;
    const terms=Array.isArray(r?.exposure)?r.exposure:r?.word&&!/\s/.test(r.word)?[r.word]:[];
    for(const term of new Set(terms))add(term,m.created||r.created||th.started,'chat');
   }

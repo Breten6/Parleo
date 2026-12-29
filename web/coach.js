@@ -78,7 +78,7 @@ window.coach=(()=>{
    const missed=s.attempts.filter(a=>!a.retry&&(E.wrong(a)||a.hint||a.grade==='reveal'));
    for(const a of missed)D.append(node('p',a.key+' · '+a.input+' → '+a.answer));
    if(missed.length){
-    D.append(node('small',t('Scheduled for review tomorrow.','已安排明天复习。')));
+    D.append(node('small',t('Review your plan for follow-up practice.','可在学习计划中查看后续复习。')));
     b(D,t('Retry difficult items','重练难题'),()=>start(s.title,missed.map(a=>({...E.variant(s.items[a.index]),retry:false})),s.source),'retryMissed');
    }
    return;
@@ -146,6 +146,56 @@ window.coach=(()=>{
   }
   return {key:w,prompt:card[2],answer:w,skill:'spelling',why:card[3]};
  }
+ function study(limit=6,stats=practice.pool(),lang=locale,errorsOnly=false){
+  const pick=(en,cn)=>lang==='zh-CN'?cn:en;
+  const pos=textbook.current(),profile=preferences(stats.snapshot),words=bank.snapshot();
+  const lesson=pos?'U'+pos.unit+' · L'+pos.number:'';
+  const exposures=errorsOnly||profile.includeChat===false?[]:teacherCore.vocabulary(read('learning')||{},words);
+  const data=E.studyPlan({snapshot:stats.snapshot,bank:words,terms:pos?window.currentLessonTerms||[]:[],exposures,limit,errorsOnly});
+  const tasks=data.entries.map(x=>{
+   const reason={
+    pattern:pick('Missed on '+x.days+' days',x.days+' 天答错'),
+    error:pick('Missed in practice','练习答错'),due:pick('Recall due','到期复习')+' · '+x.due,
+    review:pick('Marked for review','已标待复习'),bank:pick('From vocabulary','来自词库'),
+    chat:pick('Chat · '+x.count+' encounters in 30 days','对话 · 30 天内见过 '+x.count+' 次'),
+    lesson:pick('Current lesson','当前课')+' · '+lesson
+   }[x.reason];
+   const card=Object.hasOwn(wordCards,x.key)?wordCards[x.key]:null;
+   const q=x.item?E.variant(x.item):card?{key:x.key,skill:'spelling',answer:x.key,prompt:card[1],promptZh:card[2],why:card[3]}:wordItem(x.key);
+   return {...q,retry:false,reason:x.reason,detail:reason};
+  });
+  const title=errorsOnly?pick('Unresolved mistakes','待巩固错题'):[pick('Study plan','学习计划'),lesson].filter(Boolean).join(' · ');
+  const empty=errorsOnly?pick('No pending independent mistakes.','暂无待巩固的独立答题错误。'):pick('No new items due.','暂无新的待复习内容。');
+  const lines=tasks.map(q=>q.key+' — '+q.detail);
+  if(!lines.length)lines.push(empty);
+  if(!errorsOnly&&data.next)lines.push(pick('Next review','下次复习')+' · '+data.next);
+  return {title,tasks,empty,next:!errorsOnly&&data.next,text:[title,...lines].join('\n')};
+ }
+ function preview(source={origin:'Teacher'},errorsOnly=false){
+  if(window.assessment?.active())return;
+  const current=()=>study(6,practice.pool(),locale,errorsOnly);
+  const plan=current();
+  shell(plan.title);
+  const list=node('div','','studySteps');
+  if(!plan.tasks.length)list.append(node('p',plan.empty));
+  for(const q of plan.tasks){
+   const row=node('div');
+   row.append(node('strong',q.key),node('small',q.detail));
+   list.append(row);
+  }
+  D.append(list);
+  if(plan.next)D.append(node('small',t('Next review','下次复习')+' · '+plan.next));
+  const actions=grid();
+  if(plan.tasks.length)b(actions,t('Start practice','开始练习')+' · '+plan.tasks.length,()=>{
+   const latest=current();
+   if(latest.text!==plan.text){preview(source,errorsOnly);return}
+   start(latest.title,latest.tasks,{...source,daily:true});
+  },'startStudyPlan',true);
+  if(errorsOnly)b(actions,t('Full plan','完整计划'),()=>preview(source));
+  else if(plan.tasks.some(q=>['pattern','error'].includes(q.reason)))b(actions,t('Mistakes only','只练错题'),()=>preview(source,true));
+  b(actions,t('Learning memory','学习记忆'),memory,'inspectMemory');
+  D.append(actions);
+ }
  function today(lead,stats){
   const profile=preferences(stats.snapshot),past=sessions(stats.snapshot),unfinished=past.filter(r=>r.phase!=='done');
   const plan=node('section','','lessonPlan'),actions=grid(),summary=node('p'),list=node('div');
@@ -159,16 +209,12 @@ window.coach=(()=>{
   let tasks=[];
   function build(){
    custom.hidden=duration.value!=='0';
-   const due=E.schedule(past),bankDue=stats.due;
-   const candidates=[...new Set([...bankDue,...(window.currentLessonTerms||[])])];
-   const n=minutes(),seen=new Set();
-   tasks=[];
-   function take(q){if(tasks.length<n&&!seen.has(q.key)){tasks.push(q);seen.add(q.key)}}
-   due.forEach(take);
-   candidates.slice(0,Math.ceil(n*.6)).forEach((w,i)=>take({...wordItem(w,i),reason:bankDue.includes(w)?'due':'lesson'}));
-   const recent=E.history(past).filter(g=>g.lastError&&g.last.grade!=='correct'&&g.due>E.day(Date.now()));
-   if(recent.length)take({...E.variant(recent[0].last.item),retry:false,reason:'error'});
-   for(const q of [...grammarTopics.slice(1),...E.conjugate('aller',practice.verbs.aller),...candidates.map(wordItem)])take({...q,reason:'starter'});
+   const n=minutes();
+   tasks=study(n,stats).tasks;
+   if(!tasks.length){
+    const seen=new Set(past.flatMap(s=>s.items.map(q=>q.key)));
+    tasks=grammarTopics.filter(q=>!seen.has(q.key)).slice(0,n).map(q=>({...q,reason:'starter'}));
+   }
    renderPlan();
   }
   function renderPlan(){
@@ -176,7 +222,7 @@ window.coach=(()=>{
    summary.textContent=(past.length||stats.week.length?t('Suggested','建议'):t('Starter plan','初始建议'))+' · '+tasks.length+t(' prompts',' 题');
    const reasons={pattern:t('Missed on multiple days','多天答错'),error:t('Recent mistake','近期错题'),due:t('Due for recall','到期复习'),lesson:t('Current lesson','当前课'),starter:t('A1 practice','A1 巩固')};
    tasks.forEach((q,i)=>{
-    const row=grid();row.append(node('span',q.key+' · '+reasons[q.reason]));
+    const row=grid();row.append(node('span',q.key+' · '+(q.detail||reasons[q.reason])));
     b(row,t('Replace','替换'),()=>{const pick=grammarTopics.find(x=>!tasks.some(y=>y.key===x.key));if(pick){tasks[i]={...pick,reason:'starter'};renderPlan()}});
     list.append(row);
    });
@@ -214,10 +260,13 @@ window.coach=(()=>{
   const language=node('label',t('English word meanings + IPA','单词英文释义与音标'));
   const english=node('input');english.type='checkbox';english.checked=!!profile.englishGloss;
   language.prepend(english);form.append(language);
+  const chat=node('input');chat.type='checkbox';chat.id='chatInPlan';chat.checked=profile.includeChat!==false;
+  const use=node('label',t('Include repeated Chat words in my plan','把对话中反复出现的词加入计划'));
+  use.prepend(chat);form.append(use);
   const submit=node('button',t('Save','保存'),'primary');form.append(submit);D.append(form);
   form.onsubmit=e=>{
    e.preventDefault();
-   if(learning.tutorSave({...Object.fromEntries(new FormData(form)),englishGloss:english.checked,type:'preferences',id:profile.id||crypto.randomUUID(),created:Date.now(),origin:'Learner'})){D.close();practice.refresh()}
+   if(learning.tutorSave({...Object.fromEntries(new FormData(form)),englishGloss:english.checked,includeChat:chat.checked,type:'preferences',id:profile.id||crypto.randomUUID(),created:Date.now(),origin:'Learner'})){D.close();practice.refresh()}
    else D.append(node('p',msg('storageFail')));
   };
   const forget=r=>{
@@ -240,9 +289,13 @@ window.coach=(()=>{
    }
    D.append(seen);
   }
+  b(D,t('Review unresolved mistakes','查看待巩固错题'),()=>preview(undefined,true),'pendingMistakes');
   D.append(node('h3',t('Practice evidence','练习记录')));
+  const schedule=practice.pool().cards;
   for(const g of history()){
-   const row=node('details');row.append(node('summary',g.key+' · '+g.skill+' · '+t('Due ','复习 ')+g.due));
+   const due=schedule.get(E.norm(g.key))?.due;
+   const date=due?String(due).replace(/(....)(..)(..)/,'$1-$2-$3'):g.due;
+   const row=node('details');row.append(node('summary',g.key+' · '+g.skill+' · '+t('Due ','复习 ')+date));
    row.append(node('p',t('Independent errors / correct / retained','独立答错 / 答对 / 间隔后答对')+' · '+[g.errors,g.correct,g.retained].join(' / ')));
    if(g.lastError)row.append(node('p',g.lastError.input+' → '+g.lastError.answer+' · '+g.lastError.grade+' · '+new Date(g.lastError.at).toLocaleString()));
    if(g.lastError)b(row,t('Ask teacher','问老师'),()=>studyChat.side(
@@ -322,7 +375,7 @@ window.coach=(()=>{
  function tool(name,threadId,lang){
   const zh=lang==='zh-CN';
   const pick=(en,cn)=>zh?cn:en;
-  if(name==='plan')return {tool:name,text:pick('Open your current plan and choose a duration.','打开今日计划，选择练习时长。')};
+  if(name==='plan'||name==='weak')return {tool:name,text:study(6,practice.pool(),lang,name==='weak').text};
   if(name==='exam')return {tool:name,text:pick('A1 grammar exam','A1 语法测验')+' · 10'};
   if(name==='grammar'){
    const topics=history().filter(g=>g.errors).map(g=>g.key);
@@ -342,9 +395,9 @@ window.coach=(()=>{
   return result;
  }
  function launch(r,source){
-  if(r.tool==='plan'){location.hash='today';showPanel();return}
   const prior=sessions().find(s=>s.source?.messageId===source.messageId&&s.phase!=='done');
   if(prior){draw(prior);return}
+  if(r.tool==='plan'||r.tool==='weak'){preview(source,r.tool==='weak');return}
   if(r.tool==='exam'){assessment.start(r.text,source);return}
   if(r.topics){start(r.text,r.topics.map(k=>grammarTopics.find(q=>q.key===k)).filter(Boolean),source);return}
   const session=sessions().find(s=>s.id===r.session&&s.source?.threadId===source.threadId);
@@ -353,6 +406,6 @@ window.coach=(()=>{
   const items=r.indices?r.indices.map(i=>session.items[i]).filter(Boolean):session.items.filter(q=>!q.retry);
   start(session.title,items.map(q=>({...E.variant(q),retry:false})),{...source,lesson:session.source.lesson});
  }
- return {tool,launch,dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
+ return {study,preview,tool,launch,dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
 })();
 practice.refresh();

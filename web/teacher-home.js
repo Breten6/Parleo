@@ -13,9 +13,9 @@ window.teacherHome=(()=>{
    host.replaceChildren(node('small',t('FRENCH TEACHER','法语老师')),node('h1',name?'Bonjour, '+name+' !':'Bonjour !'));
    const today=new Date().toDateString(),data=read('homeSeen');
    const seen=new Set(data?.day===today?data.ids:[]);
-   const {due,snapshot}=practice.pool(),pos=textbook.current();
+   const stats=practice.pool(),{due,snapshot}=stats,pos=textbook.current();
    const session=coach.sessions(snapshot).find(s=>s.phase!=='done');
-   const missed=tutorEngine.history(snapshot).find(g=>g.lastError&&!g.streak);
+   const plan=coach.study(6,stats),first=plan.tasks[0];
    let count=0,changed=false;
    function suggest(key,title,detail,fn){
     if(count>=2||seen.has(key)&&!active.has(key))return;
@@ -29,7 +29,8 @@ window.teacherHome=(()=>{
     row.append(action,remove);host.append(row);
    }
    if(session)suggest('resume/'+session.id+'/'+session.index,t('Resume practice','继续练习'),session.title,()=>coach.draw(session));
-   if(missed)suggest('retry/'+missed.lastError.at,t('Try again','重练错题'),missed.key,()=>coach.start(missed.key,[{...tutorEngine.variant(missed.last.item),retry:false}],{origin:'Teacher'}));
+   if(first)suggest('plan/'+plan.title+'/'+first.key+'/'+first.reason,t('Your study plan','今日学习计划')+' · '+plan.tasks.length,
+    first.key+' · '+first.detail,()=>coach.preview());
    if(due.length)suggest('due/'+due.length+'/'+due.slice(0,5).join('|'),t('Quick review','快速复习'),
     t(due.length+' due · up to 5 cards',due.length+' 个待复习 · 每次最多 5 个'),()=>practice.start(due,'cards',5));
    if(pos)suggest('book/'+[pos.volume,pos.unit,pos.number].join('/'),t('Continue lesson','继续本课'),textbook.label(pos)+' '+(window.lessonTitle||''),go('textbook'));

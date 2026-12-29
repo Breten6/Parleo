@@ -79,7 +79,7 @@ const tutorEngine=(()=>{
  function history(results){
   const seen=new Set(),groups=new Map(),attempts=[];
   for(const r of results){
-   if(r.type!=='tutorial'||!Array.isArray(r.attempts))continue;
+   if(r.type!=='tutorial'||r.source?.exam&&r.phase!=='done'||!Array.isArray(r.attempts))continue;
    for(const a of r.attempts){
     if(!Number.isFinite(a.at)||!(wrong(a)||a.grade==='correct')||seen.has(a.id)||!r.items?.[a.index])continue;
     seen.add(a.id);
@@ -118,6 +118,79 @@ const tutorEngine=(()=>{
   if(/继续上一轮|再考|解释一下(?:单词|法语|动词)|讲讲.{2,}|单词表|音标|变位|换成.{1,4}课/.test(q)||!follow.test(q.trim())||/\b(aller|faire|avoir|être)\b.*(?:变位|conjugat)/i.test(q))return null;
   return {...previous,depth:previous.depth+1};
  }
- return {missedWord,norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
+ // Rebuild from retained evidence. Never persist recommendations as new evidence.
+ function studyPlan({snapshot=[],bank=[],terms=[],exposures=[],now=Date.now(),limit=6,errorsOnly=false}){
+  const today=day(now),mastered=new Set(),blocked=new Set(),groups=new Map();
+  const lanes={pattern:[],error:[],due:[],review:[],chat:[],lesson:[],bank:[]};
+  const log=[];
+  for(const [word,state] of bank)if(state==='master')mastered.add(norm(word));
+  for(const r of snapshot){
+   if(!Array.isArray(r.attempts))continue;
+   if(r.type==='practice'){
+    for(const a of r.attempts){
+     if(!a.term||a.term.includes(' · ')||!['correct','miss','accent'].includes(a.grade))continue;
+     log.push({...a,key:a.term,grade:a.grade==='miss'?'spelling':a.grade});
+    }
+   }
+   if(r.type!=='tutorial')continue;
+   if(r.phase!=='done'){
+    for(const q of r.items||[])blocked.add(norm(q.key));
+    continue;
+   }
+   for(const a of r.attempts){
+    const item=r.items?.[a.index];
+    if(!item?.answer||!item.key||(!wrong(a)&&a.grade!=='correct'))continue;
+    const miss=wrong(a)&&missedWord(item,a.input);
+    log.push({...a,key:miss?.word||item.key,item:miss?null:item});
+   }
+  }
+  const seen=new Set();
+  for(const a of log.sort((a,b)=>a.at-b.at)){
+   const key=norm(a.key);
+   if(!key||!Number.isFinite(a.at)||a.at>now||mastered.has(key)||blocked.has(key)||a.id&&seen.has(a.id))continue;
+   if(a.id)seen.add(a.id);
+   const g=groups.get(key)||{key:a.key,days:new Set(),step:0};
+   if(!a.hint&&!a.retry){
+    if(wrong(a)){
+     g.step=0;g.days.add(day(a.at));g.pending=true;
+    }else{
+     if(day(a.at)!==g.lastDay||!g.step)g.step=Math.min(6,g.step+1);
+     g.pending=false;
+    }
+    g.lastDay=day(a.at);
+    g.due=day(a.at,[0,1,3,7,14,30,60][g.step]);
+   }
+   // Assisted success never clears an outstanding independent miss.
+   g.item=a.item;g.due??=day(a.at,1);
+   groups.set(key,g);
+  }
+  const future=[],deferred=new Set([...blocked,...mastered]);
+  for(const g of groups.values()){
+   if(g.due>today){future.push(g.due);deferred.add(norm(g.key));continue}
+   const reason=g.pending?(g.days.size>1?'pattern':'error'):'due';
+   lanes[reason].push({key:g.key,reason,item:g.item,days:g.days.size,due:g.due});
+  }
+  if(errorsOnly)lanes.due=[];
+  for(const lane of Object.values(lanes))lane.sort((a,b)=>b.days-a.days||a.due.localeCompare(b.due));
+  const offer=(key,reason,count)=>{
+   const id=norm(key);
+   if(id&&!groups.has(id)&&!blocked.has(id)&&!mastered.has(id)){
+    lanes[reason].push({key,reason,count});blocked.add(id);
+   }
+  };
+  if(!errorsOnly&&limit>0){
+   for(const [w,state] of bank)if(state==='revise')offer(w,'review');
+   for(const x of exposures.filter(x=>x.recent>=2).sort((a,b)=>b.recent-a.recent||b.at-a.at))offer(x.term,'chat',x.recent);
+   for(const [w,state] of bank)if(state==='studied')offer(w,'bank');
+   for(const w of terms)offer(w,'lesson');
+  }
+  // Reserve room for new material even with a large recall backlog.
+  const entries=[],total=Object.values(lanes).reduce((n,lane)=>n+lane.length,0);
+  for(let i=0;entries.length<Math.min(limit,total);i++){
+   for(const lane of Object.values(lanes))if(lane[i]&&entries.length<limit)entries.push(lane[i]);
+  }
+  return {entries,total,next:future.sort()[0],groups,deferred};
+ }
+ return {studyPlan,missedWord,norm,day,conjugate,evaluate,create,step,variant,wrong,score,history,schedule,focus};
 })();
 if(typeof module!=='undefined')module.exports=tutorEngine;

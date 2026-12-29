@@ -49,14 +49,15 @@ else (()=>{
  };
  function pool(){
   const snapshot=records();
-  const {cards,errors,week}=plan(snapshot);
-  const attempts=tutorEngine.history(snapshot);
-  for(const entry of attempts){
-   if(!['listening','spelling','meaning'].includes(entry.skill)||!entry.errors||entry.streak||entry.key.length>60)continue;
-   if(!errors.includes(entry.key))errors.push(entry.key);
+  const {cards,week}=plan(snapshot);
+  const list=bank.snapshot(),errors=[];
+  const {groups,deferred}=tutorEngine.studyPlan({snapshot,bank:list,limit:0});
+  for(const [key,g] of groups){
+   if(g.item&&!['listening','spelling','meaning'].includes(g.item.skill))continue;
+   if(g.pending&&g.key.length<=60)errors.unshift(g.key);
+   if(g.lastDay)cards.set(key,{last:Number(g.lastDay.replaceAll('-','')),due:Number(g.due.replaceAll('-','')),step:g.step});
   }
-  const list=bank.snapshot(),now=calendar(Date.now());
-  const due=list.filter(([w,s])=>cards.has(w)?cards.get(w).due<=now:s!=='master')
+  const due=list.filter(([w])=>!deferred.has(tutorEngine.norm(w)))
    .sort(([a],[b])=>(cards.get(a)?.due||Infinity)-(cards.get(b)?.due||Infinity)).map(([w])=>w);
   return {due,errors,week,cards,snapshot};
  }
@@ -240,7 +241,7 @@ else (()=>{
   tile(t('Listening','听力'),lesson?.title||read('lastTopic')||t('Choose a topic','选择主题'),()=>location.hash='listen');
   tile(t('Mistakes','易错词'),errors.slice(0,5).join(' · ')||t('No mistakes recorded','暂无错题'),()=>start(errors,'write'));
   const cutoff=new Date();cutoff.setHours(0,0,0,0);cutoff.setDate(cutoff.getDate()-6);
-  for(const session of summary.snapshot.filter(s=>s.type==='tutorial')){
+  for(const session of summary.snapshot.filter(s=>s.type==='tutorial'&&(!s.source?.exam||s.phase==='done'))){
    for(const a of session.attempts)if(!a.retry&&a.at>=cutoff&&(tutorEngine.wrong(a)||a.grade==='correct'))week.push(a.hint?'hint':a.grade);
   }
   const weekText=week.length?week.filter(x=>x==='correct').length+' / '+week.length:t('No attempts yet','暂无记录');
