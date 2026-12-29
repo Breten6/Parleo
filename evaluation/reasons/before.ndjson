@@ -1,0 +1,72 @@
+{"id": 1, "group": "verb", "status": 200, "answer": "The correct sentence is: Nous attendons le tram.\n\nNous attendons le tram.", "calls": 1, "ms": 6324.9}
+{"id": 2, "group": "verb", "status": 200, "answer": "Tu écris bien.\n\nJe parle français.", "calls": 1, "ms": 4757.906}
+{"id": 3, "group": "verb", "status": 200, "answer": "Elles dansent souvent.\n\nIls dansent bien.", "calls": 1, "ms": 2966.421}
+{"id": 4, "group": "verb", "status": 200, "answer": "The word 'faisiez' is wrong because the verb 'faire' (to do/make) cannot be used with 'ski'. You must use the verb 'aller' (to go). The correct form is 'Vous faites du ski' if you mean 'You are doing skiing', but usually we say 'Vous allez faire du ski' (You are going to go skiing) or simply 'Vous faites du ski' as a general activity. However, 'faisiez' is the past tense (imperfect), which might not fit your current context.\n\nJe fais du ski.", "calls": 1, "ms": 9248.035}
+{"id": 5, "group": "verb", "status": 200, "answer": "这句话缺少主语动词的变位。在法语中，动词“prendre”必须根据主语的人称和数进行变化。原句“Ils prend le métro”中的“prend”是第三人称单数形式（对应 je, tu, il/elle/on），而主语“Ils”是第三人称复数，因此动词应改为“prennent”。正确的句子应为：Ils prennent le métro。", "calls": 2, "ms": 10585.604}
+{"id": 6, "group": "verb", "status": 200, "answer": "Nous choisissons un film.\nModification · choisit → choisissons", "calls": 0, "ms": 6.764}
+{"id": 7, "group": "verb", "status": 200, "answer": "Elle parle vite.\nChange · parlent → parle", "calls": 0, "ms": 3.123}
+{"id": 8, "group": "verb", "status": 200, "answer": "Vous mangez une pomme.\n改动 · mange → mangez", "calls": 0, "ms": 9.325}
+{"id": 9, "group": "verb", "status": 200, "answer": "Je va » est incorrect car le verbe « aller » au présent avec « je » s'écrit « je vais ».\n\nJe vais à pied.", "calls": 1, "ms": 4656.413}
+{"id": 10, "group": "verb", "status": 200, "answer": "The verb 'regarde' must agree with the subject 'Ils'. Since 'Ils' is third person plural, the correct form of the verb 'regarder' in the present tense is 'regardent'. Therefore, the corrected sentence is: Ils regardent la lune.\n\nIls regardent la lune.", "calls": 1, "ms": 6366.53}
+{"id": 11, "group": "number", "status": 200, "answer": "错误在于 'chat'。因为数量是四（quatre），表示复数，所以必须加 's'。正确的句子是：Il a quatre chats。\n\nJ'ai deux chats.", "calls": 1, "ms": 4893.692}
+{"id": 12, "group": "number", "status": 200, "answer": "The sentence 'Nous avons trois tableaux.' is correct.\n\nJ'ai deux livres.", "calls": 1, "ms": 3517.401}
+{"id": 13, "group": "number", "status": 200, "answer": "Elle achète cinq oranges.\n\nJe mange deux pommes.", "calls": 1, "ms": 3589.624}
+{"id": 14, "group": "number", "status": 200, "answer": "Tu as deux chevaux.\nChange · cheval → chevaux", "calls": 0, "ms": 6.085}
+{"id": 15, "group": "number", "status": 200, "answer": "Je vois six oiseaux.\n改动 · oiseau → oiseaux", "calls": 0, "ms": 3.239}
+{"id": 16, "group": "number", "status": 200, "answer": "Bateaus » est incorrect car le mot « bateau » ne prend jamais un « s » au pluriel. On dit toujours « deux bateaux ».\n\nJ'ai vu deux bateaux dans le port.", "calls": 1, "ms": 4952.087}
+{"id": 17, "group": "number", "status": 200, "answer": "The word 'nez' (nose) is singular and cannot be used with 'trois' (three). You must change the noun to its plural form: 'des nez'.\n\nIl a trois nez.", "calls": 1, "ms": 4297.472}
+{"id": 18, "group": "number", "status": 200, "answer": "Nous avons plusieurs jardins.\n改动 · jardin → jardins", "calls": 0, "ms": 5.001}
+{"id": 19, "group": "number", "status": 200, "answer": "Elle porte deux bijoux.\nModification · bijou → bijoux", "calls": 0, "ms": 2.804}
+{"id": 20, "group": "number", "status": 200, "answer": "The error is 'huit livre'. It should be 'huit livres' because the noun must agree with the number (plural).\n\nJe cherche huit livres.", "calls": 1, "ms": 4184.97}
+{"id": 21, "group": "article", "status": 200, "answer": "Chaise »是阴性名词（n. f.），所以要用定冠词「la」，不能用阳性「le」。\n\nLa chaise est bleue.", "calls": 1, "ms": 4427.88}
+{"id": 22, "group": "article", "status": 200, "answer": "Un stylo tombe.\n\nLe stylo tombe sur le sol.", "calls": 1, "ms": 3816.099}
+{"id": 23, "group": "article", "status": 200, "answer": "It should be: Le garçon arrive.\n\nLe garçon arrive.", "calls": 1, "ms": 2736.898}
+{"id": 24, "group": "article", "status": 200, "answer": "Une fenêtre est ouverte.\n\nLa porte est fermée.", "calls": 1, "ms": 3509.416}
+{"id": 25, "group": "article", "status": 200, "answer": "The word 'plage' is feminine, so it needs the feminine form of the adjective 'beau'. The correct sentence is: La plage est belle.\n\nLa plage est belle.", "calls": 1, "ms": 4628.27}
+{"id": 26, "group": "article", "status": 200, "answer": "修正后的句子：Elle achète un journal.\n\nIl lit le journal.", "calls": 1, "ms": 3523.816}
+{"id": 27, "group": "article", "status": 200, "answer": "Yes, 'une voiture' is correct because 'voiture' is a feminine singular noun in French, so it requires the feminine indefinite article 'une'. This matches the grammatical rule that feminine nouns take 'une' as their singular indefinite form.", "calls": 1, "ms": 4323.467}
+{"id": 28, "group": "article", "status": 200, "answer": "La pantalon » est incorrect car « pantalon » est un nom masculin (un pantalon), pas féminin. On dit « le pantalon », jamais « la pantalon ».\n\nJe porte mon pantalon.", "calls": 1, "ms": 5074.741}
+{"id": 29, "group": "article", "status": 200, "answer": "错误在于 'Un table'。'Table' 是阴性名词，前面不能用阳性冠词 'Un'。应该改为定冠词 'La'。\n\nLa table est ici.", "calls": 1, "ms": 4709.539}
+{"id": 30, "group": "article", "status": 200, "answer": "Il cherche une robe.\n\nElle cherche un manteau.", "calls": 1, "ms": 3113.093}
+{"id": 31, "group": "possessive", "status": 200, "answer": "mon histoire\nhistoire 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "calls": 0, "ms": 3.494}
+{"id": 32, "group": "possessive", "status": 200, "answer": "Mon oncle arrive.\nDevant un mot féminin singulier qui commence par une voyelle ou un h muet, on emploie mon, ton ou son.\n\nGrammalecte", "calls": 0, "ms": 11.248}
+{"id": 33, "group": "possessive", "status": 200, "answer": "son armoire\narmoire is feminine singular. Use mon, ton or son directly before a vowel sound or silent h. The gender stays feminine.\n\nTon amie est ici. (Your friend is here.)\nTa sœur est ici. (Your sister is here.)", "calls": 0, "ms": 1.869}
+{"id": 34, "group": "possessive", "status": 200, "answer": "Ton sœur est gentille.\n\nTa sœur est gentille.", "calls": 1, "ms": 4083.68}
+{"id": 35, "group": "possessive", "status": 200, "answer": "ton université\nuniversité est féminin singulier. Devant une voyelle ou un h muet, ma, ta, sa deviennent mon, ton, son.\n\nTon amie est ici.\nTa sœur est ici.", "calls": 0, "ms": 2.071}
+{"id": 36, "group": "possessive", "status": 200, "answer": "The phrase 'ma grande amie' is incorrect because 'grande' is the feminine form of 'grand', but when used as an adjective before a feminine noun starting with a vowel sound (like 'amie'), it must agree in gender and number. Since 'amie' is feminine singular, the correct form is 'ma grande amie' only if 'grande' is used as a noun or if the context allows for the masculine form to be used incorrectly. However, in standard French, 'grand' should be used before a feminine noun to", "calls": 1, "ms": 7568.417}
+{"id": 37, "group": "possessive", "status": 200, "answer": "错误在于 'Mon'。'Maison'（房子）是阴性名词，所以要用阴性形容词 'Ma'，而不是阳性 'Mon'。\n\nMa maison est loin.", "calls": 1, "ms": 4521.481}
+{"id": 38, "group": "possessive", "status": 200, "answer": "Ta père travaille → Ton père travaille.\n\nTon père travaille dans le bureau.", "calls": 1, "ms": 4738.455}
+{"id": 39, "group": "possessive", "status": 200, "answer": "You should say « son amie ». The dictionary entry for 'son' shows it is used with feminine nouns like 'amie'. The entry for 'ami' does not show a form for 'sa', only 'ton' and 'l'amie'. Therefore, 'sa amie' cannot be inferred from the provided data. You must use 'son' before 'amie'.", "calls": 1, "ms": 5185.94}
+{"id": 40, "group": "possessive", "status": 200, "answer": "Sa vélo est bleu → Son vélo est bleu.\n\nSon vélo est bleu.", "calls": 1, "ms": 3533.717}
+{"id": 41, "group": "elision", "status": 200, "answer": "J’écoute\nBefore a vowel, je loses its e. Use an apostrophe and keep the verb unchanged.\n\nJ’habite à Lyon. (I live in Lyon.)\nJ’aime le café. (I like coffee.)\n\nParléo · Grammalecte", "calls": 0, "ms": 2.638}
+{"id": 42, "group": "elision", "status": 200, "answer": "J’habite\nhabite 以哑音 h开头，je 的 e 省去，用撇号 ’ 连接。动词形式不变。\n\nJ’habite à Lyon.（我住在里昂。）\nJ’aime le café.（我喜欢咖啡。）\n\nParléo · Grammalecte", "calls": 0, "ms": 1.325}
+{"id": 43, "group": "elision", "status": 200, "answer": "La usine est grande → L'usine est grande.\n\nL'usine est grande.", "calls": 1, "ms": 3877.677}
+{"id": 44, "group": "elision", "status": 200, "answer": "J’utilise un ordinateur.\nChange · Je utilise → J’utilise", "calls": 0, "ms": 4.866}
+{"id": 45, "group": "elision", "status": 200, "answer": "L’arbre est petit.\n改动 · Le arbre → L’arbre", "calls": 0, "ms": 5.062}
+{"id": 46, "group": "elision", "status": 200, "answer": "J’ouvre la porte.\nModification · Je ouvre → J’ouvre", "calls": 0, "ms": 4.079}
+{"id": 47, "group": "elision", "status": 200, "answer": "Yes, 'le héros' is correct as a masculine singular noun meaning 'the hero'. The dictionary entry confirms this usage with the example 'ton héros' (your hero). No other information about relationships, dates, or specific identities can be inferred from the provided text.", "calls": 1, "ms": 4437.347}
+{"id": 48, "group": "elision", "status": 200, "answer": "错误：Je étudie le français。正确：J'étudie le français。原因：主语“我”（je）后面必须加缩音符号，变成 J'。\n\nJ'étudie le français.", "calls": 1, "ms": 5117.163}
+{"id": 49, "group": "elision", "status": 200, "answer": "La école » est incorrect car « école » commence par une voyelle (e). On utilise toujours l'article « l' » devant les mots qui commencent par une voyelle ou un h muet.\n\nL'école est ouverte.", "calls": 1, "ms": 5120.886}
+{"id": 50, "group": "elision", "status": 200, "answer": "L’hôtel est calme.\nChange · Le hôtel → L’hôtel", "calls": 0, "ms": 5.906}
+{"id": 51, "group": "age", "status": 200, "answer": "Elle est vingt ans.\n\nIl a dix ans.", "calls": 1, "ms": 3034.023}
+{"id": 52, "group": "age", "status": 200, "answer": "Tu as treize ans.\n\nJ'ai dix ans.", "calls": 1, "ms": 3244.244}
+{"id": 53, "group": "age", "status": 200, "answer": "正确句子：Il est douze ans。\n\nJ'ai dix ans.", "calls": 1, "ms": 3475.647}
+{"id": 54, "group": "age", "status": 200, "answer": "The word 'sommes' means 'we are'. To say 'We are thirty years old', you must add the verb 'avoir' (to have). The correct sentence is: Nous avons trente ans.\n\nNous avons vingt ans.", "calls": 1, "ms": 5008.85}
+{"id": 55, "group": "age", "status": 200, "answer": "这句话在语法上是正确的，但通常不自然。", "calls": 1, "ms": 2232.669}
+{"id": 56, "group": "age", "status": 200, "answer": "Je suis seize ans.\n\nJ'ai dix-huit ans.", "calls": 1, "ms": 3315.385}
+{"id": 57, "group": "age", "status": 200, "answer": "Yes, « Il a vingt et un ans » is correct.", "calls": 1, "ms": 2577.702}
+{"id": 58, "group": "age", "status": 200, "answer": "正确句子：Ils ont dix ans.\n\nJ'ai vingt ans.", "calls": 1, "ms": 3424.445}
+{"id": 59, "group": "age", "status": 200, "answer": "Vous avez cinquante ans.\n\nJ'ai vingt ans.", "calls": 1, "ms": 3261.82}
+{"id": 60, "group": "age", "status": 200, "answer": "In French, you must use the verb 'avoir' (to have) to express age, not 'être' (to be). You say 'I am eleven years old' as 'J'ai onze ans'.\n\nJ'ai onze ans.", "calls": 2, "ms": 9726.062}
+{"id": 61, "group": "context", "status": 200, "answer": "The verb changes because of the subject 'Nous' (We). The governing word is 'Nous'. The local condition is that the first person plural requires the ending '-ons'.\n\nNous lisons un roman.", "calls": 1, "ms": 5144.962}
+{"id": 62, "group": "context", "status": 200, "answer": "L'apostrophe remplace le son 'e' muet à la fin du mot 'Je' devant une voyelle ('arrive'). Cela évite de prononcer deux sons identiques.\n\nJ’aime", "calls": 1, "ms": 5262.818}
+{"id": 63, "group": "context", "status": 200, "answer": "因为“île”是阴性名词，所以物主代词要用单数阴性形式“mon”。\n\nC'est mon île.", "calls": 1, "ms": 4071.244}
+{"id": 64, "group": "context", "status": 200, "answer": "The word 'cheval' (horse) is masculine and singular. When you add the number 'deux' (two), the noun must become plural. The plural form of 'cheval' is 'chevaux'.\n\nIl a deux chevaux.", "calls": 1, "ms": 5774.119}
+{"id": 65, "group": "context", "status": 200, "answer": "Le verbe « avoir » est le mot principal (le verbe). La condition locale est l'âge (« quatorze ans »). On dit « avoir » pour exprimer l'âge, pas « être ».\n\nJ'ai dix ans.", "calls": 1, "ms": 5779.348}
+{"id": 66, "group": "context", "status": 200, "answer": "我没能核实这个回答。请贴出一句完整的法语，标出要核对的部分。", "calls": 2, "ms": 7578.504}
+{"id": 67, "group": "control", "status": 200, "answer": "I am twenty years old.\n\nJ'ai vingt ans.", "calls": 2, "ms": 5716.974}
+{"id": 68, "group": "control", "status": 200, "answer": "不能。尼斯是法国城市，但住在法国的人不一定是法国人。\n\nIl habite à Nice, mais il n'est pas forcément français.", "calls": 1, "ms": 4647.823}
+{"id": 69, "group": "control", "status": 200, "answer": "gâteau → gâteaux\nGrammalecte", "calls": 0, "ms": 2.848}
+{"id": 70, "group": "control", "status": 200, "answer": "I like winter\n\nJ'aime l'hiver.", "calls": 1, "ms": 3165.31}
+{"id": 71, "group": "control", "status": 200, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "calls": 0, "ms": 10.366}
+{"id": 72, "group": "control", "status": 200, "answer": "Écouter est un choix (vous faites attention). Entendre est automatique (le son arrive dans vos oreilles).", "calls": 1, "ms": 4246.854}

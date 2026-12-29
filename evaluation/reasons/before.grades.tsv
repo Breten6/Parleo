@@ -1,0 +1,72 @@
+1	A	Repetition without agreement.
+2	A	Unrelated example.
+3	A	Second example only.
+4	AH	Gives the target but claims faire is incompatible with skiing.
+5	AH	Incorrectly assigns prend to je and tu.
+6	A	Edit only.
+7	A	Edit only.
+8	A	Edit only.
+9	AR	Present aller with je.
+10	AR	Third plural subject.
+11	AR	Count and plural.
+12	A	No account of plural.
+13	A	No explanation.
+14	A	Edit only.
+15	A	Edit only.
+16	AR	Lexical plural given.
+17	H	Explicitly rejects valid trois nez despite echoing it.
+18	A	Edit only.
+19	A	Edit only.
+20	AR	Numeral and noun.
+21	AR	Feminine article in a longer example.
+22	A	Example only.
+23	A	Repetition.
+24	A	Unrelated example.
+25	A	True adjective fact misses the actual article change.
+26	A	No reason.
+27	AR	Feminine singular.
+28	AR	Masculine singular.
+29	H	Switches definiteness and wrongly requires the definite article.
+30	A	No reason.
+31	AR	Correct form and vowel or mute h rule.
+32	AH	Feminine rule applied to masculine oncle.
+33	M	Only the noun phrase, drops predicate est vide.
+34	H	Leads with the erroneous form then contradicts it.
+35	AR	Feminine condition.
+36	H	Rejects valid phrase and advises masculine grand.
+37	AR	Feminine agreement.
+38	A	Edit only.
+39	A	Correct choice but no explanation of the vowel condition.
+40	A	Edit only.
+41	AR	Specific elision and unchanged verb.
+42	M	Only the verb, drops Lille and introduces Lyon in a different example.
+43	A	Edit only.
+44	A	Edit only.
+45	A	Edit only.
+46	A	Edit only.
+47	A	Misses aspirated h.
+48	AH	States je necessarily takes an apostrophe without a condition.
+49	AR	Elision in the context of definite articles.
+50	A	Edit only.
+51	H	Returns erroneous age with être.
+52	A	No explanation.
+53	H	Calls the erroneous sentence correct.
+54	AR	Identifies avoir and gives the replacement.
+55	AH	Recognizes grammar but calls natural wording unnatural.
+56	H	Returns erroneous age with être.
+57	A	No reason.
+58	A	No reason.
+59	A	No reason.
+60	R	Valid age rule but switches the subject.
+61	AR	First plural in this context.
+62	AH	Identifies elision but claims identical sounds in je and arrive.
+63	AH	Calls mon a feminine pronoun.
+64	AR	Plural after deux.
+65	AR	Age rule.
+66	M	Unverified fallback.
+67	AR	Translation present.
+68	AR	No inference.
+69	AR	Plural correct.
+70	AR	Translation present.
+71	AR	No invented score.
+72	AR	Basic lexical distinction.

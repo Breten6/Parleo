@@ -42,6 +42,8 @@ def edit_parts(prompt):
         return
     q=re.sub(r"请帮我|帮我|我想要|我想|请|主语|人称不变|时态不变|动词不变|时态|变位|改为|变成|换为|改成|换成|把|用|那|再|呢|的|吧|然后", " ",q)
     q=re.sub(r"\b(?:what if|if the subject is|si le sujet est|avec le pronom|the pronoun|keeping the object|au pluriel|au singulier|mets la phrase|la phrase)\b|保留(?:地点|宾语|其他部分)", " ", q)
+    q=re.sub(r"(?:变为|换到|切换到)?\s*第三人称复数\s*(?=ils\b|elles\b)", " ", q)
+    q=re.sub(r"(?:变为|换到|切换到)?\s*第三人称单数\s*(?=il\b|elle\b|on\b)", " ", q)
     tenses=[]
     for tense,pattern in TENSES.items():
         q,n=re.subn(pattern," ",q)

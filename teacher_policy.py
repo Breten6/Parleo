@@ -5,6 +5,7 @@ import re
 import french_tools as fr
 import teaching_checks as checks
 import verb_context
+import correction_review
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,8 @@ def plan(item):
     if missing := missing_source(item):
         return missing
     q = item.prompt
+    if proof := correction_review.review(item):
+        return Decision("proof."+proof.kind,proof.render(language_index(item)))
     if edit := transform(item):
         return Decision("grammar.transform",edit)
     if form := verb_context.resolve(item):
@@ -112,6 +115,7 @@ def validate_answer(item, text):
     checks.attribution(text)
     if item.kind not in ("chat","homework") or item.style=="guided":
         return
+    correction_review.audit(item, text)
     if not item.context and re.search(
         r"(?:your|you scored|you made) (?:score (?:is|was) |last score was )?\d+ (?:points?|mistakes?)|"
         r"你(?:上次|昨天|最近|的)?(?:考试|练习|听写)?(?:得了|得分是|错了)\d+|"
