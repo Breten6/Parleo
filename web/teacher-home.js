@@ -33,6 +33,8 @@ window.teacherHome=(()=>{
     first.key+' · '+first.detail,()=>coach.preview());
    if(due.length)suggest('due/'+due.length+'/'+due.slice(0,5).join('|'),t('Quick review','快速复习'),
     t(due.length+' due · up to 5 cards',due.length+' 个待复习 · 每次最多 5 个'),()=>practice.start(due,'cards',5));
+   if(pos&&!session&&!due.length&&window.courseLessons?.some(x=>positionKey(x)===positionKey(pos)))
+    suggest('guided/'+positionKey(pos),t('Guided lesson · 25 min','带学一课 · 25 分钟'),textbook.label(pos)+' '+(window.lessonTitle||''),()=>courseUI.plan());
    if(pos)suggest('book/'+[pos.volume,pos.unit,pos.number].join('/'),t('Continue lesson','继续本课'),textbook.label(pos)+' '+(window.lessonTitle||''),go('textbook'));
    if(changed)try{save('homeSeen',{day:today,ids:[...seen].slice(-60)})}catch{/* Storage may be disabled. */}
   });

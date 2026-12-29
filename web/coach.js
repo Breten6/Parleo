@@ -73,24 +73,46 @@ window.coach=(()=>{
   };
   if(!active){
    const stats=E.score(s);
-   D.append(node('h2',t('Independent','独立答对')+' · '+stats.independent+' / '+stats.total),
+   if(s.source.oral){
+    D.append(node('p',t('Interview complete · self-review only','面试结束 · 仅供自评')));
+    for(const a of s.attempts)D.append(node('strong',s.items[a.index].prompt),node('p',a.input||'—'));
+    return;
+   }
+   if(s.source.correction)D.append(node('h2',t('Practice complete · unscored','订正完成 · 不计分')));
+   else D.append(node('h2',t('Independent','独立答对')+' · '+stats.independent+' / '+stats.total),
     node('p',t('With hints','提示后答对')+' '+stats.helped+' · '+t('Missed','答错')+' '+stats.missed+' · '+t('Ungraded','未评分')+' '+stats.ungraded));
    const missed=s.attempts.filter(a=>!a.retry&&(E.wrong(a)||a.hint||a.grade==='reveal'));
    for(const a of missed)D.append(node('p',a.key+' · '+a.input+' → '+a.answer));
-   if(missed.length){
+   if(missed.length&&!s.source.correction){
     D.append(node('small',t('Review your plan for follow-up practice.','可在学习计划中查看后续复习。')));
     b(D,t('Retry difficult items','重练难题'),()=>start(s.title,missed.map(a=>({...E.variant(s.items[a.index]),retry:false})),s.source),'retryMissed');
    }
+   if(s.source?.guided)courseUI.finish(s);
    return;
   }
   const step=node('small',(s.index+1)+' / '+s.items.length+' · '+q.key.split(' · ')[0]);
-  if(['listening','spelling','reading','situational'].includes(q.skill))step.textContent=(s.index+1)+' / '+s.items.length;
+  if(q.audio||['listening','spelling','reading','situational'].includes(q.skill))step.textContent=(s.index+1)+' / '+s.items.length;
+  if(q.stage&&window.courseUI)step.textContent=courseUI.stage(q.stage)+' · '+q.minutes+' min · '+(s.index+1)+' / '+s.items.length;
   if(q.retry)step.textContent+=t(' · Extra practice',' · 加练');
   const progress=node('progress');progress.max=s.items.length;progress.value=s.index+(s.phase==='feedback'?1:0);
   D.append(step,progress,node('h2',q.prompt,'face'));
   const tools=grid(),actions=grid(),info=node('div','','notice');info.setAttribute('role','status');
-  if(q.skill==='listening')play(tools,q.answer);
+  if(q.skill==='listening'||q.audio)play(tools,q.audio||q.answer);
   D.append(tools);
+  if(s.source.oral){
+   const notes=node('textarea');notes.id='oralResponse';notes.maxLength=600;
+   notes.placeholder=t('Optional notes','可选笔记');
+   D.append(node('p',t('Answer aloud, then continue. Your microphone is off. No score.','请先口头回答再继续。未开启麦克风，不计分。')),notes);
+   b(D,s.index+1===s.items.length?t('Finish','完成'):t('Next','下一题'),()=>{
+    if(sent)return;
+    sent=true;
+    const next=E.step(E.step(s,{kind:'skip',version:s.version}),{kind:'next',version:s.version+1});
+    next.attempts.at(-1).input=notes.value.trim();
+    if(!learning.tutorSave(next,s.version)){shell(msg('storageFail'));return}
+    draw(next);practice.refresh();
+   },'oralNext',true);
+   return;
+  }
   if(s.phase==='feedback'){
    const a=s.attempts.at(-1);
    const tag={correct:a.hint?t('Correct with help','提示后答对'):t('Correct','正确'),meaning:t('Meaning','词义'),accent:t('Accent','重音'),spelling:t('Spelling','拼写'),grammar:t('Grammar','语法'),skip:t('Skipped','跳过'),reveal:t('Revealed','查看答案'),unverified:t('Other wording · not graded','其他表达，暂不评分')};
@@ -104,10 +126,11 @@ window.coach=(()=>{
    const miss=E.wrong(a)&&E.missedWord(q,a.input);
    if(miss&&!a.hint&&!a.retry)info.append(node('p',t('Word to review','待复习单词')+' · '+miss.input+' → '+miss.word));
    if(s.added)info.append(node('small',t('Extra practice queued.','已追加一道加练题。')));
+   if(q.ref)courseUI.reference(info,q);
    D.append(info,actions);
    const next=b(actions,s.index+1<s.items.length?t('Next','下一题'):t('Finish','完成'),()=>act('next'),'nextCard',true);
    if(!s.added)b(actions,t('One more','再练一道'),()=>act('more'),'moreCard');
-   if(q.skill!=='listening'&&!q.multiple&&/^[a-zÀ-ÿœ’' .?!,-]+$/i.test(q.example||q.answer))play(actions,q.example||q.answer);
+   if(q.skill!=='listening'&&!q.audio&&!q.multiple&&/^[a-zÀ-ÿœ’' .?!,-]+$/i.test(q.example||q.answer))play(actions,q.example||q.answer);
    next.focus();
   }else{
    const form=node('form'),input=node('input');input.id='recall';input.maxLength=600;input.autocomplete='off';input.spellcheck=false;input.autocapitalize='none';
@@ -193,6 +216,7 @@ window.coach=(()=>{
   },'startStudyPlan',true);
   if(errorsOnly)b(actions,t('Full plan','完整计划'),()=>preview(source));
   else if(plan.tasks.some(q=>['pattern','error'].includes(q.reason)))b(actions,t('Mistakes only','只练错题'),()=>preview(source,true));
+  if(!errorsOnly&&window.courseUI)b(actions,t('Guided lesson · 25 min','带学一课 · 25 分钟'),()=>courseUI.plan(25,source),'guidedLesson');
   b(actions,t('Learning memory','学习记忆'),memory,'inspectMemory');
   D.append(actions);
  }
@@ -397,6 +421,7 @@ window.coach=(()=>{
  function launch(r,source){
   const prior=sessions().find(s=>s.source?.messageId===source.messageId&&s.phase!=='done');
   if(prior){draw(prior);return}
+  if(r.tool==='curriculum'){courseUI.launch(r.curriculum,source);return}
   if(r.tool==='plan'||r.tool==='weak'){preview(source,r.tool==='weak');return}
   if(r.tool==='exam'){assessment.start(r.text,source);return}
   if(r.topics){start(r.text,r.topics.map(k=>grammarTopics.find(q=>q.key===k)).filter(Boolean),source);return}
@@ -406,6 +431,6 @@ window.coach=(()=>{
   const items=r.indices?r.indices.map(i=>session.items[i]).filter(Boolean):session.items.filter(q=>!q.retry);
   start(session.title,items.map(q=>({...E.variant(q),retry:false})),{...source,lesson:session.source.lesson});
  }
- return {study,preview,tool,launch,dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
+ return {shell,play,stopAudio,study,preview,tool,launch,dictate,comprehension,today,verb,start,draw,sessions,history,memory,preferences,wordItem,grammar};
 })();
 practice.refresh();

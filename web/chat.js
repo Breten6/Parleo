@@ -241,6 +241,7 @@ async function solve(m,signal,last){
  if(batch)return batch;
  if(m.readSource==='missing')return {text:t('请粘贴或选中要朗读的法语原文。','Paste or select the French text to read.','Collez ou sélectionnez le texte à lire.')};
  if(type==='lookup'||type==='read')return readPhrase(m.word,language,signal);
+ if(m.curriculum)return courseUI.reply(m.curriculum,language);
  if(m.studyTool)return coach.tool(m.studyTool,m.threadId,language);
  const style=m.teaching||{detailed:true};
  if(m.practicePlan){
@@ -438,7 +439,10 @@ function submit(retry,chosen,version){
  const shorthand=/\bl\s*\d/i.test(q)&&!/\bu(?:nit[ée]?)?\s*\d|单元/i.test(q);
  const units=new Set(picked.map(x=>x.unit));
  const range=shorthand&&units.size===1?'U'+picked[0].unit+' '+q:q;
- const requested=!imported&&!c?.role&&!independent?requestedLessons(range,catalog):null;
+ const route=!retry&&!imported&&!c?.role&&!$('only').checked&&!locator(q)&&courseEngine.request(range,catalog);
+ const passage=route?.type==='listen'&&!quote&&last?.lines?last.lines.map(line=>line[0]).join('\n').slice(0,12000):quote;
+ const curriculum=route&&(!quote||route.type==='listen')&&courseUI.describe(route,picked,c?.selection,passage);
+ const requested=curriculum?route.lessons:!imported&&!c?.role&&!independent?requestedLessons(range,catalog):null;
  const importing=!quote&&!retry&&!imported&&!c?.role&&bankRequest(q);
  if(!retry&&requested?.length===0){warn(t('请检查单元和课号。','Check the unit and lesson numbers.'));return}
  if(importing){
@@ -468,7 +472,7 @@ function submit(retry,chosen,version){
  }
  const profile=coach.preferences();
  const clean=!imported&&!quote&&!c?.role&&!importing&&!workbookPage&&!locator(q);
- const studyTool=clean&&!$('only').checked&&teachingTool(q);
+ const studyTool=curriculum?'curriculum':clean&&!$('only').checked&&teachingTool(q);
  const quoteRef=clean&&!studyTool&&!requested&&type==='chat'&&!freeTopic(q)&&
   (/^(请|再|帮我)*(这里|这个|那|它|为什么|解释|第二|用中|用英|why|explain|what about|and )/i.test(q)||prev?.discussion)&&
   (prev?.quote?prev.id:prev?.quoteRef);
@@ -524,7 +528,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!reference&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),created:Date.now(),wordStyle,parent:prev?.id,reference:!plan&&!studyTool&&!discussion?reference:null,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),topicReset,contextStart:topicReset?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
+ const m={...retry||{id:id(),created:Date.now(),wordStyle,parent:prev?.id,reference:!plan&&!studyTool&&!discussion?reference:null,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,curriculum,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),topicReset,contextStart:topicReset?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
   readSource:reading?.source,expected:reading?.expected,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -1349,7 +1353,9 @@ async function sendSide(){
   const reading=phraseRequest(prompt,contextThread,{},parent,contextThread.quote);
   debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:contextThread.quote,readSource:reading?.source,word:reading?.text},true);
   const scoped=contextualPractice(prompt,contextThread);
-  const tool=!scoped&&teachingTool(prompt);
+  const courseRequest=courseEngine.request(prompt,catalog);
+  const curriculum=courseRequest&&courseUI.describe(courseRequest,[],th.bookSelection,contextThread.quote,contextThread.resource);
+  const tool=curriculum?'curriculum':!scoped&&teachingTool(prompt);
   const plan=scoped||!tool&&practice.parse(prompt);
   const target=contextThread.resource;
   const context=freeTopic(prompt)?'':[target?.label,contextThread.quote].filter(Boolean).join('\n');
@@ -1357,7 +1363,7 @@ async function sendSide(){
   const reference=page?{page:target.pdf,lessons:[target.lesson],quote:contextThread.quote.slice(0,500),focus:'',required:true,strict:true}:
    bookPlan(prompt,{...contextThread,selection:th.bookSelection},parent,contextThread.quote,false);
   const wordStyle=teacherCore.preference(prompt);
-  const answer=wordStyle!==undefined?rememberWordStyle(wordStyle):tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
+  const answer=wordStyle!==undefined?rememberWordStyle(wordStyle):curriculum?courseUI.reply(curriculum,language):tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
    (plan.mode==='listen'?t('听写','Dictation'):t('练习题数','Practice items'))+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
    teacherCore.recall(prompt,db,language,tutorEngine)??teacherCore.direct(prompt,contextThread.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
@@ -1530,7 +1536,7 @@ function draw(){
    row.append(renderResult(display,true));
    const source={threadId:m.threadId,messageId:m.id,origin:'Chat'};
    if(r.tool){
-    const btn=button(r.tool==='weak'?t('查看待巩固错题','Review mistakes'):r.tool==='plan'?t('查看最新计划','Review current plan'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));
+    const btn=button(r.tool==='curriculum'?(window.courseUI?.action(r.curriculum)||t('打开','Open')):r.tool==='weak'?t('查看待巩固错题','Review mistakes'):r.tool==='plan'?t('查看最新计划','Review current plan'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));
     btn.className='primary tutorTool';row.append(btn);
    }
    const extension=r.extension&&grammarTopics.find(x=>x.en===r.extension);

@@ -82,6 +82,8 @@ else {
       if(!response.ok)return;
       const data=await response.json();
       window.courseTracks=data.tracks||[];
+      window.courseLessons=data.lessons.map(x=>({...x,volume:bookVolume}));
+      window.dispatchEvent(new Event('course-ready'));
       catalog=data.lessons.map(({unit,number,...rest})=>({...rest,position:{volume:bookVolume,unit,number}}));
       unitPicker.replaceChildren(...data.units.map((title,i)=>new Option('Unité '+i+' · '+title,i)));
       unitPicker.value='1';

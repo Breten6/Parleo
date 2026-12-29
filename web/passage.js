@@ -142,6 +142,7 @@ else (()=>{
  tutoring.append(label(node('summary'),'Study passage','精读训练'),menu);actions.after(tutoring);
  const sourceInfo=()=>({origin:'Reader',line:cursor});
  action(menu,'Dictation','全文听写',()=>{playing=false;readerAPI.cancel();coach.dictate(list.map(x=>x.text),sourceInfo())},'passageDictate');
+ action(menu,'Listen for details','听力细节题',()=>{playing=false;readerAPI.cancel();courseUI.listen(list.map(x=>x.text).join('\n'),sourceInfo())},'passageDetails');
  action(menu,'Check meaning','理解练习',()=>coach.comprehension(list.map(({text},i)=>[text,rows.children[i].querySelector('small')?.textContent]),sourceInfo()),'passageQuiz');
  for(const [key,en,zh,question] of [
   ['Grammar','Grammar','语法','Explain gender, articles, verb forms and infinitives in this sentence at A1.'],
