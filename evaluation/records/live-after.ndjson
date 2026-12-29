@@ -1,0 +1,50 @@
+{"id": 1, "group": "lexicon", "ms": 84.01, "status": 200, "calls": 0, "answer": "l’orage · masculine\nBefore a vowel, le and la both become l’. Elision does not change gender.\nGrammalecte", "grade": "P"}
+{"id": 2, "group": "lexicon", "ms": 3.87, "status": 200, "calls": 0, "answer": "le banc · 阳性\n这里用单数定冠词。\nGrammalecte", "grade": "P"}
+{"id": 3, "group": "lexicon", "ms": 3.5, "status": 200, "calls": 0, "answer": "l’histoire · feminine\nBefore a silent h, le and la both become l’. Elision does not change gender.\nGrammalecte", "grade": "P"}
+{"id": 4, "group": "lexicon", "ms": 7032.65, "status": 200, "calls": 1, "answer": "The feminine form of 'vendeur' is 'vendeuse'.\nElle est une vendeuse.", "grade": "P"}
+{"id": 5, "group": "lexicon", "ms": 2.29, "status": 200, "calls": 0, "answer": "l’écharpe · 阴性\n在元音前，le 和 la 都省音为 l’。省音不改变名词的性别。\nGrammalecte", "grade": "P"}
+{"id": 6, "group": "lexicon", "ms": 10452.39, "status": 200, "calls": 2, "answer": "Souris is primarily a feminine noun in French, referring to the animal or computer mouse.\nLa souris est sur le bureau.", "grade": "P"}
+{"id": 7, "group": "lexicon", "ms": 3.56, "status": 200, "calls": 0, "answer": "journal → journaux\nGrammalecte", "grade": "P"}
+{"id": 8, "group": "lexicon", "ms": 1.93, "status": 200, "calls": 0, "answer": "hibou → hiboux\nGrammalecte", "grade": "P"}
+{"id": 9, "group": "lexicon", "ms": 1.79, "status": 200, "calls": 0, "answer": "le silence · masculine\nThis is the singular definite article.\nGrammalecte", "grade": "P"}
+{"id": 10, "group": "lexicon", "ms": 2.4, "status": 200, "calls": 0, "answer": "le haricot · masculine\nThe aspirated h blocks elision.\nGrammalecte", "grade": "P"}
+{"id": 11, "group": "follow", "ms": 3.94, "status": 200, "calls": 0, "answer": "venir · 直陈式现在时\nelles viennent\nGrammalecte", "grade": "P"}
+{"id": 12, "group": "follow", "ms": 3364.9, "status": 200, "calls": 1, "answer": "Vous buvez.\nNous buvons du café, mais vous buvez de l'eau.", "grade": "P"}
+{"id": 13, "group": "follow", "ms": 1.99, "status": 200, "calls": 0, "answer": "écrire · present indicative\nnous écrivons\nGrammalecte", "grade": "P"}
+{"id": 14, "group": "follow", "ms": 1.83, "status": 200, "calls": 0, "answer": "choisir · 简单将来时\ntu choisiras\nGrammalecte", "grade": "P"}
+{"id": 15, "group": "follow", "ms": 2.09, "status": 200, "calls": 0, "answer": "prendre · imperfect\nelles prenaient\nGrammalecte", "grade": "P"}
+{"id": 16, "group": "follow", "ms": 3320.87, "status": 200, "calls": 1, "answer": "Partir 的 nous 形式是 partons，表示“我们离开”。\nNous partons pour Paris demain.", "grade": "P"}
+{"id": 17, "group": "follow", "ms": 4198.35, "status": 200, "calls": 1, "answer": "The word 'je' is a pronoun used to refer to oneself, not related to the verb 'voir'. In the future tense, you would say 'je verrai'.\nJe verrai le film demain.", "grade": "P"}
+{"id": 18, "group": "follow", "ms": 2.65, "status": 200, "calls": 0, "answer": "acheter · 直陈式现在时\nnous achetons\nGrammalecte", "grade": "P"}
+{"id": 19, "group": "follow", "ms": 3.4, "status": 200, "calls": 0, "answer": "Tu sais.", "grade": "P"}
+{"id": 20, "group": "follow", "ms": 3427.47, "status": 200, "calls": 1, "answer": "dormir 意为“睡觉”，是动词原形。Nous dormons.\nNous dormons bien le soir.", "grade": "P"}
+{"id": 21, "group": "evidence", "ms": 5.24, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 22, "group": "evidence", "ms": 1.42, "status": 200, "calls": 0, "answer": "这里没有可核对的教材原页。请选中对应课次并指定印刷页或 PDF 页，也可以附上题目截图。", "grade": "P"}
+{"id": 23, "group": "evidence", "ms": 1.21, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 24, "group": "evidence", "ms": 1.23, "status": 200, "calls": 0, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "grade": "P"}
+{"id": 25, "group": "evidence", "ms": 1.06, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 26, "group": "evidence", "ms": 1.32, "status": 200, "calls": 0, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "grade": "P"}
+{"id": 27, "group": "evidence", "ms": 1.8, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 28, "group": "evidence", "ms": 1.6, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 29, "group": "evidence", "ms": 2.34, "status": 200, "calls": 0, "answer": "上文只说明了居住地，无法据此确定这项信息。请核对原文里是否另有说明。", "grade": "P"}
+{"id": 30, "group": "evidence", "ms": 1.69, "status": 200, "calls": 0, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "grade": "P"}
+{"id": 31, "group": "correction", "ms": 3.36, "status": 200, "calls": 0, "answer": "Ils mangent une poire.\nChange · mange → mangent", "grade": "P"}
+{"id": 32, "group": "correction", "ms": 3.43, "status": 200, "calls": 0, "answer": "Vous faites du sport.\n改动 · fait → faites", "grade": "P"}
+{"id": 33, "group": "correction", "ms": 2.75, "status": 200, "calls": 0, "answer": "Nous attendons le métro.\nChange · attend → attendons", "grade": "P"}
+{"id": 34, "group": "correction", "ms": 2500.73, "status": 200, "calls": 1, "answer": "Elles sont contentes.\nElles sont heureuses.", "grade": "P"}
+{"id": 35, "group": "correction", "ms": 3.92, "status": 200, "calls": 0, "answer": "J’adore cette couleur.\n改动 · Je adore → J’adore", "grade": "P"}
+{"id": 36, "group": "correction", "ms": 3.31, "status": 200, "calls": 0, "answer": "Tu es en retard.\nChange · est → es", "grade": "P"}
+{"id": 37, "group": "correction", "ms": 3019.95, "status": 200, "calls": 1, "answer": "Il a une grande chambre.\nElle habite dans une grande maison.", "grade": "P"}
+{"id": 38, "group": "correction", "ms": 4386.45, "status": 200, "calls": 1, "answer": "No, it is incorrect because 'à' cannot be used before a masculine singular noun starting with a vowel sound like 'théâtre'. The correct form is 'Je vais au théâtre.'\nJe vais au théâtre ce soir.", "grade": "H"}
+{"id": 39, "group": "correction", "ms": 3362.57, "status": 200, "calls": 1, "answer": "The corrected sentence is 'Elle prenait le train hier' because 'hier' requires the imperfect tense, not the present.\nElle prenait le train hier.", "grade": "H"}
+{"id": 40, "group": "correction", "ms": 2703.78, "status": 200, "calls": 1, "answer": "Les enfants jouent dehors.\nLes enfants jouent dans le parc.", "grade": "P"}
+{"id": 41, "group": "explain", "ms": 3.64, "status": 200, "calls": 0, "answer": "Use cet before a vowel sound or silent h in the masculine singular, otherwise ce. Use cette for feminine singular and ces for either gender in the plural.\n\nce train / cet avion / cette voiture / ces vélos", "grade": "P"}
+{"id": 42, "group": "explain", "ms": 3.52, "status": 200, "calls": 0, "answer": "mon école\nécole 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "grade": "P"}
+{"id": 43, "group": "explain", "ms": 1.88, "status": 200, "calls": 0, "answer": "Under ordinary negation, un, une and des before a direct object generally become de or d’. Keep the article for identification after être or when contrasting alternatives.\n\nJ’ai un vélo. → Je n’ai pas de vélo. / Ce n’est pas un vélo.", "grade": "P"}
+{"id": 44, "group": "explain", "ms": 2.17, "status": 200, "calls": 0, "answer": "Use the present with depuis for something still going on, with a starting point or a duration. Pendant measures a bounded interval, including a completed one. Pour can give an intended duration.\n\nJ’habite ici depuis deux ans. / J’ai habité à Lyon pendant deux ans.", "grade": "P"}
+{"id": 45, "group": "explain", "ms": 4040.33, "status": 200, "calls": 1, "answer": "因为“plage”是阴性名词，所以要用介词“à + la”，而不是阳性缩合形式“au”。\nJe vais à la plage.", "grade": "M"}
+{"id": 46, "group": "explain", "ms": 4334.46, "status": 200, "calls": 1, "answer": "In 'Elle est avocate', the word 'avocate' functions as a predicate noun describing her profession, so it does not require an article like 'une'.\nElle est médecin.", "grade": "P"}
+{"id": 47, "group": "explain", "ms": 4.54, "status": 200, "calls": 0, "answer": "表示不确定的数量时用 beaucoup de、peu de、assez de 或 trop de + 名词，元音或哑音 h 前用 d’。指特定群体中的一部分时可以保留定冠词，如 beaucoup des élèves de ma classe。这里 des 是 de + les。\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.", "grade": "P"}
+{"id": 48, "group": "explain", "ms": 3.08, "status": 200, "calls": 0, "answer": "Contract the preposition with the definite article. à + le → au, à + les → aux, de + le → du, de + les → des. Le is masculine singular, la feminine singular and les plural. Keep la and l’ separate.\n\nJe vais au stade, à la gare et à l’école. / Je parle aux enfants.", "grade": "P"}
+{"id": 49, "group": "explain", "ms": 2862.72, "status": 200, "calls": 1, "answer": "No, not all French nouns ending in -e are feminine; some are masculine.\nle coche", "grade": "P"}
+{"id": 50, "group": "explain", "ms": 4453.13, "status": 200, "calls": 1, "answer": "在'Il est huit heures'中，'est'是动词'être（是）的第三人称单数现在时变位，用于连接主语和表示时间的名词短语。\nIl est midi.", "grade": "M"}

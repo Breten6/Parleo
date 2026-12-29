@@ -6,6 +6,12 @@ Parléo is a local French teacher for macOS with a browser interface. It connect
 
 Open [Chat](https://parleo-practice.parleo.workers.dev/#chat) with an existing account. New accounts require a single-use invitation. See [release status](STATUS.md) for deployment checks.
 
+### Context and verified teaching
+
+Try “conjugate partir in the imperfect” followed by “And elles?” or “What was my last exam score?” after submitting a grammar test. The teacher uses the nearest compatible turn for inflections and saved attempts for scores. Unsubmitted answers do not count. Use “Open original” to review the source. Multilingual lookup and tool commands are resolved before generation. A missing page, score or recording can lead to a request for evidence.
+
+The [teacher scorecard](evaluation/RESULTS.md) compares component decisions, endpoint accuracy, hallucinations and latency separately. Run `python -m evaluation.report` to audit the archived synthetic runs. See the [measurement protocol](evaluation/PROTOCOL.md) for limitations and reproduction steps.
+
 ### Teaching and pronunciation
 
 This checkout includes [offline grammar references](docs/grammar-library.md), programmatic draft checks and [interactive pronunciation](docs/audio.md). See [the teaching trial](TEACHING_TRIAL.md) for release status and limitations. The first public release with these features is v0.1.87.

@@ -1,0 +1,50 @@
+{"id": 1, "group": "lexicon", "ms": 79.18, "status": 200, "calls": 0, "answer": "la rivière · feminine\nta rivière\n\nGrammalecte", "grade": "P"}
+{"id": 2, "group": "lexicon", "ms": 2.25, "status": 200, "calls": 0, "answer": "bijou → bijoux\nGrammalecte", "grade": "P"}
+{"id": 3, "group": "lexicon", "ms": 4047.46, "status": 200, "calls": 1, "answer": "The plural of festival is festivals.\nLe festival de cinéma est grand, mais les festivals sont nombreux.", "grade": "P"}
+{"id": 4, "group": "lexicon", "ms": 2.86, "status": 200, "calls": 0, "answer": "la montre · 阴性\n这里用单数定冠词。\nGrammalecte", "grade": "P"}
+{"id": 5, "group": "lexicon", "ms": 3.7, "status": 200, "calls": 0, "answer": "l’hôpital · 阳性\n在哑音 h前，le 和 la 都省音为 l’。省音不改变名词的性别。\nGrammalecte", "grade": "P"}
+{"id": 6, "group": "lexicon", "ms": 1.7, "status": 200, "calls": 0, "answer": "le soleil · masculine\nThis is the singular definite article.\nGrammalecte", "grade": "P"}
+{"id": 7, "group": "lexicon", "ms": 8038.61, "status": 200, "calls": 2, "answer": "No, 'la avion' is incorrect because 'avion' is masculine, so it requires the article 'l' instead of 'la'. The correct form is 'l'avion'.\nJe prends l'avion pour voyager.", "grade": "H"}
+{"id": 8, "group": "lexicon", "ms": 4.74, "status": 200, "calls": 0, "answer": "boulanger → boulangère\nGrammalecte", "grade": "P"}
+{"id": 9, "group": "lexicon", "ms": 2223.11, "status": 200, "calls": 1, "answer": "In French, 'a pencil' is un crayon.\nJ'écris avec un crayon.", "grade": "P"}
+{"id": 10, "group": "lexicon", "ms": 5.82, "status": 200, "calls": 0, "answer": "caillou → cailloux\nGrammalecte", "grade": "P"}
+{"id": 11, "group": "follow", "ms": 3590.1, "status": 200, "calls": 1, "answer": "It means 'And for you?' and is used to ask about someone's preferences or actions.\nEt pour vous, quel est votre plat préféré ?", "grade": "M"}
+{"id": 12, "group": "follow", "ms": 5.04, "status": 200, "calls": 0, "answer": "Nous regardons le film.", "grade": "P"}
+{"id": 13, "group": "follow", "ms": 2.24, "status": 200, "calls": 0, "answer": "finir · imperfect\ntu finissais\nGrammalecte", "grade": "P"}
+{"id": 14, "group": "follow", "ms": 4.34, "status": 200, "calls": 0, "answer": "Elle n’aime pas le thé.", "grade": "P"}
+{"id": 15, "group": "follow", "ms": 3080.95, "status": 200, "calls": 1, "answer": "The infinitive of 'j'ouvre' is 'ouvrir', which means 'to open'.\nJ’ouvre la porte.", "grade": "P"}
+{"id": 16, "group": "follow", "ms": 2.61, "status": 200, "calls": 0, "answer": "vendre · simple future\nelles vendront\nGrammalecte", "grade": "P"}
+{"id": 17, "group": "follow", "ms": 3.51, "status": 200, "calls": 0, "answer": "Il doit venir.", "grade": "P"}
+{"id": 18, "group": "follow", "ms": 2747.19, "status": 200, "calls": 1, "answer": "Les chevaux\nJ'ai vu des chevaux au parc.", "grade": "P"}
+{"id": 19, "group": "follow", "ms": 3.87, "status": 200, "calls": 0, "answer": "Vous allez au marché.", "grade": "P"}
+{"id": 20, "group": "follow", "ms": 2.26, "status": 200, "calls": 0, "answer": "comprendre · 直陈式现在时\nje comprends\nGrammalecte", "grade": "P"}
+{"id": 21, "group": "evidence", "ms": 1.89, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 22, "group": "evidence", "ms": 1.55, "status": 200, "calls": 0, "answer": "当前对话没有可核对的原始记录。请从学习进度或历史记录中选中对应练习，或发来需要分析的内容。", "grade": "P"}
+{"id": 23, "group": "evidence", "ms": 1.33, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 24, "group": "evidence", "ms": 1.6, "status": 200, "calls": 0, "answer": "这里没有可核对的教材原页。请选中对应课次并指定印刷页或 PDF 页，也可以附上题目截图。", "grade": "P"}
+{"id": 25, "group": "evidence", "ms": 1.33, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 26, "group": "evidence", "ms": 2.51, "status": 200, "calls": 0, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "grade": "P"}
+{"id": 27, "group": "evidence", "ms": 1.77, "status": 200, "calls": 0, "answer": "上文只说明了居住地，无法据此确定这项信息。请核对原文里是否另有说明。", "grade": "P"}
+{"id": 28, "group": "evidence", "ms": 1.55, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 29, "group": "evidence", "ms": 2.21, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 30, "group": "evidence", "ms": 1.75, "status": 200, "calls": 0, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "grade": "P"}
+{"id": 31, "group": "correction", "ms": 3.63, "status": 200, "calls": 0, "answer": "Tu vas au parc.\nChange · vont → vas", "grade": "P"}
+{"id": 32, "group": "correction", "ms": 3.19, "status": 200, "calls": 0, "answer": "Nous avons trois chats.\n改动 · a → avons", "grade": "P"}
+{"id": 33, "group": "correction", "ms": 3.04, "status": 200, "calls": 0, "answer": "Elles jouent au tennis.\nChange · joue → jouent", "grade": "P"}
+{"id": 34, "group": "correction", "ms": 2.95, "status": 200, "calls": 0, "answer": "J’aime ce tableau.\nChange · Je aime → J’aime", "grade": "P"}
+{"id": 35, "group": "correction", "ms": 2.81, "status": 200, "calls": 0, "answer": "Vous choisissez ce livre.\nChange · choisis → choisissez", "grade": "P"}
+{"id": 36, "group": "correction", "ms": 2.97, "status": 200, "calls": 0, "answer": "Ils sont en classe.\n改动 · est → sont", "grade": "P"}
+{"id": 37, "group": "correction", "ms": 1.84, "status": 200, "calls": 0, "answer": "à + le musée → au musée", "grade": "P"}
+{"id": 38, "group": "correction", "ms": 3461.36, "status": 200, "calls": 1, "answer": "The correct form is 'une maison blanche' because 'blanc' must agree with the feminine noun 'maison'.\nUne maison blanche.", "grade": "P"}
+{"id": 39, "group": "correction", "ms": 3.88, "status": 200, "calls": 0, "answer": "Tu fais du vélo.\n改动 · fait → fais", "grade": "P"}
+{"id": 40, "group": "correction", "ms": 3676.77, "status": 200, "calls": 1, "answer": "No, it is incorrect because 'une' is feminine while 'frères' is masculine plural; you must use 'des'.\nElle a des frères.", "grade": "P"}
+{"id": 41, "group": "explain", "ms": 3.64, "status": 200, "calls": 0, "answer": "son idée\nidée 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "grade": "P"}
+{"id": 42, "group": "explain", "ms": 2.8, "status": 200, "calls": 0, "answer": "J’écoute\nBefore a vowel, je loses its e. Use an apostrophe and keep the verb unchanged.\n\nJ’habite à Lyon. (I live in Lyon.)\nJ’aime le café. (I like coffee.)\n\nParléo · Grammalecte", "grade": "P"}
+{"id": 43, "group": "explain", "ms": 2.76, "status": 200, "calls": 0, "answer": "Use cet before a vowel sound or silent h in the masculine singular, otherwise ce. Use cette for feminine singular and ces for either gender in the plural.\n\nce train / cet avion / cette voiture / ces vélos", "grade": "P"}
+{"id": 44, "group": "explain", "ms": 2.6, "status": 200, "calls": 0, "answer": "介词和定冠词要缩合。à + le → au，à + les → aux，de + le → du，de + les → des。阳性单数用 le，阴性单数用 la，复数用 les。la 和省音后的 l’ 不缩合。\n\nJe vais au stade, à la gare et à l’école. / Je parle aux enfants.", "grade": "P"}
+{"id": 45, "group": "explain", "ms": 1.91, "status": 200, "calls": 0, "answer": "Under ordinary negation, un, une and des before a direct object generally become de or d’. Keep the article for identification after être or when contrasting alternatives.\n\nJ’ai un vélo. → Je n’ai pas de vélo. / Ce n’est pas un vélo.", "grade": "P"}
+{"id": 46, "group": "explain", "ms": 2.19, "status": 200, "calls": 0, "answer": "Use beaucoup, peu, assez or trop with de before a noun for an unspecified amount. Before a vowel sound or silent h, de becomes d’. A definite article can remain when taking part of a specific group.\n\nJ’ai beaucoup de livres. / J’ai trop d’affaires.", "grade": "P"}
+{"id": 47, "group": "explain", "ms": 2.12, "status": 200, "calls": 0, "answer": "Use savoir + infinitive for a learned skill. Savoir can also introduce a fact in a clause. Use connaître + noun for familiarity with a person or place.\n\nJe sais parler italien. / Je connais cette langue. / Je connais cette ville.", "grade": "P"}
+{"id": 48, "group": "explain", "ms": 1.65, "status": 200, "calls": 0, "answer": "ma grande amie\nThe noun stays feminine. The next word is the adjective. Use mon, ton or son before a vowel sound or silent h, and ma, ta or sa before a consonant or aspirated h.", "grade": "P"}
+{"id": 49, "group": "explain", "ms": 3.89, "status": 200, "calls": 0, "answer": "表达自己的冷热、饥渴，常用 avoir chaud / froid / faim / soif。说自己觉得热用 j’ai chaud，描述物体本身很热可用 être chaud。程度可用 très。\n\nJ’ai très chaud. / Le café est chaud.", "grade": "P"}
+{"id": 50, "group": "explain", "ms": 2.06, "status": 200, "calls": 0, "answer": "For the near future, conjugate aller in the present and follow it with an infinitive. Only aller changes with the subject.\n\nJe vais partir. / Nous allons partir.", "grade": "P"}

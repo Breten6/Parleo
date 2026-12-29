@@ -1,5 +1,12 @@
 # Parléo development status
 
+## Teacher evaluation · release candidate
+
+- Preserved Qwen3.5 9B. Added multilingual intent boundaries, dated archive recall and drill receipts in both chat surfaces, source guards, scoped subject changes, morphology and grammar checks, and allowlisted policy labels in owner diagnostics. No schema changes.
+- [Measurement report](evaluation/RESULTS.md) and [method](evaluation/PROTOCOL.md). First and second builds missed separate P95 gates. Final a0c316f passed all three comparisons. Original 450 component decisions improved from 313 to 438. On the new held-out 50 requests, accuracy changed from 35 to 48, false claims from 10 to 1, P95 from 4696 to 3677 ms. Only eight final requests needed Qwen on that set. Those eight had a 3526 ms median versus 3278 ms for the 38 original Qwen requests.
+- Run `python -m evaluation.report`, `python -m unittest discover -s tests -p 'test_*.py'`, the Node unit scripts and `PYTHONPATH=. python tests/run_teacher.py`. On the isolated checkout all 149 Python tests passed after providing the bundled audio fixtures, 14 Node suites passed, syntax and diff checks passed. Six teacher browser flows and fourteen distinct supplementary Chrome suites passed during the iteration with temporary accounts and providers disabled. Repeated the six teacher suites and seven supplementary suites on the final build. No live Google synthesis or learner writes.
+- Reproduce the remaining issues with live cases 17 and 46 or transfer cases 7 and 11. Next validate corrections as full clauses, keep lexical identity across combined edits and measure detailed-mode UI replies on new unseen data.
+
 ## Public source history · v0.1.103
 
 - The publication review covered all 79 outgoing commits and 499 file versions. Replaced a machine-specific path in the original upgrade report with a relative path before publication. All 69 affected snapshots were compared at the tree level. No application files changed. The existing release still resolves to v0.1.103.

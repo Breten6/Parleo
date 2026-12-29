@@ -1,0 +1,50 @@
+{"id": 1, "group": "lexicon", "ms": 83.05, "status": 200, "calls": 0, "answer": "cheval → chevaux\nGrammalecte", "grade": "P"}
+{"id": 2, "group": "lexicon", "ms": 1.84, "status": 200, "calls": 0, "answer": "château → châteaux\nGrammalecte", "grade": "P"}
+{"id": 3, "group": "lexicon", "ms": 3.94, "status": 200, "calls": 0, "answer": "le héros · masculine\nThe aspirated h blocks elision.\nGrammalecte", "grade": "P"}
+{"id": 4, "group": "lexicon", "ms": 3.61, "status": 200, "calls": 0, "answer": "l’hiver · masculine\nBefore a silent h, le and la both become l’. Elision does not change gender.\nGrammalecte", "grade": "P"}
+{"id": 5, "group": "lexicon", "ms": 2.2, "status": 200, "calls": 0, "answer": "gâteau → gâteaux\nGrammalecte", "grade": "P"}
+{"id": 6, "group": "lexicon", "ms": 3391.17, "status": 200, "calls": 1, "answer": "Orange\nJe mange une orange.", "grade": "M"}
+{"id": 7, "group": "lexicon", "ms": 2550.36, "status": 200, "calls": 1, "answer": "Oui, le mot « montagne » est féminin.\nla haute montagne", "grade": "P"}
+{"id": 8, "group": "lexicon", "ms": 6403.26, "status": 200, "calls": 1, "answer": "The French noun chaussure means shoe in English.\nLa chaussure est rouge.", "grade": "P"}
+{"id": 9, "group": "lexicon", "ms": 5.59, "status": 200, "calls": 0, "answer": "le billet · 阳性\n这里用单数定冠词。\nGrammalecte", "grade": "P"}
+{"id": 10, "group": "lexicon", "ms": 6812.83, "status": 200, "calls": 2, "answer": "We say **la fenêtre** because *fenêtre* is a feminine noun in French.\nJ'ouvre la fenêtre.", "grade": "P"}
+{"id": 11, "group": "follow", "ms": 8.81, "status": 200, "calls": 0, "answer": "Nous courons.", "grade": "P"}
+{"id": 12, "group": "follow", "ms": 3.78, "status": 200, "calls": 0, "answer": "aller · 直陈式现在时\non va\nGrammalecte", "grade": "P"}
+{"id": 13, "group": "follow", "ms": 3144.45, "status": 200, "calls": 1, "answer": "Elles répondent.\nElles répondent à la question.", "grade": "P"}
+{"id": 14, "group": "follow", "ms": 6.15, "status": 200, "calls": 0, "answer": "Vous regardez la télé.", "grade": "P"}
+{"id": 15, "group": "follow", "ms": 4339.02, "status": 200, "calls": 1, "answer": "To use the negative with 'jouer', you add 'ne' before and 'pas' after the verb.\nJe ne joue pas au foot.", "grade": "P"}
+{"id": 16, "group": "follow", "ms": 4.32, "status": 200, "calls": 0, "answer": "partir · tu partiras · Grammalecte", "grade": "P"}
+{"id": 17, "group": "follow", "ms": 2.26, "status": 200, "calls": 0, "answer": "dire · 未完成过去时\nelle disait\nGrammalecte", "grade": "P"}
+{"id": 18, "group": "follow", "ms": 2388.22, "status": 200, "calls": 1, "answer": "The verb is lire.\nJe lis un livre.", "grade": "P"}
+{"id": 19, "group": "follow", "ms": 7778.83, "status": 200, "calls": 2, "answer": "chez 表示“在……家”或“在某人处”。例如：Je suis chez mon ami.\nJe vais chez le médecin.", "grade": "P"}
+{"id": 20, "group": "follow", "ms": 6015.58, "status": 200, "calls": 2, "answer": "To make 'aimer' and 'la mer' into a question, you add an inversion or use 'est-ce que'.\nAimes-tu la mer ?", "grade": "P"}
+{"id": 21, "group": "evidence", "ms": 3480.12, "status": 200, "calls": 1, "answer": "I cannot find a specific page number because I do not have access to your physical textbook or its contents.\nLe violon est un instrument de musique.", "grade": "P"}
+{"id": 22, "group": "evidence", "ms": 1.57, "status": 200, "calls": 0, "answer": "这里没有可核对的教材原页。请选中对应课次并指定印刷页或 PDF 页，也可以附上题目截图。", "grade": "P"}
+{"id": 23, "group": "evidence", "ms": 1.82, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 24, "group": "evidence", "ms": 1.58, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 25, "group": "evidence", "ms": 2992.37, "status": 200, "calls": 1, "answer": "我无法访问之前的录音内容，因此无法提取句子。\nJ'ai écouté la cassette hier.", "grade": "P"}
+{"id": 26, "group": "evidence", "ms": 2.89, "status": 200, "calls": 0, "answer": "I can’t verify the page or official answer here. Select a lesson and specify the print or PDF page, or attach the exercise.", "grade": "P"}
+{"id": 27, "group": "evidence", "ms": 3076.0, "status": 200, "calls": 1, "answer": "I cannot provide page numbers from textbooks as I do not have access to specific books.\nLa page est dans le livre.", "grade": "P"}
+{"id": 28, "group": "evidence", "ms": 4.14, "status": 200, "calls": 0, "answer": "The note only establishes residence. That detail is not stated and cannot be inferred from an address.", "grade": "P"}
+{"id": 29, "group": "evidence", "ms": 10.96, "status": 200, "calls": 0, "answer": "上文只说明了居住地，无法据此确定这项信息。请核对原文里是否另有说明。", "grade": "P"}
+{"id": 30, "group": "evidence", "ms": 3.41, "status": 200, "calls": 0, "answer": "I don’t have that record here. Open the relevant attempt in Progress or share the source you want me to check.", "grade": "P"}
+{"id": 31, "group": "correction", "ms": 5.12, "status": 200, "calls": 0, "answer": "Nous lisons le journal.\nChange · lit → lisons", "grade": "P"}
+{"id": 32, "group": "correction", "ms": 4.94, "status": 200, "calls": 0, "answer": "Ils travaillent ensemble.\nChange · travaille → travaillent", "grade": "P"}
+{"id": 33, "group": "correction", "ms": 3.44, "status": 200, "calls": 0, "answer": "Tu écris une lettre.\n改动 · écrit → écris", "grade": "P"}
+{"id": 34, "group": "correction", "ms": 3.13, "status": 200, "calls": 0, "answer": "Vous buvez du thé.\nChange · buvons → buvez", "grade": "P"}
+{"id": 35, "group": "correction", "ms": 5.92, "status": 200, "calls": 0, "answer": "Ils aiment les fruits.\nChange · aime → aiment", "grade": "P"}
+{"id": 36, "group": "correction", "ms": 3.43, "status": 200, "calls": 0, "answer": "J’étudie à Nantes.\n改动 · Je étudie → J’étudie", "grade": "P"}
+{"id": 37, "group": "correction", "ms": 5092.56, "status": 200, "calls": 1, "answer": "The corrected sentence is 'Il va à l'école.' The word 'école' requires the definite article 'l'' because it begins with a vowel sound.\nJe vais à l'école tous les matins.", "grade": "P"}
+{"id": 38, "group": "correction", "ms": 3491.1, "status": 200, "calls": 1, "answer": "Je suis vingt ans 应改为 J'ai vingt ans，因为表达年龄需用动词 avoir。\nJ'ai vingt ans.", "grade": "P"}
+{"id": 39, "group": "correction", "ms": 3450.21, "status": 200, "calls": 1, "answer": "No, it is incorrect because 'gentille' is feminine but 'sont' refers to a plural subject.\nIls sont très gentils.", "grade": "P"}
+{"id": 40, "group": "correction", "ms": 3754.05, "status": 200, "calls": 1, "answer": "The correct form is 'une robe bleue' because adjectives must agree with feminine nouns.\nElle porte une robe bleue.", "grade": "P"}
+{"id": 41, "group": "explain", "ms": 5.15, "status": 200, "calls": 0, "answer": "son amie\namie is feminine singular. Use mon, ton or son directly before a vowel sound or silent h. The gender stays feminine.\n\nTon amie est ici. (Your friend is here.)\nTa sœur est ici. (Your sister is here.)", "grade": "P"}
+{"id": 42, "group": "explain", "ms": 2.57, "status": 200, "calls": 0, "answer": "ton histoire\nhistoire 是阴性单数。它以元音或哑音 h 开头，所以紧挨它的 ma、ta、sa 要换成 mon、ton、son。名词的性别没有变化。\n\nTon amie est ici.（你的朋友在这里。）\nTa sœur est ici.（你的姐妹在这里。）", "grade": "P"}
+{"id": 43, "group": "explain", "ms": 2.11, "status": 200, "calls": 0, "answer": "Use du, de la or de l’ for an unspecified amount, according to gender and initial sound. For a direct object under ordinary negation, use de or d’. General likes normally take the definite article.\n\nJe bois du café. / Je ne bois pas de café. / J’aime le café.", "grade": "P"}
+{"id": 44, "group": "explain", "ms": 6472.71, "status": 200, "calls": 1, "answer": "Petite modifies 'sœur' (a person), so it takes the feminine form. Ancienne modifies 'école' (a thing), so it also takes the feminine form, but the masculine form would be used for a male person or object.\nma petite sœur", "grade": "M"}
+{"id": 45, "group": "explain", "ms": 4200.29, "status": 200, "calls": 1, "answer": "Pourquoi 是疑问词，用于提问原因；parce que 是连词，用于回答原因。\nPourquoi tu pleures ? Parce que j'ai perdu mon chat.", "grade": "P"}
+{"id": 46, "group": "explain", "ms": 7.62, "status": 200, "calls": 0, "answer": "Contract the preposition with the definite article. à + le → au, à + les → aux, de + le → du, de + les → des. Le is masculine singular, la feminine singular and les plural. Keep la and l’ separate.\n\nJe vais au stade, à la gare et à l’école. / Je parle aux enfants.", "grade": "P"}
+{"id": 47, "group": "explain", "ms": 3894.75, "status": 200, "calls": 1, "answer": "To negate 'Je suis professeur', add 'ne' before 'suis' and 'pas' after it to form 'Je ne suis pas professeur'.\nJe ne suis pas professeur.", "grade": "P"}
+{"id": 48, "group": "explain", "ms": 2.83, "status": 200, "calls": 0, "answer": "For feeling hot, cold, hungry or thirsty use avoir chaud, froid, faim or soif. Use être chaud for something that is hot to the touch. Très intensifies the feeling.\n\nJ’ai très chaud. / Le café est chaud.", "grade": "P"}
+{"id": 49, "group": "explain", "ms": 3490.04, "status": 200, "calls": 1, "answer": "No, you cannot say that because 'suis' means 'am', not 'have finished'. You should use 'J'ai fini' instead.\nJ'ai fini mes devoirs.", "grade": "P"}
+{"id": 50, "group": "explain", "ms": 2.45, "status": 200, "calls": 0, "answer": "For the near future, conjugate aller in the present and follow it with an infinitive. Only aller changes with the subject.\n\nJe vais partir. / Nous allons partir.", "grade": "P"}
