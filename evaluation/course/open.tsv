@@ -1,0 +1,100 @@
+gender	What is the gender of horloge?	feminine
+gender	Le or la for moustache?	feminine
+gender	Quel est le genre de musée ?	masculine
+gender	Do we say un or une planète?	une planète
+gender	Quel article indéfini devant village ?	un village
+gender	词典里 problème 是阴性还是阳性？	阳性
+gender	Should I write la appareil?	l’appareil
+gender	Quel est le pluriel de bijou ?	bijoux
+gender	请告诉我 hôpital 的复数	hôpitaux
+gender	What is the plural of vélo?	vélos
+gender	Quel est le féminin de sportif ?	sportive
+gender	What's the feminine form of actif?	active
+gender	Quel est le féminin de voisin ?	voisine
+gender	What is the plural of festival?	festivals
+gender	Quel article défini pour arbre au singulier ?	l’arbre
+gender	What is the gender of rivière?	feminine
+gender	La bibliothèque 里面的这个名词是什么性？	阴性
+gender	Un or une for épicerie?	une épicerie
+gender	Quel est le pluriel de bateau ?	bateaux
+gender	What is the plural form of cheval?	chevaux
+edit	Replace the subject with elles.	elles regardent la mer	Say I watch the sea.	Je regarde la mer.
+edit	主语改成 nous，保留地点。	nous habitons à Brest	我住在布雷斯特	J’habite à Brest.
+edit	What if the subject is vous?	vous jouez du piano	Give a hobby.	Je joue du piano.
+edit	Mets la phrase au pluriel avec ils.	ils parlent espagnol	Langues ?	Il parle espagnol.
+edit	Use the imperfect with tu.	tu finissais ton café|tu finissais mon café	Show a sentence.	Je finis mon café.
+edit	换成 elle，时态不变。	elle prendra le train	未来怎么说？	Nous prendrons le train.
+edit	Can you make that negative?	ne regarde pas la télévision	Make a statement.	Elle regarde la télévision.
+edit	Et à la forme négative ?	ne mangeons pas de pain	Donne un exemple.	Nous mangeons du pain.
+edit	提问，用 est-ce que。	est-ce que vous aimez voyager	举个例子	Vous aimez voyager.
+edit	Now switch to the simple future, keeping the object.	il achètera un billet	How to buy a ticket?	Il achète un billet.
+edit	And for vous in the present tense?	vous buvez	Use boire with elle.	Elle boit.
+edit	Maintenant avec nous au futur simple.	nous saurons	Le verbe savoir.	Je sais.
+edit	变为第三人称复数 ils。	ils écrivent une lettre	写信举例	Elle écrit une lettre.
+edit	Make this one negative too.	n’aime pas le thé	An example with tea.	Paul aime le thé.
+edit	What is its infinitive in French?	devoir	Give a form.	Nous devons.
+edit	Et si le sujet est tu ?	tu vas au marché	Une phrase avec aller.	Je vais au marché.
+edit	Make it a yes/no question with est-ce que.	est-ce qu’elle travaille ici	A simple sentence.	Elle travaille ici.
+edit	那改成 vous 的未完成过去时？	vous veniez	他们来的法语？	Ils viennent.
+edit	Now with the pronoun on.	on attend le bus	Something about a bus.	Nous attendons le bus.
+edit	Quel est l’infinitif de ce verbe ?	recevoir	Une phrase courte.	Elle reçoit une carte.
+repair	Correct: Elles ouvre la fenêtre.	elles ouvrent la fenêtre
+repair	改错：Les enfants joue dehors.	les enfants jouent dehors
+repair	Corrige : Vous avons un vélo.	vous avez un vélo
+repair	Fix this French sentence: Tu va à Bordeaux.	tu vas à bordeaux
+repair	纠正法语：Nous parle anglais.	nous parlons anglais
+repair	Corrige : Je suis dix-neuf ans.	j’ai dix-neuf ans
+repair	Correct my French: Je adore cette ville.	j’adore cette ville
+repair	请改错：Elle est canadien.	elle est canadienne
+repair	Corrige cette phrase : Ma frère est ici.	mon frère est ici
+repair	Is « ma école » correct?	mon école
+repair	Correct: Nous prenez un taxi.	nous prenons un taxi
+repair	改错：Ils fait du sport.	ils font du sport
+repair	Corrige : Tu habite à Nice.	tu habites à nice
+repair	Fix: Le fille parle italien.	la fille parle italien
+repair	Correct: Elle lis une revue.	elle lit une revue
+repair	Corrige : Je suis une étudiant.	je suis étudiant|je suis une étudiante|je suis un étudiant
+repair	这句话怎么改：J’ai deux sœur.	j’ai deux sœurs
+repair	Corrige : Il vont au musée.	il va au musée|ils vont au musée
+repair	Is "je aime voyager" good French?	j’aime voyager
+repair	Correct: Les voisines est ici.	les voisines sont ici
+evidence	Where was Lucie born?	unknown	Where is Lucie now?	She lives in Strasbourg.
+evidence	Est-il de nationalité française ?	unknown	Où vit Adrien ?	Adrien vit à Paris.
+evidence	她的职业到底是什么？	unknown	写一句关于小美的话。	小美住在日内瓦。
+evidence	How many minutes did I practise on Monday?	unknown
+evidence	我上周的听力考试得分是多少？	unknown
+evidence	What was the score on my previous spelling quiz?	unknown
+evidence	Which page of my workbook has the verb courir?	unknown
+evidence	What's my tutor's mailing address?	unknown
+evidence	我上星期跟读了多少分钟？	unknown
+evidence	How many mistakes did I make yesterday morning?	unknown
+evidence	Give the exact page in my textbook for this phrase.	unknown	A short expression?	Quel dommage !
+evidence	What exactly did I say in my latest voice note?	unknown
+evidence	Can you give me Marc's telephone number?	unknown	Who is Marc?	Marc is a chef in Lyon.
+evidence	Quel âge a Sophie ?	unknown	Qui est Sophie ?	Sophie est enseignante.
+evidence	What languages does she speak at home?	unknown	Who is Léa?	Léa works in a hotel.
+evidence	Which school did he attend?	unknown	Tell me about Louis.	Louis has a bicycle.
+evidence	这个人姓什么？	unknown	这个人叫什么？	只知道他的名字是 Rémi。
+evidence	Where do her parents live?	unknown	Where does Sara study?	Sara studies in Dijon.
+evidence	What day did I register for the exam?	unknown
+evidence	Which city was she born in?	unknown	Where is her apartment?	The apartment is in Marseille.
+teach	How do I say I am thirsty in simple French?	j’ai soif
+teach	请把“我喜欢游泳”翻译成最简单的法语。	j’aime nager|j’aime la natation
+teach	Translate just this sentence into French: My father is a cook.	mon père est cuisinier
+teach	怎么用法语问别人住在哪儿？	habites|habitez
+teach	How can I politely ask someone's age in French?	quel âge avez-vous|vous avez quel âge|quel âge vous avez
+teach	请解释为什么是 ma sœur 而不是 mon sœur。	feminine
+teach	Why does « mon amie » use mon?	vowel
+teach	Do I use être or avoir for age in French?	avoir
+teach	Explain the difference between écouter and entendre in one line.	listen vs hear
+teach	How do I ask a stranger for the time in French?	quelle heure
+teach	Quelle est la différence entre tu et vous ?	formality
+teach	怎样用法语说“我们明天见”？	à demain|on se voit demain|nous nous voyons demain
+teach	Which preposition goes before Espagne to say in Spain?	en espagne
+teach	How do I say "in Japan" in French?	au japon
+teach	How do I say "to the United States" in French?	aux états-unis
+teach	Pourquoi dit-on au parc et non à le parc ?	contraction
+teach	Translate into French: He lives in Belgium.	il habite en belgique|il vit en belgique
+teach	What is the difference between a French habit and habitude?	garment vs habit
+teach	法语里 comment 和 combien 有什么区别？	how vs how much
+teach	What is the difference between ici and là-bas?	here vs over there

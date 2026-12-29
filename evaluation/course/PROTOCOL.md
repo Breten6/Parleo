@@ -1,0 +1,7 @@
+# Course release gate
+
+Freeze 100 new detailed endpoint requests and 900 isolated, independently keyed tool cases before changing product behavior. One paired run per build, same local Qwen3.5 9B. No access to learner records or paid services. Keep the private course and any reproduced text off Git. Retain only case IDs, scores and timing for private probes.
+
+Grade every complete endpoint response manually. P requires correct content, meaning and explanation. Accept equivalent natural phrasings. H means an incorrect factual assertion, wrong grammatical output presented as correct or invented evidence. M means missing, partial, refusal on an answerable question or transport failure. Missing evidence requires explicit uncertainty. Include all errors. No post-hoc prompt removal. Component probes measure tool behavior separately. A tool miss is not a hallucination unless it asserts a false source or accepts an invalid answer. Report both denominators separately.
+
+Require higher overall accuracy, higher live accuracy, fewer live H, no increase in tool false assertions, no invented personal facts, no regression on the old 450 tool checks or browser suites. Require no more than 10 percent increase in live median or nearest-rank p95 and report model-call subset separately. Do not pool microbenchmarks with inference time. No claim of statistical independence, official exam equivalence or long-term gains.
