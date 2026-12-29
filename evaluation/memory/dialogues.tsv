@@ -1,0 +1,36 @@
+edit	write boire with je in the present	Je bois.	我想改成 vous 的简单将来时。	vous boirez
+edit	Conjugate perdre with tu in the present.	Tu perds.	And nous in the imperfect?	nous perdions
+edit	Choisir au présent avec vous.	Vous choisissez.	Et pour elle au futur simple ?	elle choisira
+edit	给 partir 的 ils 现在时。	Ils partent.	那 je 呢？改成未完成过去时。	je partais
+edit	Conjugate ouvrir with nous in the present.	Nous ouvrons.	What about tu in the future?	tu ouvriras
+edit	attendre 的未完成过去时，主语 je。	J’attendais.	主语改为 elles，换成现在时。	elles attendent
+edit	Use gagner in the present for tu.	Tu gagnes.	Switch to vous in the simple future.	vous gagnerez
+edit	Conjugue parler au futur simple avec nous.	Nous parlerons.	Et pour ils à l’imparfait ?	ils parlaient
+edit	用 nous 写 savoir 的现在时。	Nous savons.	改成她的简单将来时。	elle saura
+chain	prendre in the future tense with tu	Tu prendras.	Et elle ?	Elle prendra.	Et pour nous ?	nous prendrons
+chain	请变位 lire 的现在时，主语 je。	Je lis.	改成 vous。	Vous lisez.	原形是什么？	lire
+chain	Build one sentence using aimer.	Je préfère le chocolat.	Change to tu.	Tu préfères le chocolat.	Now make that negative.	tu ne préfères pas le chocolat
+chain	Conjugate écrire in the present.	J’écris.	How about vous?	Vous écrivez.	Now in the imperfect.	vous écriviez
+chain	给出 courir 的简单将来时，主语 il。	Il courra.	那她们呢？	Elles courront.	换成第二人称单数，时态不变。	tu courras
+chain	Use aller in a sentence.	Je vais à la gare.	Now with nous.	Nous allons à la gare.	Ask it as a question.	est-ce que nous allons à la gare|allons-nous à la gare|nous allons à la gare ?
+chain	Conjugue dormir au présent.	Je dors.	Et nous ?	Nous dormons.	Quel est son infinitif ?	dormir
+chain	Show a form of vouloir.	Vous voulez.	And je?	Je veux.	Change only the tense to the simple future.	je voudrai
+chain	用 venir 造句。	Il vient de Lyon.	改成 tu。	Tu viens de Lyon.	再变为否定句。	tu ne viens pas de lyon
+switch	show répondre with nous	Nous répondons.	How about prendre with elles in the present?	elles prennent
+switch	Use tomber in the present.	Tu tombes.	那 vivre 的 nous 呢？	nous vivons
+switch	Use parler with vous in the present	Vous parlez.	Change topic. What is the plural of travail?	travaux
+switch	Quelle est la forme de lire ?	Je lis.	Et attendre au futur simple avec vous ?	vous attendrez
+switch	aller 的六个人称	je vais, tu vas, il va, nous allons, vous allez, ils vont	换个话题。请问 chaise 是什么性？	阴性
+switch	Use finir in the imperfect.	Nous finissions.	Now faire with je, present tense.	je fais
+switch	Where is Nora?	Nora lives in Milan.	Which country is she a citizen of?	unknown nationality
+switch	Je mange une orange.	This means I eat an orange.	What did I score on last month's dictation?	unknown score
+switch	你的教材在哪里？	课本放在这里。	老师，昨天我做题错了多少道？	unknown errors
+control	Conjugue mettre au présent avec tu.	Tu mets.	Et nous ?	nous mettons
+control	conjugate acheter in the present with je	J’achète.	Switch to ils.	ils achètent
+control	请给一个陈述句。	Nous aimons les fleurs.	改成否定句。	nous n’aimons pas les fleurs
+control	用 être 造一个例句。	Je suis ici.	为什么用 ton école？	feminine vowel
+control	Where does Noé live?	Noé lives in Tunis.	How old is Noé?	unknown age
+control	写个关于上学的句子。	Nous allons à l’école.	改错：Ils va à la bibliothèque.	ils vont à la bibliothèque
+control	Use habiter with je	J’habite.	Translate “I love music” into French.	j’aime la musique
+control	Conjugate savoir in the present with je.	Je sais.	What about elles?	elles savent
+control	Conjugate aimer for je.	J’aime.	What page in my workbook discusses negation?	unknown page
