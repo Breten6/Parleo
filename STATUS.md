@@ -1,8 +1,11 @@
 # Parléo development status
 
-## Local teacher branch · v0.1.102
+## Production · v0.1.102 · Chat-first teacher
 
-Branch `upgrade/teacher-home` started at 09ed545 in a separate worktree. This version is not deployed. The production checkout, learner database, tunnel, course originals and recordings were not replaced. No new providers or schema migrations.
+The production checkout on the Mac fast-forwarded local `main` from 09ed545 to 1cd0adc (ten commits from `upgrade/teacher-home`). Restarted Mobile.command followed by Online.command under the existing gateway and learner access policy. No new providers or schema migrations. The GitHub remote was unchanged.
+
+- Before restarting, backed up learner, speech archive and usage databases to `private/releases/before-teacher-home-20261228-205425/`. After restart, the local verification script found all previous account, snapshot, history, language, recording, usage and reminder rows intact.
+- The public login page and `GET /health` returned v0.1.102. `node tests/online.browser.cjs` passed for the mobile login layout, invitation links, anonymous isolation and POST forwarding. No real learner credentials were used. All five teacher browser suites passed again on merged main using isolated accounts on loopback.
 
 ### Delivered and verified
 
@@ -22,7 +25,7 @@ Branch `upgrade/teacher-home` started at 09ed545 in a separate worktree. This ve
 
 ### Limits and next checks
 
-- This is the Chat-first milestone of the [product direction](PRODUCT_VISION.md). The new deterministic grammar coverage is finite. Open-ended reliability, general semantic error detection, device microphones, real mobile background audio, paid voices and live service deployment were not certified.
+- This is the Chat-first milestone of the [product direction](PRODUCT_VISION.md). The new deterministic grammar coverage is finite. Open-ended reliability, general semantic error detection, device microphones, real mobile background audio, paid voices and authenticated production use were not certified.
 - The local recognition button requires an installed on-device French recognizer. Recommendations are suppressed per browser and profile. Side drafts stay in the current tab. A saved article has one stable record across sections. Audio still requires an explicit playback action. Lesson context can use the linked starting PDF page, not the scroll position of an external PDF viewer.
 - The browser restricts hints during an A1 self-test. No official score, secure proctoring, automatic TCF mock exams, validated listening item bank or full writing and speaking assessment. Next prioritize unseen French teaching scenarios, calibrated audio items for dates and times, profile-aware follow-ups and real-device checks.
 
