@@ -13,6 +13,19 @@ const teacherCore=(()=>{
   const q=clean(prompt),zh=language==='zh-CN';
   const follow=last?.verb&&q.match(/^(?:那\s*|what about |and |et )?([a-zà-ÿœ]+)\s*(呢|怎么样)?$/i);
   const next=follow&&(follow[2]||/^(那|what about |and |et )/i.test(q))&&follow[1].toLowerCase();
+  const questions=/^(?:请|帮我)?(?:改成|改为|换成|变成)?(?:疑问句|问句)$|^(?:turn (?:them|these) into |as )?questions?$/i;
+  const prior=last?.verb||(last?.paradigm?'habiter':null);
+  if(prior&&Object.hasOwn(verbs,prior)&&questions.test(q)){
+   if(prior==='habiter')return {verb:prior,paradigm:true,text:habiter(true,language==='en',language==='fr')};
+   const extra=({aller:'au parc',faire:'du sport',être:'ici',avoir:'un vélo',parler:'français'})[prior];
+   if(extra){
+    const examples=verbs[prior].map((form,i)=>{
+     const subject=i===0&&/^[aeioué]/.test(form)?'j’':people[i]+' ';
+     return (i===2||i===5?'Est-ce qu’':'Est-ce que ')+subject+form+' '+extra+' ?';
+    });
+    return {verb:prior,text:examples.join('\n')};
+   }
+  }
   const verb=formQuestion(q)||(next&&Object.hasOwn(verbs,next)?next:null);
   if(verb){
    const answer=formAnswer(verb,language,verbs);

@@ -327,9 +327,9 @@ async function solve(m,signal,last){
   const reply=await api('/tutor/reply',{kind:'role',prompt:q,context},signal);
   return {text:reply.text};
  }
- if(type==='homework'&&(/\bhabiter\b/i.test(q)||last?.paradigm&&/疑问句|questions?/i.test(q))&&
-    !/过去|将来|未完成|否定|passé|future|negative|past/i.test(q)){
-  return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true};
+ if(type==='homework'&&/\bhabiter\b/i.test(q)&&/默写|变位|人称|conjug|présent/i.test(q)&&
+    !/过去|将来|未完成|否定|passé|future|negative|past|比较|区别|difference|\b(?:aller|faire|avoir|être|parler)\b/i.test(q)){
+  return {text:habiter(/疑问|question/i.test(q),language==='en',language==='fr'),paradigm:true,verb:'habiter'};
  }
  const item=scope&&catalog.find(x=>positionKey(x)===positionKey(scope));
  let sources=[];
@@ -1643,6 +1643,7 @@ window.addEventListener('parleo-language',draw);
 $('readerMode').addEventListener('change',()=>{stopSpeech();draw();if(!side.hidden)paintSide()});
 window.addEventListener('parleo-terms',draw);
 showPanel();try{restore()}catch{warn(msg('storageFail'))}if(!current()?.messages.length)draw();
+else document.addEventListener('DOMContentLoaded',()=>{if(!editingReady)draw()},{once:true});
 ready.then(()=>{editingReady=true;draw()});
 window.addEventListener('teacher-ready',drawRail);
 })();

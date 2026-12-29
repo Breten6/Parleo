@@ -4,6 +4,8 @@ const {direct,recent}=require('../web/teacher-core.js');
 const verbs={aller:['vais','vas','va','allons','allez','vont']};
 const ask=(s,last)=>direct(s,last,'zh-CN',verbs);
 assert.equal(ask('aller 呢',{}),null);
+assert.equal(ask('疑问句里为什么要用 est-ce que',{verb:'aller'}),null);
+assert.match(ask('改成疑问句',{verb:'aller'}).text,/Est-ce que je vais au parc/);
 assert.match(ask('那 aller 呢',{verb:'avoir'}).text,/ils \/ elles vont/);
 assert.equal(ask('我昨天去游泳池怎么说？'),null);
 assert.match(ask('她们每天去图书馆怎么说？').text,/Elles vont à la bibliothèque tous les jours/);

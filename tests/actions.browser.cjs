@@ -58,7 +58,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  await send('翻译 Bonjour madame.');assert.equal((await result()).type,'read');
  await send('查询 bonjour');assert.equal((await result()).type,'lookup');
  assert.deepEqual(await p.evaluate(()=>bank.all()),[]);
- await send('保存这个词');assert.equal((await result()).type,'save');
+ await send('保存这个词');
+ const saved=await p.evaluate(()=>{
+  const db=read('learning'),message=db.threads.find(t=>t.id===db.active).messages.at(-1);
+  return [db.results[message.resultId].type,Object.values(db.results).filter(r=>r.type==='intake').flatMap(r=>r.terms)];
+ });
+ assert.deepEqual(saved,['save',['bonjour']]);
  assert.deepEqual(await p.evaluate(()=>bank.all()),['bonjour']);
  assert.deepEqual(await p.evaluate(()=>bank.mastered()),[]);
  await send('自由主题，写一段在面包店的两人对话');

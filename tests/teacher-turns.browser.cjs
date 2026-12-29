@@ -18,6 +18,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   };
   assert.match(await send('habiter 的变位'),/habitez/);
   assert.match(await send('那 aller 呢'),/nous allons/);
+  assert.match(await send('改成疑问句'),/Est-ce qu’ils vont au parc/);
   assert.match(await send('faire 呢'),/vous faites/);
   assert.match(await send('我经常去健身房怎么说？'),/Je vais souvent à la salle de sport/);
   assert.match(await send('我们有时去游泳池怎么说？'),/Nous allons parfois à la piscine/);
