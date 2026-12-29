@@ -1,12 +1,15 @@
 # Parléo development status
 
-## Local branch · Playable vocabulary homework
+## Production · Playable vocabulary homework · v0.1.136
+
+- Fast-forwarded local main from 824cbcf to 32d7ad0. Restarted Mobile.command and Online.command with the original authentication, gateway and sharing settings. No GitHub push. The four SQLite backups in `private/releases/before-words-20261229-103106/` passed integrity checks. Post-restart comparison preserved accounts, languages, history, snapshots, images, recordings, usage and reminders.
+- Rechecked the assignment and ingress unit tests before rollout. Reran the vocabulary Chrome flow on merged main with a disposable account. The public gateway initially returned 503 and timed out during reconnection. After recovery, `node tests/online.browser.cjs` passed login UI, mobile layout, invitation entry, anonymous isolation and POST forwarding. Following one intermittent 503, eight consecutive public GETs to the health and login pages returned 200 with v0.1.136. No signed-in production learning activity.
 
 - Chat and Side Chat display ordered French vocabulary assignments with IPA, Chinese and English meanings, optional practice, explicit save, and playback for individual terms, the term loop or a single example. Existing saved answers are unchanged. Regenerate an old short reply to obtain the new format.
 - Reproduce in Chat with `Copy "sur", "sous", "devant", "derrière", "dans", "près de". Write two sentences.` Expect six terms in order, two translated sentences, and no synthesis until playback. The same flow handles Chinese prompts with French guillemets or comma-separated words. Limits are 20 distinct terms and one example per selected term.
 - Reviewed entries are local. Missing entries use one bounded local model call. The server owns term alignment and IPA. Unavailable or rejected content is flagged for retry. Model-generated translations still need human judgement. Playback uses the existing voice and recording cache. Forvo mode opens a human recording search.
 - Passed `python -m unittest discover -s tests -p 'test_*.py' -v` (173 tests), 16 non-browser Node test files, `node --check` for web JS and test CJS, and `git diff --check`. Ran `python tests/run_teacher.py` with an authorized local course and disposable accounts (10 suites), then reran the vocabulary browser test after strengthening model output checks. The separate local browser harness passed glossary, language.test, chat, phrase, context, side and writing. Tested 320, 375, 390, 430, 768, 1280 and 1440 px, English and Chinese, reload, explicit save as studied, recall and playback controls.
-- Tested local Qwen3.5 9B with two unseen groups (umbrella, bicycle, window and orange, apple, strawberry). Thomas returned nonempty WAV audio for all six prepositions and both sentences. Browser cache hits used simulated audio. No live Google synthesis, external Forvo lookup or physical device test. No deployment or account migration. Next verify provider playback on a device before release.
+- Tested local Qwen3.5 9B with two unseen groups (umbrella, bicycle, window and orange, apple, strawberry). Thomas returned nonempty WAV audio for all six prepositions and both sentences. Browser cache hits used simulated audio. No live Google synthesis, external Forvo lookup or physical device test. No account migration. Live provider playback on a physical device remains unverified.
 
 ## Production · Checked correction explanations · v0.1.135
 
