@@ -90,3 +90,41 @@ class VerifiedTasks(unittest.TestCase):
                     reply = client.post("/tutor/reply", json=dict(kind="chat", prompt=q))
                     self.assertIn(target, reply.json()["text"])
             model.assert_not_called()
+
+
+class Contrasts(unittest.TestCase):
+    @patch("tutor.complete", side_effect=AssertionError("Unexpected inference"))
+    def test_continuity(self, model):
+        with TestClient(core, headers={"X-Parleo": "tutor"}) as client:
+            history = []
+            def ask(prompt):
+                r = client.post("/tutor/reply", json=dict(kind="chat", prompt=prompt, turns=history))
+                self.assertEqual(r.status_code, 200)
+                text = r.json()["text"]
+                history.append(dict(question=prompt, answer=text))
+                return text
+
+            first = ask("Correct: Elles écrit une lettre.")
+            self.assertEqual(ask("Repeat that."), "Elles écrivent une lettre.")
+            history.pop()
+            second = ask("Why?")
+            third = ask("Why?")
+            self.assertIn("third person plural", second)
+            self.assertIn("il écrit → elles écrivent", second)
+            self.assertNotEqual(first, second)
+            self.assertNotEqual(second, third)
+            history.clear()
+            ask("Correct: Cinq bijou.")
+            self.assertIn("un bijou → deux bijoux", ask("Why?"))
+            model.assert_not_called()
+
+    def test_untrusted_previous_text(self):
+        from tutor import Turn
+        import adaptive_tutor
+        import teacher_policy
+        for question, previous, prompt in (
+            ("Correct: Vous dessine.", "Vous dormez.", "Why?"),
+            ("Correct: Vous dessine.", "Vous dessinez.", "Why this other rule?"),
+        ):
+            turn = Turn(kind="chat", prompt=prompt, turns=[dict(question=question, answer=previous)])
+            self.assertIsNone(adaptive_tutor.response(turn, teacher_policy.plan(turn)))

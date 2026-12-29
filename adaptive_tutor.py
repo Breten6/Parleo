@@ -4,6 +4,8 @@ import re
 import chat_quality
 import correction_review as review
 import french_tools as fr
+import inflection_audit as forms_audit
+from teaching_checks import subject_of
 import teacher_policy
 
 BEHAVIOR = True
@@ -174,6 +176,52 @@ def scaffold(proof, idx, advance, depth=0):
     return None
 
 
+def contrast(item, proof, idx):
+    """Teach a new contrast from the proven clause, never from the old rationale."""
+    line = review.clean(proof.answer).rstrip(".").lower()
+    history = [review.clean(t.answer).lower() for t in item.turns[-3:]]
+    if proof.kind == "number":
+        plural = line.split()[-1]
+        bases = {t[1:].split("/")[0] for t in fr.morphology(plural) if "/:N:" in t}
+        if len(bases) == 1:
+            noun = bases.pop()
+            if fr.plural_form(noun) == plural and (info := fr.noun(noun)):
+                singular = ("un " if info[0] == "m" else "une ") + noun
+                for count in ("deux", "quatre", "six"):
+                    pair = f"{singular} → {count} {plural}"
+                    if all(pair not in old for old in history):
+                        return proof.reasons[idx] + "\n" + pair
+        return
+    if proof.kind not in ("verb", "age", "conjugation"):
+        return
+    head = review.HEAD.match(line)
+    if not head:
+        return
+    subject = subject_of(head[1])
+    person = fr.PERSON[subject]
+    matches = [(lemma, t) for lemma, t, i in forms_audit.readings(head[2])
+               if i == person and (t == ":Ip" if proof.kind != "conjugation" else t in (":If", ":Iq", ":K"))]
+    if len(matches) != 1:
+        return
+    root, tense = matches[0]
+    target = fr.phrase(subject, head[2])
+    # Change grammatical number first. Skip homographs and previously shown pairs.
+    for other in dict.fromkeys([(person+3) % 6, *range(6)]):
+        word = fr.conj.getConj(root, tense, forms_audit.PERSON[other])
+        if not word or word == head[2] or (root, tense, other) not in forms_audit.readings(word):
+            continue
+        example = fr.phrase(fr.SUBJECTS[other], word)
+        if any(review.clean(example) in old for old in history):
+            continue
+        reason = forms_audit.describe(subject, head[2], root, tense, idx)
+        if proof.kind == "age":
+            reason = ("法语用 avoir 表示年龄。", "Use avoir for age. ",
+                      "Pour donner l’âge, on utilise avoir. ")[idx] + reason
+            example += line[head.end():]
+            target += line[head.end():]
+        return f"{reason}\n{example} → {target}"
+
+
 def response(item, decision):
     if not BEHAVIOR or not applies(item) or item.style=="guided" or decision.route.startswith("source."):
         return
@@ -190,6 +238,13 @@ def response(item, decision):
             expected=review.clean(prior.answer).casefold().strip(".")
             if expected!=review.clean(sources[0]).casefold().strip("."):
                 return dict(text=prior.answer,pedagogy="rechecked")
+    follow = item.prompt.strip(" .?!。？！")
+    simple = re.fullmatch(
+        r"(?:(?:i (?:still )?don['’]t understand|i['’]m confused)[.! ]+)?"
+        r"(?:can you |please )?(?:explain|say (?:it|that)) (?:it |that )?(?:more simply|in simpler words)", follow, re.I)
+    if item.turns and (review.FOLLOW.fullmatch(follow) or simple):
+        if (prior := anchored(item)) and (text := contrast(item, prior, idx)):
+            return dict(text=text, pedagogy="contrast")
     if mode=="confused" and (chat_quality.standalone(item.prompt) or NAMED_TOPIC.search(item.prompt)):
         return
     if mode in ("confused","understood") and (prior:=anchored(item)):
