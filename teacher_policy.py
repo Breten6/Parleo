@@ -6,6 +6,7 @@ import french_tools as fr
 import teaching_checks as checks
 import verb_context
 import correction_review
+import inflection_audit
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,8 @@ def plan(item):
     if missing := missing_source(item):
         return missing
     q = item.prompt
+    if fact := inflection_audit.answer(item, language_index(item)):
+        return Decision("grammar.inflection", fact)
     if proof := correction_review.review(item):
         return Decision("proof."+proof.kind,proof.render(language_index(item)))
     if edit := transform(item):

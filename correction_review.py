@@ -209,6 +209,52 @@ def person_reason(subject,root,form):
             f"Avec le sujet « {subject} », le verbe se met à la {ordinal} personne du {number}. Pour le verbe « {root} », on écrit « {form} » au présent de l’indicatif.")
 
 
+def nonpresent(line):
+    """Keep the observed tense when the only repair is agreement.
+
+    Do not infer a tense from an adverb or replace an alternative reading.
+    Limit confirmations to short complements with known spelling.
+    """
+    m = inflection_audit.CLAUSE.fullmatch(line.lower())
+    if not m:
+        return
+    subject, verb, tail = checks.subject_of(m[1]), m[2], m[3]
+    readings = inflection_audit.readings(verb)
+    choices = {(root, tense) for root, tense, _ in readings if tense != ":Sp"}
+    if len(choices) != 1:
+        return
+    root, tense = choices.pop()
+    if tense not in (":If", ":Iq", ":K") or any(other != root for other, _, _ in readings):
+        return
+    if root in ("avoir", "être", "aller", "venir", "devoir", "pouvoir", "vouloir"):
+        return
+    if tail and not re.fullmatch(r"bien|mal|souvent|vite|ici|tôt|tard|ensemble|parfois|beaucoup|toujours", tail):
+        if tail == "demain" and tense == ":If":
+            pass
+        elif obj := re.fullmatch(r"(un|une|le|la) (" + WORD + ")", tail):
+            noun = fr.noun(obj[2])
+            if not noun or noun[0] != ("f" if obj[1] in ("la", "une") else "m"):
+                return
+            if obj[1] in ("le", "la") and fr.elides(obj[2]):
+                return
+            # Leave verbs with alternating auxiliary/argument frames to contextual review.
+            if not any(re.search(r"/:V[^:]*t[^:]*_a:", tag) for tag in fr.morphology(verb)):
+                return
+        else:
+            return
+    person = fr.PERSON[subject]
+    if any(i == person and t != tense for _, t, i in readings) and not any(
+            i == person and t == tense for _, t, i in readings):
+        return
+    form = fr.conj.getConj(root, tense, inflection_audit.PERSON[person])
+    if not form or (root, tense, person) not in inflection_audit.readings(form):
+        return
+    head = fr.phrase(subject, form)
+    target = (head.capitalize() if line[0].isupper() else head) + line[m.end(2):]
+    reasons = tuple(inflection_audit.describe(subject, form, root, tense, i) for i in range(3))
+    return checked("conjugation", target, reasons)
+
+
 def prove(line, *, confirm=False):
     if len(line)>150 or not re.fullmatch(r"[a-zà-öø-ÿœ0-9' -]+",line,re.I):
         return
@@ -273,6 +319,7 @@ THEORIES = {
     "article": r"阴性|阳性|性别|冠词|\b(?:article|gender|masculin\w*|feminin\w*|féminin\w*|genre)\b",
     "number": r"复数|单数|数量|单复数|加\s*[sx]|\b(?:plur\w*|singul\w*|number|noun|nom|[sx] (?:ending|à la fin))\b",
     "elision": r"省音|撇号|缩合|时态|变位|\b(?:apostroph\w*|[ée]lision|tense|temps|conjug\w*|devrait devenir)\b",
+    "conjugation": r"时态|人称|tense|temps|person",
     "verb": r"主语|动词|时态|变位|人称|\b(?:person\w*|subject|sujet|verb\w*|conjug\w*|tense|temps)\b",
     "age": r"年龄|岁|时态|\b(?:age|âge|avoir|être|tense|temps)\b"
 }
@@ -307,6 +354,8 @@ def direct(prompt):
     sources=extract(prompt)
     if not sources:
         return conversational(prompt)
+    if len(sources) == 1 and REQUEST.match(clean(prompt)) and (fact := nonpresent(sources[0])):
+        return fact
     proofs=[prove(line) for line in sources]
     if not proofs[0] and re.search(QUOTE,prompt):
         return conversational(prompt)
