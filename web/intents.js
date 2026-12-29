@@ -101,9 +101,11 @@ function recentTurns(thread,results,parent){
  const turns=[];
  for(const m of ancestors(thread,parent)){
   const answer=results[m.resultId]||m.answer;
+  if(m.studyTool||m.practicePlan||answer?.tool||answer?.archiveId||answer?.type==='tutorial'||answer?.type==='practice')break;
   if(!answer)continue;
   const text=answer.text||answer.lines?.map(row=>row.join(' ')).join('\n');
   if(text)turns.unshift({question:(m.prompt.slice(0,450)+(m.images?'\nScreenshot: '+m.images.map(x=>x.text).join('\n').slice(0,500):'')+(m.quote?'\nQuote: '+m.quote.slice(0,140):'')).slice(0,600),answer:text.slice(0,turns.length?900:2400)});
+  if(m.quote||m.images?.length||m.topicReset)break;
  }
  return turns;
 }
@@ -111,7 +113,10 @@ function columnFollowup(q,thread,results,parent){
  if(!/(?:左|右)(?:边|侧|列|栏)|(?:left|right) (?:column|side)/i.test(q)||/页|教材|课|\d|page|lesson/i.test(q))return '';
  for(const m of ancestors(thread,parent)){
   const r=results[m.resultId];
-  if(r?.type!=='course')continue;
+  if(r?.type!=='course'){
+   if(!m.studyTool&&!m.quote&&!m.topicReset&&/^(?:why|为什么|为啥|解释一下|继续|音标|给我音标|explain|ipa)[?？。!！ ]*$/i.test(m.prompt))continue;
+   break;
+  }
   const page=r.drill&&r.sources?.[0]?.printed;
   return page?'P'+page+' vocabulary '+q:'';
  }
@@ -157,7 +162,8 @@ function teachingTool(prompt){
  if(/^(?:(?:继续|接着)(?:上次|上一轮|刚才|未完成的)?的?(?:练习|训练|测试)|(?:resume|continue) (?:my |the )?(?:last |previous )?(?:quiz|practice|session))$/i.test(q))return 'resume';
  if(/^(?:再考我|再练一次|相同练习|quiz me again|test me again)$/i.test(q))return 'again';
  if(/^(?:把刚才错的(?:再练一遍|整理出来)|整理.{0,6}错题|(?:复习|重练)(?:一下)?(?:我的)?错题|(?:review|show|practi[cs]e) (?:my )?(?:last )?mistakes)$/i.test(q))return 'mistakes';
- if(/^(?:今日计划|我?今天我?(?:应该|该)?学什么好?|what should i study today|五分钟快练|制定.{0,4}学习计划|today['’]s plan|quick practice)$/i.test(q))return 'plan';
+ if(/^(?:(?:先|只|专门)?(?:练|复习|巩固)(?:一下)?(?:我的)?(?:历史|所有|反复答错的)错题|(?:我|我的)?(?:有哪些|哪些|哪里)(?:地方)?(?:还|比较)?薄弱|我的薄弱点(?:有哪些|是什么)?|(?:show|review|practi[cs]e) (?:my )?(?:weak points|unresolved mistakes)|what are my weaknesses|quels sont mes points faibles|只练错题|先练错题)$/i.test(q))return 'weak';
+ if(/^(?:今日计划|我?今天我?(?:应该|该|要)?(?:学|复习|练习)什么好?|(?:根据我的?(?:学习记录|进度|错题|词库)[，, ]*)?(?:帮我)?(?:安排|规划|制定)(?:一下)?(?:今天|今日)(?:的)?(?:学习|复习)(?:计划)?|今天的?(?:学习|复习)计划|what should i (?:study|review|practi[cs]e) today|(?:plan my|my daily) (?:study|review)(?: session)?|que dois-je (?:réviser|étudier) aujourd['’]hui|五分钟快练|制定.{0,4}学习计划|today['’]s plan|quick practice)$/i.test(q))return 'plan';
  if(/^(?:模拟(?:考试|测验|测试)|mock exam)$/i.test(q))return 'exam';
  if(/^(?:语法专项(?:练习)?|语法练习|练习语法|grammar practice)$/i.test(q))return 'grammar';
  return null;
@@ -260,7 +266,7 @@ function phraseRequest(prompt,history,results,parent,quote='',imported=false){
   const m=messages.findLast(x=>x.id===key);
   if(!m)break;
   const r=results[m.resultId]||m.answer;
-  if(r?.drill||r?.lines||m.practicePlan||m.studyTool||m.type==='course'||m.type==='bankImport')return null;
+  if(r?.tool||r?.archiveId||r?.drill||r?.lines||m.practicePlan||m.studyTool||m.type==='course'||m.type==='bankImport')return null;
   if(r?.sentenceList){
    const sentences=r.text.split('\n');
    if(!sentences.every(valid))return {source:'invalid'};

@@ -258,7 +258,9 @@ async function solve(m,signal,last){
  const thread=db.threads.find(x=>x.id===m.threadId);
  if(m.glossaryId&&db.results[m.glossaryId])return annotateGlossary(db.results[m.glossaryId],signal);
  const history=thread&&{...thread,messages:thread.messages.slice(m.contextStart||0)};
- const turns=recentTurns(history,db.results,m.parent);
+ const branch=m.images?.length||m.topicReset?[]:recentTurns(history,db.results,m.parent);
+ // Keep a quotation's immediate source, never an unrelated earlier exercise.
+ const turns=m.quote?branch.slice(-1).filter(turn=>turn.answer.includes(m.quote)||turn.question.includes(m.quote)):branch;
  if(m.images?.length){
   const context=m.images.map(x=>x.text).join('\n\n');
   if(!m.only&&!m.quote&&/\bhabiter\b/i.test(context)&&/\bhabiter\b/i.test(q)&&/变位|conjugat/i.test(q)&&
@@ -417,7 +419,8 @@ function submit(retry,chosen,version){
  const imported=retry?!!retry.imported:!!images||legacyOCR;
  if(!retry&&images&&c?.role){warn(t('请先结束角色扮演，再发送截图。','Finish role play before sending images.'));return}
  const prev=retry?c?.messages.find(x=>x.id===retry.parent):c?.messages.slice().reverse().find(x=>x.resultId||x.answer);
- const history=c&&{...c,messages:c.messages.slice(c.contextStart||0)};
+ const topicReset=freeTopic(q);
+ const history=c&&{...c,messages:topicReset||quote||images?[]:c.messages.slice(c.contextStart||0)};
  const last=history?.messages.includes(prev)&&(db.results[prev?.resultId]||prev?.answer);
  const followup=!imported&&!c?.role&&!independent&&columnFollowup(q,history,db.results,prev?.id);
  let type=retry?.type||(followup?'course':intent(q,last,c?.role,imported));
@@ -521,7 +524,7 @@ function submit(retry,chosen,version){
  if(!retry&&wants&&!item&&!reference&&!freeTopic(q)&&!inheritedScope(q,last)){
   warn(t('请选择对应的单元和课次。','Which unit and lesson?'));return;
  }
- const m={...retry||{id:id(),created:Date.now(),wordStyle,parent:prev?.id,reference:!plan&&!studyTool&&!discussion?reference:null,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),contextStart:freeTopic(q)?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
+ const m={...retry||{id:id(),created:Date.now(),wordStyle,parent:prev?.id,reference:!plan&&!studyTool&&!discussion?reference:null,practicePlan:plan||undefined,glossaryId:glossary?.id,threadId,prompt:q,images,studyTool,teaching,discussion,quoteRef,quote,pinned,workbookQuery,type,scopes:scopes.map(scopeOf),topicReset,contextStart:topicReset?c?.messages.length||0:c?.contextStart||0,scope:scopeOf(item)||null,replyLanguage:replyLanguage(imported&&!images?'':q,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale),only:$('only').checked,
   readSource:reading?.source,expected:reading?.expected,word:['read','lookup','save'].includes(type)?word:undefined,imported,version,strict:/改成|convert/i.test(q)&&last?.lines?last.strict:$('storyLimits').value==='strict',size,practice:priorWords?.length?priorWords.join(', '):mistakes?mistakes.join(' '):/改成|convert/i.test(q)&&last?.lines?last.practice||'':$('storyFocus').value,known:generation?bank.mastered().join(' '):''},run:id()};
  if(!update(d=>{
   let th=d.threads.find(x=>x.id===threadId);
@@ -529,6 +532,7 @@ function submit(retry,chosen,version){
   if(!th||d.results[m.id])return false;
   d.active=threadId;
   if(retry)th.messages=th.messages.filter(x=>x.id!==m.id);
+  if(!retry&&topicReset)th.contextStart=th.messages.length;
   th.messages.push(m);
   if((m.scope||generation)&&!workbookPage&&!m.reference){markScope(th);th.scope=m.scope;}
   if(requested&&!m.reference&&m.scopes?.length)th.selection=m.scopes.map(positionKey);
@@ -1257,9 +1261,10 @@ function closeSide(){
 }
 function paintSide(){
  sideLabels();
- sideQuote.textContent=sideThread.quote;sideQuote.hidden=!sideThread.quote;
- sideAdd.hidden=!sideThread.quote;
- sideInfo.hidden=!sideThread.quote&&!sideThread.resource?.label;
+ const detached=sideThread.messages.some(m=>m.topicReset);
+ sideQuote.textContent=sideThread.quote;sideQuote.hidden=detached||!sideThread.quote;
+ sideAdd.hidden=detached||!sideThread.quote;
+ sideInfo.hidden=detached||!sideThread.quote&&!sideThread.resource?.label;
  detach.setAttribute('aria-label',t('移除上下文','Remove context'));
  sideInfo.replaceChildren(el('span',sideThread.resource?.label||t('引用','Selection')),detach);
  stopInside(sideLog);sideLog.replaceChildren();
@@ -1339,26 +1344,28 @@ async function sendSide(){
  const parent=th.messages.at(-1)?.id,language=replyLanguage(prompt,['en','zh-CN','fr'].includes(profile.language)?profile.language:locale);
  sideLabels();sideStatus.textContent=t('Qwen 正在回答…','Qwen is answering…');
  try{
-  const reading=phraseRequest(prompt,th,{},parent,th.quote);
-  debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:th.quote,readSource:reading?.source,word:reading?.text},true);
-  const scoped=contextualPractice(prompt,th);
+  const topicReset=freeTopic(prompt),detached=topicReset||th.messages.some(m=>m.topicReset);
+  const contextThread=detached?{...th,quote:'',resource:null,messages:topicReset?[]:th.messages.slice(th.messages.findLastIndex(m=>m.topicReset))}:th;
+  const reading=phraseRequest(prompt,contextThread,{},parent,contextThread.quote);
+  debugTrace.route({prompt,parent,replyLanguage:language,type:reading?.text?'read':'chat',quote:contextThread.quote,readSource:reading?.source,word:reading?.text},true);
+  const scoped=contextualPractice(prompt,contextThread);
   const tool=!scoped&&teachingTool(prompt);
   const plan=scoped||!tool&&practice.parse(prompt);
-  const target=th.resource;
-  const context=freeTopic(prompt)?'':[target?.label,th.quote].filter(Boolean).join('\n');
+  const target=contextThread.resource;
+  const context=freeTopic(prompt)?'':[target?.label,contextThread.quote].filter(Boolean).join('\n');
   const page=!freeTopic(prompt)&&target?.kind==='textbook'&&target.pdf&&/本页|这页|这一页|这课|本课|this page|this lesson/i.test(prompt);
-  const reference=page?{page:target.pdf,lessons:[target.lesson],quote:th.quote.slice(0,500),focus:'',required:true,strict:true}:
-   bookPlan(prompt,{...th,selection:th.bookSelection},parent,th.quote,false);
+  const reference=page?{page:target.pdf,lessons:[target.lesson],quote:contextThread.quote.slice(0,500),focus:'',required:true,strict:true}:
+   bookPlan(prompt,{...contextThread,selection:th.bookSelection},parent,contextThread.quote,false);
   const wordStyle=teacherCore.preference(prompt);
   const answer=wordStyle!==undefined?rememberWordStyle(wordStyle):tool?coach.tool(tool,th.id,language):plan?{text:plan.items.length?
    (plan.mode==='listen'?t('听写','Dictation'):t('练习题数','Practice items'))+' · '+(plan.mode==='verb'?6:plan.items.length):t('暂无符合条件的词。','No matching words.')}:
-   teacherCore.recall(prompt,db,language,tutorEngine)??teacherCore.direct(prompt,th.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
+   teacherCore.recall(prompt,db,language,tutorEngine)??teacherCore.direct(prompt,contextThread.messages.at(-1)?.answer,language,practice.verbs)??listAnswer(reading?.source,reading?.text,reading?.expected)??(reading?.text?await readPhrase(reading.text,language,ctrl.signal):
    reading?{text:t('请选中一句法语原文。','Select one French sentence.')}:
    await consult(reference,prompt,language,ctrl.signal)??
    (page?{text:t('没有可核对的原文。','No verified passage available.')}:
-    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:freeTopic(prompt)?[]:recentTurns(th,{},parent)},ctrl.signal)));
+    await api('/tutor/reply',{kind:'chat',...style,language,prompt,context,turns:freeTopic(prompt)?[]:recentTurns(contextThread,{},parent)},ctrl.signal)));
   if(ctrl.signal.aborted)return;
-  const message={id:id(),created:Date.now(),threadId:th.id,parent,prompt,answer,practicePlan:plan||undefined,type:'chat',replyLanguage:language};
+  const message={id:id(),created:Date.now(),threadId:th.id,parent,prompt,answer,topicReset,practicePlan:plan||undefined,type:'chat',replyLanguage:language};
   if(answer.correction)answer.evidenceId=message.id+'-confirmed';
   if(!update(d=>{
    let stored=d.threads.find(x=>x.id===th.id);
@@ -1523,7 +1530,7 @@ function draw(){
    row.append(renderResult(display,true));
    const source={threadId:m.threadId,messageId:m.id,origin:'Chat'};
    if(r.tool){
-    const btn=button(r.tool==='plan'?t('今日计划','Today'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));
+    const btn=button(r.tool==='weak'?t('查看待巩固错题','Review mistakes'):r.tool==='plan'?t('查看最新计划','Review current plan'):r.tool==='resume'?t('继续练习','Resume practice'):t('开始练习','Start practice'),()=>coach.launch(r,source));
     btn.className='primary tutorTool';row.append(btn);
    }
    const extension=r.extension&&grammarTopics.find(x=>x.en===r.extension);

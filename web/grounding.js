@@ -18,7 +18,7 @@ function scopeNumbers(text){
   return {volume:get('册','volume|book'),unit:phonetic||/语音|phonetics/i.test(text)?'0':get('单元','unit[ée]?'),
     number:phonetic?.[1]||get('课','lesson|leçon')};
 }
-const freeTopic=text=>/自由主题|不参考教材|不要用教材|free[ -]topic|without (the )?book/i.test(text);
+const freeTopic=text=>/^\s*(?:换个?话题|另一个话题|new topic\b|change (?:the )?topic\b|changeons de sujet\b)|自由主题|不参考教材|不要用教材|free[ -]topic|without (the )?book/i.test(text);
 function resolveScope(text,lessons,reference,current){
   if(freeTopic(text))return null;
   const p=scopeNumbers(text);
